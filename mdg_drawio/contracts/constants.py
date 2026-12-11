@@ -39,6 +39,12 @@ PAGE_CELL_ID = "1"
 # ---------------------------------------------------------------------------
 DEFAULT_BOUNDARY_PADDING = 20.0
 
+# Node.extra flag set by layout on a child that sits on its parent's border
+# (e.g. a BPMN boundary event on its activity) rather than inside it. Such a
+# child does not make its parent a container: the parent keeps its centred
+# label and is never grown around it.
+BORDER_ATTACHED_KEY = "attach_border"
+
 # ---------------------------------------------------------------------------
 # Layout config defaults (dataclass field defaults in LayoutConfig)
 # ---------------------------------------------------------------------------

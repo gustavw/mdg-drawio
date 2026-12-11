@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 from mdg_drawio.contracts import (
     C4_SCALER_EXTRA_LINE_COUNT,
@@ -57,9 +58,11 @@ from mdg_drawio.layout import (
     build_parent_map,
     create_size_resolver,
     create_style_resolver,
+    detach_border_children,
     dispatch_layout,
     estimate_text_width,
     padding_dict,
+    reattach_border_children,
     regrow_containers_to_fit_children,
     resolve_page_size,
     scale_node_sizes,
@@ -713,8 +716,14 @@ def _apply_layout_to_document(
     size_of: SizeResolver,
     layout_mode: str,
     config: Config | None = None,
+    border_attached_ids: frozenset[str] = frozenset(),
 ) -> Document:
-    """Run layout on a page, mutating nodes and edges in-place."""
+    """Run layout on a page, mutating nodes and edges in-place.
+
+    Nodes in *border_attached_ids* (e.g. BPMN boundary events nested under
+    their activity) sit out the layout run and are then placed on their
+    parent's border -- see ``detach_border_children``.
+    """
     overlay = page.geometry_overlay
 
     _deduplicate_nodes(page)
@@ -731,14 +740,18 @@ def _apply_layout_to_document(
         raise RuntimeError(f"layout mode {_DEFAULT_LAYOUT_MODE} not found")
 
     layout: BaseLayout = layout_cls()
-    result = layout.apply(page.nodes, page.edges, size_of, config=config)
+    layout_nodes, layout_edges, detached = detach_border_children(
+        page.nodes, page.edges, border_attached_ids
+    )
+    result = layout.apply(layout_nodes, layout_edges, size_of, config=config)
     # Nodes are mutated in place by every layout (so page.nodes already
     # reflects final positions), but routing (_route_edges and friends)
     # builds brand-new Edge objects rather than mutating existing ones --
     # without this, routed waypoints/anchors are silently discarded and
     # every edge falls back to draw.io's default floating connection.
-    page.nodes = result.nodes
-    page.edges = result.edges
+    page.nodes, page.edges = reattach_border_children(
+        result.nodes, result.edges, detached
+    )
 
     _inject_node_overlay(page.nodes, overlay)
     # The overlay above can move a container's children away from the
@@ -748,7 +761,7 @@ def _apply_layout_to_document(
     regrow_containers_to_fit_children(page.nodes, padding_dict(config or Config()))
 
     page_width, page_height = _resolve_page_size_for_final_content(
-        result.nodes, result.edges,
+        page.nodes, page.edges,
         config=config,
     )
     page.diagram = replace(page.diagram, page_width=page_width, page_height=page_height)
@@ -766,6 +779,7 @@ def _generate_multipage(
     size_of: SizeResolver,
     styles: StyleProvider,
     overlays: list[GeometryOverlay] | None = None,
+    border_attached_types: frozenset[str] = frozenset(),
 ) -> str:
     """Generate a multi-diagram mxfile from parsed pages.
 
@@ -810,8 +824,11 @@ def _generate_multipage(
         )
         if page_doc.diagram.grid:
             layout_config = replace(layout_config, grid=True)
+        border_attached_ids = frozenset(
+            node.id for node in page_doc.nodes if node.type in border_attached_types
+        )
         page_doc = _apply_layout_to_document(
-            page_doc, size_of, layout_mode, layout_config
+            page_doc, size_of, layout_mode, layout_config, border_attached_ids
         )
         page_xml = generate(page_doc, styles)
         page_elem = ET.fromstring(page_xml)
@@ -872,7 +889,7 @@ _STACKING_CHILD_LAYOUTS = ("childLayout=stackLayout", "childLayout=tableLayout")
 
 
 def _annotate_stack_containers(
-    nodes: list[Node], style_of: Callable[[str], str]
+    nodes: list[Node], style_of: Callable[[str, int], str]
 ) -> None:
     """Flag nodes whose palette shape stacks its children tightly.
 
@@ -894,17 +911,23 @@ def _annotate_stack_containers(
     are generic draw.io style primitives, so this stays notation-agnostic.
     """
     for node in nodes:
-        style = style_of(node.type)
+        style = style_of(node.type, node.variant)
         if not any(marker in style for marker in _STACKING_CHILD_LAYOUTS):
             continue
         node.extra.setdefault("child_layout", "stack")
+        tokens = dict(
+            part.split("=", 1) for part in style.split(";") if "=" in part
+        )
+        if tokens.get("horizontal") == "0" and tokens.get("horizontalStack") != "1":
+            # Title band down the left side (a BPMN pool's usual layout).
+            node.extra.setdefault("start_side", "left")
         if "start_size" not in node.extra:
             match = _START_SIZE_RE.search(style)
             node.extra["start_size"] = float(match.group(1)) if match else 0.0
 
 
 def _annotate_rotated_label_sizing(
-    nodes: list[Node], style_of: Callable[[str], str]
+    nodes: list[Node], style_of: Callable[[str, int], str]
 ) -> None:
     """Ensure a swimlane/pool container is long enough to fit its OWN title
     on one line.
@@ -923,7 +946,7 @@ def _annotate_rotated_label_sizing(
     for node in nodes:
         if not node.label:
             continue
-        style = style_of(node.type)
+        style = style_of(node.type, node.variant)
         if "swimlane" not in style:
             continue
         required = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
@@ -962,6 +985,17 @@ def _read_overlays(output_path: Path, force: bool) -> list[GeometryOverlay]:
             file=sys.stderr,
         )
         return []
+
+
+def _border_attached_types(registries: dict[str, dict[str, Any]]) -> frozenset[str]:
+    """``<lib>.<Function>`` types whose registry entry sits on its parent's
+    border when nested (``attach: border``, e.g. BPMN boundary events)."""
+    return frozenset(
+        f"{library}.{shape['function']}"
+        for library, registry in registries.items()
+        for shape in registry.get("shapes", [])
+        if shape.get("attach") == "border"
+    )
 
 
 def convert(
@@ -1018,7 +1052,10 @@ def convert(
         # Palette/golden pages render verbatim — no type-level padding overrides.
         if page_doc.diagram.mode != PALETTE_MODE:
             _annotate_type_padding(page_doc.nodes, style_provider)
-    xml_output = _generate_multipage(pages, size_of, style_provider, overlays)
+    xml_output = _generate_multipage(
+        pages, size_of, style_provider, overlays,
+        _border_attached_types(registries),
+    )
 
     # Pre-write validation guardrail
     validation_errors = validate_generated_xml(xml_output)

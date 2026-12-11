@@ -1778,6 +1778,27 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: &id001
+    - CancelIntermediateBoundaryInterrupting
+    - CompensationIntermediateBoundaryInterrupting
+    - ConditionalIntermediateBoundaryInterrupting
+    - ConditionalIntermediateBoundaryNonInterrupting
+    - ErrorIntermediateBoundaryInterrupting
+    - EscalationIntermediateBoundaryInterrupting
+    - EscalationIntermediateBoundaryNonInterrupting
+    - MessageIntermediateBoundaryInterrupting
+    - MessageIntermediateBoundaryNonInterrupting
+    - MultipleIntermediateBoundaryInterrupting
+    - MultipleIntermediateBoundaryNonInterrupting
+    - ParallelMultipleIntermediateBoundaryInterrupting
+    - ParallelMultipleIntermediateBoundaryNonInterrupting
+    - SignalIntermediateBoundaryInterrupting
+    - SignalIntermediateBoundaryNonInterrupting
+    - TimerIntermediateBoundaryInterrupting
+    - TimerIntermediateBoundaryNonInterrupting
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -1821,6 +1842,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.standardloop.v2
@@ -1866,6 +1891,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.standardloop.v1
@@ -1910,6 +1939,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.multiinstanceparallel.v2
@@ -1955,6 +1988,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.multiinstanceparallel.v1
@@ -1999,6 +2036,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.multiinstancesequential.v2
@@ -2044,6 +2085,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.multiinstancesequential.v1
@@ -2088,6 +2133,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.compensation.v2
@@ -2133,6 +2182,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.compensation.v1
@@ -2177,6 +2230,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.loopandcompensation.v2
@@ -2222,6 +2279,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants:
     - bpmn2.loopandcompensation.v1
@@ -2266,6 +2327,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2357,6 +2422,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2401,6 +2470,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2445,6 +2518,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2489,6 +2566,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2533,6 +2614,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2577,6 +2662,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2621,6 +2710,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2665,6 +2758,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -2707,6 +2804,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -3566,6 +3667,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -3608,6 +3713,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -3650,6 +3759,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -3692,6 +3805,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -3734,6 +3851,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -3776,6 +3897,10 @@ shapes:
     passing: positional
   rows:
     allowed: []
+  contains:
+    allowed: *id001
+  containment:
+    strategy: freeform
   related:
     variants: []
     see_also: []
@@ -6550,6 +6675,7 @@ shapes:
       event_position: boundary
       trigger: message
       interrupting: 'true'
+  attach: border
 - id: bpmn2.messageintermediateboundarynoninterrupting.v1
   menu_index: 150
   kind: vertex
@@ -6597,6 +6723,7 @@ shapes:
       event_position: boundary
       trigger: message
       interrupting: 'false'
+  attach: border
 - id: bpmn2.messageend.v1
   menu_index: 151
   kind: vertex
@@ -6830,6 +6957,7 @@ shapes:
       event_position: boundary
       trigger: timer
       interrupting: 'true'
+  attach: border
 - id: bpmn2.timerintermediateboundarynoninterrupting.v1
   menu_index: 156
   kind: vertex
@@ -6877,6 +7005,7 @@ shapes:
       event_position: boundary
       trigger: timer
       interrupting: 'false'
+  attach: border
 - id: bpmn2.escalationstartinterrupting.v1
   menu_index: 157
   kind: vertex
@@ -7066,6 +7195,7 @@ shapes:
       event_position: boundary
       trigger: escalation
       interrupting: 'true'
+  attach: border
 - id: bpmn2.escalationintermediateboundarynoninterrupting.v1
   menu_index: 161
   kind: vertex
@@ -7113,6 +7243,7 @@ shapes:
       event_position: boundary
       trigger: escalation
       interrupting: 'false'
+  attach: border
   renamed_from:
   - EscalationIntermediateNonInterrupting
 - id: bpmn2.escalationend.v1
@@ -7255,6 +7386,7 @@ shapes:
       event_position: boundary
       trigger: error
       interrupting: 'true'
+  attach: border
 - id: bpmn2.errorend.v1
   menu_index: 165
   kind: vertex
@@ -7441,6 +7573,7 @@ shapes:
       event_position: boundary
       trigger: compensation
       interrupting: 'true'
+  attach: border
 - id: bpmn2.compensationend.v1
   menu_index: 169
   kind: vertex
@@ -7674,6 +7807,7 @@ shapes:
       event_position: boundary
       trigger: conditional
       interrupting: 'true'
+  attach: border
 - id: bpmn2.conditionalintermediateboundarynoninterrupting.v1
   menu_index: 174
   kind: vertex
@@ -7721,6 +7855,7 @@ shapes:
       event_position: boundary
       trigger: conditional
       interrupting: 'false'
+  attach: border
 - id: bpmn2.linkintermediatecatching.v1
   menu_index: 175
   kind: vertex
@@ -8046,6 +8181,7 @@ shapes:
       event_position: boundary
       trigger: signal
       interrupting: 'true'
+  attach: border
 - id: bpmn2.signalintermediateboundarynoninterrupting.v1
   menu_index: 182
   kind: vertex
@@ -8093,6 +8229,7 @@ shapes:
       event_position: boundary
       trigger: signal
       interrupting: 'false'
+  attach: border
 - id: bpmn2.signalend.v1
   menu_index: 183
   kind: vertex
@@ -8372,6 +8509,7 @@ shapes:
       event_position: boundary
       trigger: multiple
       interrupting: 'true'
+  attach: border
 - id: bpmn2.multipleintermediateboundarynoninterrupting.v1
   menu_index: 189
   kind: vertex
@@ -8419,6 +8557,7 @@ shapes:
       event_position: boundary
       trigger: multiple
       interrupting: 'false'
+  attach: border
 - id: bpmn2.multipleend.v1
   menu_index: 190
   kind: vertex
@@ -8652,6 +8791,7 @@ shapes:
       event_position: boundary
       trigger: parallelMultiple
       interrupting: 'true'
+  attach: border
 - id: bpmn2.parallelmultipleintermediateboundarynoninterrupting.v1
   menu_index: 195
   kind: vertex
@@ -8699,6 +8839,7 @@ shapes:
       event_position: boundary
       trigger: parallelMultiple
       interrupting: 'false'
+  attach: border
 - id: bpmn2.cancelintermediateboundaryinterrupting.v1
   menu_index: 196
   kind: vertex
@@ -8746,6 +8887,7 @@ shapes:
       event_position: boundary
       trigger: cancel
       interrupting: 'true'
+  attach: border
 - id: bpmn2.cancelend.v1
   menu_index: 197
   kind: vertex

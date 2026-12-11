@@ -191,6 +191,11 @@
             }
           }
         },
+        "attach": {
+          "type": "string",
+          "enum": ["border"],
+          "description": "How this vertex sits in its parent when nested under one. border: on the parent's edge (half outside), like a BPMN boundary event on its activity -- it is kept out of the parent's content layout and placed on the parent's bottom edge afterwards."
+        },
         "containment": {
           "type": "object",
           "description": "Layout hints for how child nodes inside this container are arranged. Only meaningful on shapes that also have `contains`.",

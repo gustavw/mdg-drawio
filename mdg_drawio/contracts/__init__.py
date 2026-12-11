@@ -9,6 +9,7 @@ from __future__ import annotations
 from .constants import (
     A4_LANDSCAPE_HEIGHT,
     A4_LANDSCAPE_WIDTH,
+    BORDER_ATTACHED_KEY,
     C4_SCALER_BASE_MAX_WIDTH,
     C4_SCALER_BASE_WIDTH_CUSHION,
     C4_SCALER_EXTRA_LINE_COUNT,
@@ -74,6 +75,7 @@ from .models import (
 __all__ = [
     "A4_LANDSCAPE_HEIGHT",
     "A4_LANDSCAPE_WIDTH",
+    "BORDER_ATTACHED_KEY",
     "C4_SCALER_BASE_MAX_WIDTH",
     "C4_SCALER_BASE_WIDTH_CUSHION",
     "C4_SCALER_EXTRA_LINE_COUNT",

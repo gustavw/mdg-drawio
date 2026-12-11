@@ -149,6 +149,18 @@ children MEAN depends on the registry entry of the parent function:
       erd.EntityRect(e1, "Customer")
   ```
 
+  A child whose own entry has **`attach: border`** sits on its parent's edge
+  instead of inside it — a BPMN boundary event nested under the activity it
+  interrupts. It stays out of the parent's content layout (the parent keeps
+  its size and centred label) and is placed on the parent's bottom edge;
+  flow from it leaves downward.
+
+  ```mdg
+  bpmn2.User(review, "Review order"):
+      bpmn2.TimerIntermediateBoundaryInterrupting(timeout, "2 days")
+  bpmn2.SequenceFlow(timeout, remind)
+  ```
+
 - Parent declares **neither** → it cannot take a block; a trailing colon is an
   error.
 

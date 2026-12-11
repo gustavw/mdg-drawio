@@ -264,7 +264,7 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     # --- Generator ---
     "generator/generator.py": {
         "mdg_drawio.contracts": {
-            "CANVAS_DX", "CANVAS_DY",
+            "BORDER_ATTACHED_KEY", "CANVAS_DX", "CANVAS_DY",
             "DEFAULT_NODE_HEIGHT", "DEFAULT_NODE_WIDTH",
             "PAGE_CELL_ID", "PALETTE_MODE", "ROOT_CELL_ID",
             "Anchor", "ChildCell", "Document", "Edge", "GeometryChild", "Node",
@@ -283,7 +283,9 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
 
     # --- Layout ---
     "layout/_types.py": {
-        "mdg_drawio.contracts": {"Edge", "GeometryPoint", "Node"},
+        "mdg_drawio.contracts": {
+            "BORDER_ATTACHED_KEY", "Edge", "GeometryPoint", "Node",
+        },
     },
     "layout/config.py": {
         "mdg_drawio.contracts": {

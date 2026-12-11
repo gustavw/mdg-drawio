@@ -11,6 +11,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
+from mdg_drawio.contracts import BORDER_ATTACHED_KEY as BORDER_ATTACHED_KEY
 from mdg_drawio.contracts import Edge, GeometryPoint, Node
 
 if TYPE_CHECKING:
