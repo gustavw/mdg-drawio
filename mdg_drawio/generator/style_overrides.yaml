@@ -4,7 +4,7 @@
 # reads better. Two independent sections per type, both optional:
 #
 #   overrides:
-#     <node.type>:                # e.g. "uml.Package", "c4.Container"
+#     <node or edge type>:        # e.g. "uml.Package", "bpmn2.MessageFlow"
 #       style:                    # draw.io style tokens merged onto the palette
 #         <attr>: <value>         #   base style at generation (null deletes it)
 #       padding:                  # extra inner padding (px) added on top of the
@@ -16,6 +16,7 @@
 # The mechanism is notation-agnostic — add any "<library>.<Shape>" key. Style
 # is consumed by the generator; padding is consumed by the layout (via convert).
 # Explicit per-node overrides still win over these (applied afterwards).
+# An edge type takes only a style section.
 
 overrides:
   uml.Package:
@@ -29,3 +30,12 @@ overrides:
     # (tabHeight 14) plus its label spacing (~10) ≈ 24 px.
     padding:
       top: 24
+
+  bpmn2.MessageFlow:
+    # BPMN 2.0 draws a message flow with an open (unfilled) arrowhead; the
+    # draw.io palette entry fills it, which reads as a sequence flow's head.
+    # Its decorated variants already use endFill=0. Message flows are left to
+    # draw.io's routing (they run between stacked pools), orthogonally.
+    style:
+      endFill: 0
+      edgeStyle: orthogonalEdgeStyle

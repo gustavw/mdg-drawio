@@ -362,6 +362,9 @@ _BPMN2_DATA_ARTIFACT_FUNCTIONS = frozenset(
         "DataOutput",
         "DataOutputCollection",
         "DataStore",
+        # Text annotations, linked by association.
+        "Annotation",
+        "TextAnnotation",
     }
 )
 
@@ -377,6 +380,21 @@ def _bpmn2_rank_exclude_ids(nodes: list[Node]) -> frozenset[str]:
 # Notation → rank-exclusion detector, same bridging pattern as shape scaling.
 _RANK_EXCLUDE_BY_NOTATION: dict[str, Callable[[list[Node]], frozenset[str]]] = {
     "bpmn2": _bpmn2_rank_exclude_ids,
+}
+
+
+# Notation → edge types that connect without ordering (see
+# Config.rank_exclude_edge_types). BPMN message flows run between pools,
+# which stack; ranking along them would put one pool after the other.
+_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION: dict[str, frozenset[str]] = {
+    "bpmn2": frozenset(
+        {
+            "bpmn2.MessageFlow",
+            "bpmn2.InitiatingMessageFlowWithDecorator",
+            "bpmn2.NonInitiatingMessageFlowWithDecorator",
+            "bpmn2.ConversationLink",
+        }
+    ),
 }
 
 
@@ -820,7 +838,11 @@ def _generate_multipage(
             layout_config = replace(layout_config, direction=direction)
         rank_exclude_ids = _resolve_rank_exclude_ids(notation, page_doc.nodes)
         layout_config = replace(
-            layout_config, rank_exclude_ids=rank_exclude_ids
+            layout_config,
+            rank_exclude_ids=rank_exclude_ids,
+            rank_exclude_edge_types=_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION.get(
+                notation, frozenset()
+            ),
         )
         if page_doc.diagram.grid:
             layout_config = replace(layout_config, grid=True)
@@ -954,6 +976,28 @@ def _annotate_rotated_label_sizing(
         node.extra.setdefault(axis, required)
 
 
+def _annotate_outside_labels(
+    nodes: list[Node], style_of: Callable[[str, int], str]
+) -> None:
+    """Record how far a label drawn beside its shape reaches to the right.
+
+    A ``labelPosition=right`` shape (e.g. a BPMN text annotation's bracket,
+    its text to the right) occupies more width than its geometry says. The
+    estimate lands in ``extra['outside_label_width']`` so layout can keep a
+    neighbour off the text. Notation-agnostic: keyed on the style token.
+    """
+    for node in nodes:
+        if not node.label:
+            continue
+        style = style_of(node.type, node.variant)
+        if "labelPosition=right" not in style:
+            continue
+        node.extra.setdefault(
+            "outside_label_width",
+            estimate_text_width(node.label) + ROTATED_LABEL_PADDING,
+        )
+
+
 def _annotate_type_padding(nodes: list[Node], styles: StyleProvider) -> None:
     """Inject per-type extra inner padding from the override config.
 
@@ -1049,6 +1093,7 @@ def convert(
     for page_doc, _page_src in pages:
         _annotate_stack_containers(page_doc.nodes, style_of)
         _annotate_rotated_label_sizing(page_doc.nodes, style_of)
+        _annotate_outside_labels(page_doc.nodes, style_of)
         # Palette/golden pages render verbatim — no type-level padding overrides.
         if page_doc.diagram.mode != PALETTE_MODE:
             _annotate_type_padding(page_doc.nodes, style_provider)

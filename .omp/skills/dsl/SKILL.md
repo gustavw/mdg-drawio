@@ -3,21 +3,28 @@ name: dsl
 description: DSL parsing and notation engine. Use when working on .mdg parsing, DSL export, or notation-specific parser logic — mdg_drawio/notation/.
 globs:
   - "mdg_drawio/notation/**"
+---
+
 ## Coverage
 
-Only C4 notation has a working parser. All other notations (UML, ArchiMate,
-BPMN, ERD, General, UML 2.5) are stubs with empty `__init__.py` files.
+Every library parses through the shared registry-driven engine
+(`_core/dsl_engine.py`); C4 additionally supplies native node/edge builders
+(`c4/__init__.py`). BPMN 2.0 also has notation rules (`bpmn2/rules.py`,
+`check_bpmn_rules`): connection and containment checks stated against each
+shape's registry `metamodel`, reported as warnings (`--strict` = errors).
 
 ## Public API
 
 ```python
-from mdg_drawio.notation import parse  # currently C4-only
+from mdg_drawio.notation import check_bpmn_rules, parse
 
 doc = parse(source)  # -> Document | MultiPageDocument
+findings = check_bpmn_rules(doc)  # -> list[RuleFinding]
 ```
 
-You own the DSL parsing layer in `mdg_drawio/notation/`. Currently only
-C4 has a working parser — other notations are stubs.
+You own the DSL parsing layer in `mdg_drawio/notation/`. A registry entry's
+`renamed_from` keeps a renamed function parsing; `attach: border` marks a
+child that sits on its parent's edge (BPMN boundary events).
 
 ## Architecture
 

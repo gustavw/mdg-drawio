@@ -1307,7 +1307,7 @@ shapes:
     required: false
     passing: positional
   endpoints:
-    direction: source_to_target
+    direction: none
   related:
     variants: []
     see_also: []
@@ -1395,7 +1395,7 @@ shapes:
     required: false
     passing: positional
   endpoints:
-    direction: source_to_target
+    direction: bidirectional
   related:
     variants: []
     see_also: []
@@ -1438,7 +1438,7 @@ shapes:
     required: false
     passing: positional
   endpoints:
-    direction: source_to_target
+    direction: none
   related:
     variants: []
     see_also:

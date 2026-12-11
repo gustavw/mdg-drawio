@@ -790,7 +790,12 @@ def _build_edge_style(edge: Edge, ctx: _GenCtx, variant: int) -> str:
     """
     base_style = ctx.styles.resolve_edge_style(edge.type, variant)
     # Strip orthogonal routing tokens — only allowed for container edges
+    # (or when a type-level correction below asks for them explicitly).
     full_style = _strip_style_tokens(base_style, {"edgeStyle", "elbow"})
+    if ctx.apply_overrides:
+        full_style = _apply_corrections(
+            full_style, ctx.styles.style_corrections(edge.type)
+        )
     if edge.source_id in ctx.border_ids:
         # Flow out of a boundary event leaves downward, away from its task.
         full_style = (
