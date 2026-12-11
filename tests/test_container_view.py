@@ -322,6 +322,11 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     "notation/_core/registry.py": {
         "mdg_drawio.contracts": {"index_shapes_by_function"},
     },
+    "notation/bpmn2/rules.py": {
+        "mdg_drawio.contracts": {
+            "PALETTE_MODE", "Document", "Edge", "MultiPageDocument", "Node",
+        },
+    },
     "notation/c4/__init__.py": {
         "mdg_drawio.contracts": {
             "C4_SCALER_SUBTITLE_KEY",

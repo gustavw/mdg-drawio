@@ -64,7 +64,13 @@ from mdg_drawio.layout import (
     resolve_page_size,
     scale_node_sizes,
 )
-from mdg_drawio.notation import LIBRARIES, DslError, parse, split_pages
+from mdg_drawio.notation import (
+    LIBRARIES,
+    DslError,
+    check_bpmn_rules,
+    parse,
+    split_pages,
+)
 
 from .preload import preload_core
 from .validate import validate_generated_xml
@@ -958,11 +964,17 @@ def _read_overlays(output_path: Path, force: bool) -> list[GeometryOverlay]:
         return []
 
 
-def convert(input_path: Path, output_path: Path, force: bool) -> int:
+def convert(
+    input_path: Path, output_path: Path, force: bool, strict: bool = False
+) -> int:
     """Convert an MDG file to a draw.io diagram.
 
     Without --force: preserves existing node positions and edge anchors.
     With --force: full regeneration, ignoring any existing output.
+
+    Notation rule findings (e.g. BPMN connection rules) are printed as
+    warnings; with *strict* they fail the conversion before anything is
+    written.
     """
     registries, styles = preload_core()
 
@@ -980,6 +992,16 @@ def convert(input_path: Path, output_path: Path, force: bool) -> int:
         doc = parse(source)
     except (DslError, ValueError) as exc:
         print(f"mdg: error: parse failed: {exc}", file=sys.stderr)
+        return 1
+
+    findings = check_bpmn_rules(doc)
+    for finding in findings:
+        print(f"mdg: warning: {finding}", file=sys.stderr)
+    if strict and findings:
+        print(
+            f"mdg: error: {len(findings)} notation rule finding(s) with --strict",
+            file=sys.stderr,
+        )
         return 1
 
     pages = _normalize_pages(doc, source)

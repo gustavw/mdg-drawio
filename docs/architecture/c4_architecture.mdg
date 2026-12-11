@@ -67,10 +67,10 @@ direction: TB
 c4.System_Boundary(drawiogen_co, "mdg-drawio"):
       c4.Component_DiagramTitle("[Components] mdg-drawio", "Engine-orchestrated pipeline: pre-load, parse, resolve layout, generate XML, validate.")
 
-  c4.Component(cli_co, "CLI main()", "Thin entry point in mdg_drawio/cli.py. Positional convert args (input .mdg, optional output .drawio) plus --force, or a merge/sync/derive/notation verb -- dispatches to engine.convert()/merge()/sync()/derive()/notation_info(). Returns exit code.", technology="Python (argparse)")
+  c4.Component(cli_co, "CLI main()", "Thin entry point in mdg_drawio/cli.py. Positional convert args (input .mdg, optional output .drawio) plus --force/--strict, or a merge/sync/derive/notation verb -- dispatches to engine.convert()/merge()/sync()/derive()/notation_info(). Returns exit code.", technology="Python (argparse)")
 
   c4.Container_Boundary(engine_co_boundary, "Engine"):
-      c4.Component(engine_convert_co, "convert()", "Full conversion pipeline orchestration. Detects notation, pre-loads registries/styles, parses pages, resolves layout config, injects overlays, runs layout, generates multipage XML, validates, and writes output.", technology="Python")
+      c4.Component(engine_convert_co, "convert()", "Full conversion pipeline orchestration. Detects notation, pre-loads registries/styles, parses pages, reports notation rule findings (warnings, or errors with --strict), resolves layout config, injects overlays, runs layout, generates multipage XML, validates, and writes output.", technology="Python")
       c4.Component(engine_preload_co, "Pre-load", "Loads all YAML registries plus generated shape and row-type JSON into memory once at startup. Registries feed the notation registry cache; registries and styles are returned so the composition root builds the layout SizeResolver and generator StyleProvider by injection — zero filesystem I/O during parsing/layout/generation.", technology="Python (YAML/JSON)")
       c4.Component(engine_validate_co, "XML Validation", "Validates generated draw.io XML before writing: unique diagram IDs, mandatory root cells (0 and 1), and edge source/target reference integrity.", technology="Python (xml.etree)")
       c4.Component(engine_merge_co, "merge()", "Thin re-export of mdg_drawio.reverse.merge_cli.main -- the CLI's merge verb delegates through engine, same as convert(). Lives in engine/merge.py.", technology="Python")
@@ -107,6 +107,7 @@ c4.System_Boundary(drawiogen_co, "mdg-drawio"):
       c4.Component(normalize_co, "Normalize", "Style normalization and fingerprinting. Sorts/deduplicates draw.io style tokens for stable identity. style_fingerprint() binds registry entries to palette cells. Lives in notation/_core/.", technology="Python")
       c4.Component(palette_co, "Palette", "Palette entry grouping utilities. Groups cells by menu entry boundary. Provides flatten_entries() and anchor_cell() for palette layout. Lives in notation/_core/.", technology="Python")
       c4.Component(dsl_engine_co, "DSL Engine (_core)", "Shared notation-agnostic primitives. Regex call matching, YAML frontmatter and page parsing, AST argument parsing, registry-signature binding, exact variant dispatch, nesting validation, and indent-based container stacks. Supports native builders and registry-driven passthrough nodes/edges with line-numbered DslError failures. Lives in notation/_core/.", technology="Python (regex/ast)")
+      c4.Component(bpmn_rules_co, "BPMN Rules", "BPMN 2.0 connection and containment rules (sequence flow, message flow, data association, association, pools/lanes, boundary and event sub-process starts), stated against each shape's registry metamodel. Returns advisory RuleFinding records; the caller prints them as warnings or, with --strict, fails. Lives in notation/bpmn2/rules.py.", technology="Python")
       c4.Component(grammar_co, "GRAMMAR.md", "Canonical DSL language specification. Defines document structure, call syntax, nesting rules, and how agents should use registries.", technology="Markdown")
       c4.Component(stubs_co, "Notation Parsers", "All seven libraries parse through the shared registry-driven DSL engine; C4 additionally supplies native node/edge builders. Library packages expose registries, coverage documents, and optional layout hooks.", technology="Python / YAML")
 
@@ -172,6 +173,8 @@ c4.Rel(dsl_engine_co, registry_co, "Loads via registry", description="")
 c4.Rel(dsl_engine_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(dsl_engine_co, registries_co, "Resolves shapes via registries", description="")
 c4.Rel(registry_co, registries_co, "Loads YAML registries", description="")
+c4.Rel(bpmn_rules_co, registry_co, "Reads shape metamodels via shapes_by_function", description="")
+c4.Rel(bpmn_rules_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(registry_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(styles_co, palette_data_co, "Locates generated JSON", description="")
 c4.Rel(normalize_co, styles_co, "Fingerprints bind to palette cells", description="")
@@ -243,6 +246,7 @@ trace palette_co -> code.notation__core_palette : realized-by
 trace palettelayout_co -> code.layout_palette : realized-by
 trace process_co -> code.layout_process : realized-by
 trace registry_co -> code.notation__core_registry : realized-by
+trace bpmn_rules_co -> code.notation_bpmn2_rules : realized-by
 trace reverse_containment_co -> code.reverse_containment : realized-by
 trace reverse_derive_co -> code.reverse_derive : realized-by
 trace reverse_derive_cli_co -> code.reverse_derive_cli : realized-by

@@ -174,6 +174,18 @@ c4.Rel(p1, api, "Uses", technology="HTTPS")
 - `endpoints.direction` in the registry documents which way the arrow points;
   `metamodel.endpoints` (when present) gives the spec-typed source/target.
 
+## Notation rules
+
+Parsing checks the grammar; the notation's own rules are checked separately,
+against each shape's `metamodel` (`element`, `is_a`, `classification`).
+Today this covers `bpmn2`: a sequence flow stays inside one pool and process
+level and never enters a start or boundary event or leaves an end event; a
+message flow joins two different pools through message-capable ends; a data
+association touches data; pools are not nested; boundary events are nested
+under the activity they sit on. Findings print as line-numbered warnings;
+`mdg <file> --strict` turns them into errors. Palette (`mode: palette`) pages
+are catalogues, not models, and are not checked.
+
 ## Labels
 
 Keep literal notation markup in labels verbatim: guillemets `<<keyword>>`,

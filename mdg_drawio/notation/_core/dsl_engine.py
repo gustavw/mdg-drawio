@@ -1329,6 +1329,7 @@ def _build_passthrough_node(
         label=label,
         variant=variant,
         element_name=name,
+        line=line_number,
         extra=extra,
     )
     if container_stack:

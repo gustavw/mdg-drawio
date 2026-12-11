@@ -33,7 +33,7 @@ _TOP_LEVEL_HELP = """\
 mdg -- convert MDG notation source into draw.io diagrams (and back).
 
 usage:
-  mdg <input.mdg> [output.drawio] [--force]
+  mdg <input.mdg> [output.drawio] [--force] [--strict]
   mdg merge <existing.mdg> <new.drawio> [--write]
   mdg sync <existing.mdg> <diagram.drawio> [--write]
   mdg derive <diagram.drawio> [--json]
@@ -45,7 +45,9 @@ commands:
              derived from the input's stem when omitted (foo.mdg -> foo.drawio).
              Roles are POSITIONAL (first = input, second = output), never
              guessed from extension. --force ignores any existing .drawio's
-             overlay (manual layout) and fully regenerates.
+             overlay (manual layout) and fully regenerates. Notation rule
+             findings (e.g. BPMN connection rules) print as warnings;
+             --strict makes them errors.
   merge      Splice hand-drawn cells from an existing .drawio into an
              existing .mdg file's text, correctly indented. Never removes
              anything. Dry-run by default (prints a diff); --write applies
@@ -113,6 +115,12 @@ def _build_convert_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Full regeneration, ignoring existing geometry overlay",
     )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Treat notation rule findings (e.g. BPMN connection rules) as "
+        "errors instead of warnings",
+    )
     return parser
 
 
@@ -124,7 +132,7 @@ def _run_convert(argv: Sequence[str]) -> int:
         if args.output is not None
         else input_path.with_suffix(_DRAWIO_SUFFIX)
     )
-    return convert(input_path, output_path, args.force)
+    return convert(input_path, output_path, args.force, args.strict)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

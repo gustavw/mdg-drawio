@@ -16,6 +16,7 @@ from ._core.registry import (
     shapes_by_id,
 )
 from ._core.styles import DATA_DIR
+from .bpmn2.rules import RuleFinding, check_bpmn_rules
 from .c4 import parse
 
 __all__ = [
@@ -23,6 +24,8 @@ __all__ = [
     "LIBRARIES",
     "NOTATION_DIR",
     "DslError",
+    "RuleFinding",
+    "check_bpmn_rules",
     "load_registry",
     "parse",
     "set_registries",
