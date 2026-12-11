@@ -537,13 +537,28 @@ def _parse_block_call_line(
             f"invalid {namespace} DSL syntax: {line!r}", line_number
         )
 
+    call_namespace = match.group("call") or namespace
     return _ParsedBlockCall(
-        namespace=match.group("call") or namespace,
-        name=match.group("name"),
+        namespace=call_namespace,
+        name=_canonical_function(call_namespace, match.group("name")),
         args_source=match.group("args"),
         indent=len(line) - len(stripped),
         opens_block=bool(match.group("colon")),
     )
+
+
+def _canonical_function(ns: str, name: str) -> str:
+    """The canonical function name for *name*, resolving a registry alias.
+
+    A name that is not a declared alias (including every non-library
+    namespace) is returned unchanged.
+    """
+    from .registry import function_aliases
+
+    try:
+        return function_aliases(ns).get(name, name)
+    except (KeyError, FileNotFoundError):
+        return name
 
 
 def _pop_container_stack(

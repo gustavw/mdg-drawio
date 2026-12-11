@@ -373,3 +373,17 @@ def test_load_registry_unknown_library_reports_expected_set() -> None:
         # Reset the module-global cache so other tests re-read from disk.
         reg._registries = None
         load_registry.cache_clear()
+
+
+def test_registry_alias_resolves_to_canonical_function() -> None:
+    """A renamed function keeps parsing under its former name."""
+    doc = parse(
+        "use bpmn2\n"
+        'bpmn2.DataObject(data, "Order")\n'
+        'bpmn2.User(task, "Task")\n'
+        'bpmn2.MultipleCatching(gw, "")\n'
+        "bpmn2.DirectionalDirectedDataAssociation(data, task)"
+    )
+    assert isinstance(doc, Document)
+    assert next(n for n in doc.nodes if n.id == "gw").type == "bpmn2.EventBased"
+    assert doc.edges[0].type == "bpmn2.DataAssociation"

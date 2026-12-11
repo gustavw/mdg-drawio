@@ -49,6 +49,10 @@ c4.C4("Payment system — container view")
 - **`variant=N`** selects which palette shape of a function family to render
   (default 1). Variants are listed in `related.variants`; how they differ is
   in each entry's `discriminator`.
+- **Former names** listed in an entry's `renamed_from` still parse: the call is
+  rewritten to the entry's current `function` before anything else, so a
+  renamed shape does not break existing sources. (`aliases` is different:
+  free-text search terms, never call names.)
 - Edge identity is derived as `<source>-<target>` and is never authored in MDG.
   A legacy `edge_id="..."` keyword is accepted only so `mdg sync` can remove it.
 - **`visible=True|False`** explicitly controls edge visibility. Omitting it

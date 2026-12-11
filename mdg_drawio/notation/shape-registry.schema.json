@@ -155,6 +155,11 @@
         "use_when": { "type": "array", "items": { "type": "string" } },
         "avoid_when": { "type": "array", "items": { "type": "string" } },
         "aliases": { "type": "array", "items": { "type": "string" } },
+        "renamed_from": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "description": "Former DSL function names of this shape. The parser rewrites a call to a former name to this function, so renaming a shape does not break existing .mdg sources."
+        },
         "args": {
           "type": "array",
           "items": { "$ref": "#/$defs/arg" },

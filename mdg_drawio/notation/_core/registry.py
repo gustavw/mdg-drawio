@@ -74,3 +74,18 @@ def shapes_by_function(library: str) -> dict[str, list[dict[str, Any]]]:
     for entries in out.values():
         entries.sort(key=lambda s: int(s["variant"]))
     return out
+
+
+def function_aliases(library: str) -> dict[str, str]:
+    """Former name -> canonical function name, from each ``renamed_from`` list.
+
+    A renamed function lists its former names there so existing ``.mdg``
+    sources keep parsing (``aliases`` is different: free-text search terms).
+    The engine rewrites a former name to the canonical one before any lookup,
+    so styles and ids always use the canonical spelling.
+    """
+    out: dict[str, str] = {}
+    for shape in load_registry(library)["shapes"]:
+        for alias in shape.get("renamed_from") or []:
+            out[str(alias)] = str(shape["function"])
+    return out

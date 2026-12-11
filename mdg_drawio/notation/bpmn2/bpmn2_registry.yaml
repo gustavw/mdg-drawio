@@ -1139,21 +1139,22 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: Association
-- id: bpmn2.directionaldirecteddataassociation.v1
+- id: bpmn2.dataassociation.v1
   menu_index: 30
   kind: edge
   buildable: true
-  function: DirectionalDirectedDataAssociation
+  function: DataAssociation
   variant: 1
   menu_name: DirectionalDirectedDataAssociation
   render:
     fingerprint: sha1:e85e00de9b6e
   tag: notation
   status: generated
-  summary: DirectionalDirectedDataAssociation.
+  summary: 'Data association: dotted line with an open arrowhead, moving data between a data object/store
+    and an activity or event.'
   discriminator: n/a
   use_when:
-  - using DirectionalDirectedDataAssociation
+  - using DataAssociation
   avoid_when: []
   aliases: []
   args:
@@ -1172,10 +1173,12 @@ shapes:
     variants: []
     see_also: []
   example: |
-    bpmn2.DirectionalDirectedDataAssociation(None, None)
+    bpmn2.DataAssociation(None, None)
   metamodel:
     spec: bpmn-2.0
-    element: DirectionalDirectedDataAssociation
+    element: DataAssociation
+  renamed_from:
+  - DirectionalDirectedDataAssociation
 - id: bpmn2.bidirectionalassociation.v1
   menu_index: 31
   kind: edge
@@ -1213,21 +1216,21 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: BiDirectionalAssociation
-- id: bpmn2.dataassociation.v1
+- id: bpmn2.undirecteddataassociation.v1
   menu_index: 32
   kind: edge
-  buildable: true
-  function: DataAssociation
+  buildable: false
+  function: UndirectedDataAssociation
   variant: 1
   menu_name: DataAssociation
   render:
     fingerprint: sha1:ef758a49e6ce
   tag: notation
   status: generated
-  summary: DataAssociation.
+  summary: 'Not BPMN 2.0 notation: a data association drawn without its arrowhead. Use DataAssociation.'
   discriminator: n/a
   use_when:
-  - using DataAssociation
+  - using UndirectedDataAssociation
   avoid_when: []
   aliases: []
   args:
@@ -1244,12 +1247,14 @@ shapes:
     direction: source_to_target
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.dataassociation.v1
   example: |
+    # not buildable -- use bpmn2.dataassociation.v1
     bpmn2.DataAssociation(None, None)
   metamodel:
     spec: bpmn-2.0
-    element: DataAssociation
+    element: UndirectedDataAssociation
 - id: bpmn2.conversationlink.v1
   menu_index: 33
   kind: edge
@@ -3457,21 +3462,22 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: SubChoreographyExpanded
-- id: bpmn2.bzzzzt.v1
+- id: bpmn2.choreographyframe.v1
   menu_index: 96
   kind: vertex
-  buildable: true
-  function: Bzzzzt
+  buildable: false
+  function: ChoreographyFrame
   variant: 1
   menu_name: Bzzzzt
   render:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: Bzzzzt.
+  summary: 'Not a BPMN 2.0 element: draw.io''s empty choreography-activity frame. Use a ChoreographyTask
+    or CallChoreography* shape.'
   discriminator: n/a
   use_when:
-  - using Bzzzzt
+  - using ChoreographyFrame
   avoid_when: []
   aliases: []
   args:
@@ -3485,12 +3491,17 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.choreographytask.v1
+    - bpmn2.callchoreographycallingglobal.v1
   example: |
-    bpmn2.Bzzzzt(n1, "")
+    # not buildable -- use bpmn2.choreographytask.v1
+    bpmn2.ChoreographyTask(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Bzzzzt
+    element: ChoreographyFrame
+  renamed_from:
+  - Bzzzzt
 - id: bpmn2.callchoreographycallingglobal.v1
   menu_index: 97
   kind: vertex
@@ -5146,8 +5157,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.end.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.End(n1, "")
@@ -5385,8 +5395,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.messageend.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.MessageEnd(n1, "")
@@ -5631,21 +5640,21 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: EscalationStartNonInterrupting
-- id: bpmn2.escalationintermediateboundarythrowing.v1
+- id: bpmn2.escalationintermediatethrowing.v1
   menu_index: 159
   kind: vertex
   buildable: true
-  function: EscalationIntermediateBoundaryThrowing
+  function: EscalationIntermediateThrowing
   variant: 1
   menu_name: EscalationIntermediateBoundaryThrowing
   render:
     fingerprint: sha1:f47e264e29e5
   tag: metaclass
   status: generated
-  summary: EscalationIntermediateBoundaryThrowing.
+  summary: EscalationIntermediateThrowing.
   discriminator: n/a
   use_when:
-  - using EscalationIntermediateBoundaryThrowing
+  - using EscalationIntermediateThrowing
   avoid_when: []
   aliases: []
   args:
@@ -5661,10 +5670,12 @@ shapes:
     variants: []
     see_also: []
   example: |
-    bpmn2.EscalationIntermediateBoundaryThrowing(n1, "")
+    bpmn2.EscalationIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationIntermediateBoundaryThrowing
+    element: EscalationIntermediateThrowing
+  renamed_from:
+  - EscalationIntermediateBoundaryThrowing
 - id: bpmn2.escalationintermediateboundaryinterrupting.v1
   menu_index: 160
   kind: vertex
@@ -5699,21 +5710,21 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: EscalationIntermediateBoundaryInterrupting
-- id: bpmn2.escalationintermediatenoninterrupting.v1
+- id: bpmn2.escalationintermediateboundarynoninterrupting.v1
   menu_index: 161
   kind: vertex
   buildable: true
-  function: EscalationIntermediateNonInterrupting
+  function: EscalationIntermediateBoundaryNonInterrupting
   variant: 1
   menu_name: EscalationIntermediateNonInterrupting
   render:
     fingerprint: sha1:7dd9008f24a3
   tag: metaclass
   status: generated
-  summary: EscalationIntermediateNonInterrupting.
+  summary: EscalationIntermediateBoundaryNonInterrupting.
   discriminator: n/a
   use_when:
-  - using EscalationIntermediateNonInterrupting
+  - using EscalationIntermediateBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -5729,10 +5740,12 @@ shapes:
     variants: []
     see_also: []
   example: |
-    bpmn2.EscalationIntermediateNonInterrupting(n1, "")
+    bpmn2.EscalationIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationIntermediateNonInterrupting
+    element: EscalationIntermediateBoundaryNonInterrupting
+  renamed_from:
+  - EscalationIntermediateNonInterrupting
 - id: bpmn2.escalationend.v1
   menu_index: 162
   kind: vertex
@@ -5760,8 +5773,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.escalationend.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.EscalationEnd(n1, "")
@@ -5863,8 +5875,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.errorend.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.ErrorEnd(n1, "")
@@ -6000,8 +6011,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.compensationend.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.CompensationEnd(n1, "")
@@ -6477,8 +6487,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.signalend.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.SignalEnd(n1, "")
@@ -6716,8 +6725,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.multipleend.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.MultipleEnd(n1, "")
@@ -6955,8 +6963,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.cancelend.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.CancelEnd(n1, "")
@@ -6990,8 +6997,7 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.terminate.v2
+    variants: []
     see_also: []
   example: |
     bpmn2.Terminate(n1, "")
@@ -7170,21 +7176,22 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: Complex
-- id: bpmn2.start.v1
+- id: bpmn2.gatewaystart.v1
   menu_index: 204
   kind: vertex
-  buildable: true
-  function: Start
+  buildable: false
+  function: GatewayStart
   variant: 1
   menu_name: Start
   render:
     fingerprint: sha1:ec46d1c243f6
   tag: metaclass
   status: generated
-  summary: Start.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using Start
+  - using GatewayStart
   avoid_when: []
   aliases: []
   args:
@@ -7198,27 +7205,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.Start(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Start
-- id: bpmn2.intermediate.v1
+    element: GatewayStart
+  renamed_from:
+  - Start
+- id: bpmn2.gatewayintermediate.v1
   menu_index: 205
   kind: vertex
-  buildable: true
-  function: Intermediate
+  buildable: false
+  function: GatewayIntermediate
   variant: 1
   menu_name: Intermediate
   render:
     fingerprint: sha1:16264427f28a
   tag: metaclass
   status: generated
-  summary: Intermediate.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using Intermediate
+  - using GatewayIntermediate
   avoid_when: []
   aliases: []
   args:
@@ -7232,27 +7245,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.Intermediate(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Intermediate
-- id: bpmn2.end.v2
+    element: GatewayIntermediate
+  renamed_from:
+  - Intermediate
+- id: bpmn2.gatewayend.v1
   menu_index: 206
   kind: vertex
-  buildable: true
-  function: End
-  variant: 2
+  buildable: false
+  function: GatewayEnd
+  variant: 1
   menu_name: End
   render:
     fingerprint: sha1:95ff7557b441
   tag: notation
   status: generated
-  summary: End.
+  summary: 'Not a BPMN 2.0 element: draw.io''s duplicate of the inclusive gateway (diamond with a thick
+    circle). Use Inclusive.'
   discriminator: TODO
   use_when:
-  - using End
+  - using GatewayEnd
   avoid_when: []
   aliases: []
   args:
@@ -7265,29 +7284,31 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.end.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.inclusive.v1
   example: |
-    bpmn2.End(n1, "", variant=2)
+    # not buildable -- use bpmn2.inclusive.v1
+    bpmn2.Inclusive(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: End
-- id: bpmn2.message.v1
+    element: GatewayEnd
+- id: bpmn2.gatewaymessage.v1
   menu_index: 207
   kind: vertex
-  buildable: true
-  function: Message
+  buildable: false
+  function: GatewayMessage
   variant: 1
   menu_name: Message
   render:
     fingerprint: sha1:f4db62e68528
   tag: metaclass
   status: generated
-  summary: Message.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using Message
+  - using GatewayMessage
   avoid_when: []
   aliases: []
   args:
@@ -7301,27 +7322,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.Message(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Message
-- id: bpmn2.messageinterrupting.v1
+    element: GatewayMessage
+  renamed_from:
+  - Message
+- id: bpmn2.gatewaymessageinterrupting.v1
   menu_index: 208
   kind: vertex
-  buildable: true
-  function: MessageInterrupting
+  buildable: false
+  function: GatewayMessageInterrupting
   variant: 1
   menu_name: MessageInterrupting
   render:
     fingerprint: sha1:9c9f5b839412
   tag: metaclass
   status: generated
-  summary: MessageInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MessageInterrupting
+  - using GatewayMessageInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7335,27 +7362,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MessageInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageInterrupting
-- id: bpmn2.messagenoninterrupting.v1
+    element: GatewayMessageInterrupting
+  renamed_from:
+  - MessageInterrupting
+- id: bpmn2.gatewaymessagenoninterrupting.v1
   menu_index: 209
   kind: vertex
-  buildable: true
-  function: MessageNonInterrupting
+  buildable: false
+  function: GatewayMessageNonInterrupting
   variant: 1
   menu_name: MessageNonInterrupting
   render:
     fingerprint: sha1:fb25a389e08c
   tag: metaclass
   status: generated
-  summary: MessageNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MessageNonInterrupting
+  - using GatewayMessageNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7369,27 +7402,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MessageNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageNonInterrupting
-- id: bpmn2.messagecatching.v1
+    element: GatewayMessageNonInterrupting
+  renamed_from:
+  - MessageNonInterrupting
+- id: bpmn2.gatewaymessagecatching.v1
   menu_index: 210
   kind: vertex
-  buildable: true
-  function: MessageCatching
+  buildable: false
+  function: GatewayMessageCatching
   variant: 1
   menu_name: MessageCatching
   render:
     fingerprint: sha1:ceff3dfa851e
   tag: metaclass
   status: generated
-  summary: MessageCatching.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MessageCatching
+  - using GatewayMessageCatching
   avoid_when: []
   aliases: []
   args:
@@ -7403,27 +7442,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MessageCatching(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageCatching
-- id: bpmn2.messageboundaryinterrupting.v1
+    element: GatewayMessageCatching
+  renamed_from:
+  - MessageCatching
+- id: bpmn2.gatewaymessageboundaryinterrupting.v1
   menu_index: 211
   kind: vertex
-  buildable: true
-  function: MessageBoundaryInterrupting
+  buildable: false
+  function: GatewayMessageBoundaryInterrupting
   variant: 1
   menu_name: MessageBoundaryInterrupting
   render:
     fingerprint: sha1:168c1a0e2ca5
   tag: metaclass
   status: generated
-  summary: MessageBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MessageBoundaryInterrupting
+  - using GatewayMessageBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7437,27 +7482,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MessageBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageBoundaryInterrupting
-- id: bpmn2.messageboundarynoninterrupting.v1
+    element: GatewayMessageBoundaryInterrupting
+  renamed_from:
+  - MessageBoundaryInterrupting
+- id: bpmn2.gatewaymessageboundarynoninterrupting.v1
   menu_index: 212
   kind: vertex
-  buildable: true
-  function: MessageBoundaryNonInterrupting
+  buildable: false
+  function: GatewayMessageBoundaryNonInterrupting
   variant: 1
   menu_name: MessageBoundaryNonInterrupting
   render:
     fingerprint: sha1:6b1c11c385b0
   tag: metaclass
   status: generated
-  summary: MessageBoundaryNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MessageBoundaryNonInterrupting
+  - using GatewayMessageBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7471,27 +7522,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MessageBoundaryNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageBoundaryNonInterrupting
-- id: bpmn2.messagethrowing.v1
+    element: GatewayMessageBoundaryNonInterrupting
+  renamed_from:
+  - MessageBoundaryNonInterrupting
+- id: bpmn2.gatewaymessagethrowing.v1
   menu_index: 213
   kind: vertex
-  buildable: true
-  function: MessageThrowing
+  buildable: false
+  function: GatewayMessageThrowing
   variant: 1
   menu_name: MessageThrowing
   render:
     fingerprint: sha1:b1aadd218231
   tag: metaclass
   status: generated
-  summary: MessageThrowing.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MessageThrowing
+  - using GatewayMessageThrowing
   avoid_when: []
   aliases: []
   args:
@@ -7505,27 +7562,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MessageThrowing(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageThrowing
-- id: bpmn2.messageend.v2
+    element: GatewayMessageThrowing
+  renamed_from:
+  - MessageThrowing
+- id: bpmn2.gatewaymessageend.v1
   menu_index: 214
   kind: vertex
-  buildable: true
-  function: MessageEnd
-  variant: 2
+  buildable: false
+  function: GatewayMessageEnd
+  variant: 1
   menu_name: MessageEnd
   render:
     fingerprint: sha1:170f0279ad8a
   tag: notation
   status: generated
-  summary: MessageEnd.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using MessageEnd
+  - using GatewayMessageEnd
   avoid_when: []
   aliases: []
   args:
@@ -7538,29 +7601,32 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.messageend.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MessageEnd(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageEnd
-- id: bpmn2.timer.v1
+    element: GatewayMessageEnd
+- id: bpmn2.gatewaytimer.v1
   menu_index: 215
   kind: vertex
-  buildable: true
-  function: Timer
+  buildable: false
+  function: GatewayTimer
   variant: 1
   menu_name: Timer
   render:
     fingerprint: sha1:da8deff28e4b
   tag: metaclass
   status: generated
-  summary: Timer.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using Timer
+  - using GatewayTimer
   avoid_when: []
   aliases: []
   args:
@@ -7574,27 +7640,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.Timer(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Timer
-- id: bpmn2.timerinterrupting.v1
+    element: GatewayTimer
+  renamed_from:
+  - Timer
+- id: bpmn2.gatewaytimerinterrupting.v1
   menu_index: 216
   kind: vertex
-  buildable: true
-  function: TimerInterrupting
+  buildable: false
+  function: GatewayTimerInterrupting
   variant: 1
   menu_name: TimerInterrupting
   render:
     fingerprint: sha1:ac6c0cfd9bb5
   tag: metaclass
   status: generated
-  summary: TimerInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using TimerInterrupting
+  - using GatewayTimerInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7608,27 +7680,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.TimerInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerInterrupting
-- id: bpmn2.timernoninterrupting.v1
+    element: GatewayTimerInterrupting
+  renamed_from:
+  - TimerInterrupting
+- id: bpmn2.gatewaytimernoninterrupting.v1
   menu_index: 217
   kind: vertex
-  buildable: true
-  function: TimerNonInterrupting
+  buildable: false
+  function: GatewayTimerNonInterrupting
   variant: 1
   menu_name: TimerNonInterrupting
   render:
     fingerprint: sha1:2e1a81911541
   tag: metaclass
   status: generated
-  summary: TimerNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using TimerNonInterrupting
+  - using GatewayTimerNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7642,27 +7720,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.TimerNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerNonInterrupting
-- id: bpmn2.timercatching.v1
+    element: GatewayTimerNonInterrupting
+  renamed_from:
+  - TimerNonInterrupting
+- id: bpmn2.gatewaytimercatching.v1
   menu_index: 218
   kind: vertex
-  buildable: true
-  function: TimerCatching
+  buildable: false
+  function: GatewayTimerCatching
   variant: 1
   menu_name: TimerCatching
   render:
     fingerprint: sha1:d8eb83df909b
   tag: metaclass
   status: generated
-  summary: TimerCatching.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using TimerCatching
+  - using GatewayTimerCatching
   avoid_when: []
   aliases: []
   args:
@@ -7676,27 +7760,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.TimerCatching(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerCatching
-- id: bpmn2.timerboundaryinterrupting.v1
+    element: GatewayTimerCatching
+  renamed_from:
+  - TimerCatching
+- id: bpmn2.gatewaytimerboundaryinterrupting.v1
   menu_index: 219
   kind: vertex
-  buildable: true
-  function: TimerBoundaryInterrupting
+  buildable: false
+  function: GatewayTimerBoundaryInterrupting
   variant: 1
   menu_name: TimerBoundaryInterrupting
   render:
     fingerprint: sha1:3ebd6441f637
   tag: metaclass
   status: generated
-  summary: TimerBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using TimerBoundaryInterrupting
+  - using GatewayTimerBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7710,27 +7800,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.TimerBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerBoundaryInterrupting
-- id: bpmn2.timerboundarynoninterrupting.v1
+    element: GatewayTimerBoundaryInterrupting
+  renamed_from:
+  - TimerBoundaryInterrupting
+- id: bpmn2.gatewaytimerboundarynoninterrupting.v1
   menu_index: 220
   kind: vertex
-  buildable: true
-  function: TimerBoundaryNonInterrupting
+  buildable: false
+  function: GatewayTimerBoundaryNonInterrupting
   variant: 1
   menu_name: TimerBoundaryNonInterrupting
   render:
     fingerprint: sha1:0467e2eda6ff
   tag: metaclass
   status: generated
-  summary: TimerBoundaryNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using TimerBoundaryNonInterrupting
+  - using GatewayTimerBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7744,27 +7840,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.TimerBoundaryNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerBoundaryNonInterrupting
-- id: bpmn2.escalationinterrupting.v1
+    element: GatewayTimerBoundaryNonInterrupting
+  renamed_from:
+  - TimerBoundaryNonInterrupting
+- id: bpmn2.gatewayescalationinterrupting.v1
   menu_index: 221
   kind: vertex
-  buildable: true
-  function: EscalationInterrupting
+  buildable: false
+  function: GatewayEscalationInterrupting
   variant: 1
   menu_name: EscalationInterrupting
   render:
     fingerprint: sha1:57c280056a74
   tag: metaclass
   status: generated
-  summary: EscalationInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using EscalationInterrupting
+  - using GatewayEscalationInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7778,27 +7880,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.EscalationInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationInterrupting
-- id: bpmn2.escalationnoninterrupting.v1
+    element: GatewayEscalationInterrupting
+  renamed_from:
+  - EscalationInterrupting
+- id: bpmn2.gatewayescalationnoninterrupting.v1
   menu_index: 222
   kind: vertex
-  buildable: true
-  function: EscalationNonInterrupting
+  buildable: false
+  function: GatewayEscalationNonInterrupting
   variant: 1
   menu_name: EscalationNonInterrupting
   render:
     fingerprint: sha1:8887b3e625a5
   tag: metaclass
   status: generated
-  summary: EscalationNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using EscalationNonInterrupting
+  - using GatewayEscalationNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7812,27 +7920,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.EscalationNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationNonInterrupting
-- id: bpmn2.escalationboundaryinterrupting.v1
+    element: GatewayEscalationNonInterrupting
+  renamed_from:
+  - EscalationNonInterrupting
+- id: bpmn2.gatewayescalationboundaryinterrupting.v1
   menu_index: 223
   kind: vertex
-  buildable: true
-  function: EscalationBoundaryInterrupting
+  buildable: false
+  function: GatewayEscalationBoundaryInterrupting
   variant: 1
   menu_name: EscalationBoundaryInterrupting
   render:
     fingerprint: sha1:92ee7363963e
   tag: metaclass
   status: generated
-  summary: EscalationBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using EscalationBoundaryInterrupting
+  - using GatewayEscalationBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7846,27 +7960,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.EscalationBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationBoundaryInterrupting
-- id: bpmn2.escalationboundarynoninterrupting.v1
+    element: GatewayEscalationBoundaryInterrupting
+  renamed_from:
+  - EscalationBoundaryInterrupting
+- id: bpmn2.gatewayescalationboundarynoninterrupting.v1
   menu_index: 224
   kind: vertex
-  buildable: true
-  function: EscalationBoundaryNonInterrupting
+  buildable: false
+  function: GatewayEscalationBoundaryNonInterrupting
   variant: 1
   menu_name: EscalationBoundaryNonInterrupting
   render:
     fingerprint: sha1:0885f911e8d1
   tag: metaclass
   status: generated
-  summary: EscalationBoundaryNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using EscalationBoundaryNonInterrupting
+  - using GatewayEscalationBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -7880,27 +8000,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.EscalationBoundaryNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationBoundaryNonInterrupting
-- id: bpmn2.escalationthrowing.v1
+    element: GatewayEscalationBoundaryNonInterrupting
+  renamed_from:
+  - EscalationBoundaryNonInterrupting
+- id: bpmn2.gatewayescalationthrowing.v1
   menu_index: 225
   kind: vertex
-  buildable: true
-  function: EscalationThrowing
+  buildable: false
+  function: GatewayEscalationThrowing
   variant: 1
   menu_name: EscalationThrowing
   render:
     fingerprint: sha1:614b9a16cd11
   tag: metaclass
   status: generated
-  summary: EscalationThrowing.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using EscalationThrowing
+  - using GatewayEscalationThrowing
   avoid_when: []
   aliases: []
   args:
@@ -7914,27 +8040,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.EscalationThrowing(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationThrowing
-- id: bpmn2.escalationend.v2
+    element: GatewayEscalationThrowing
+  renamed_from:
+  - EscalationThrowing
+- id: bpmn2.gatewayescalationend.v1
   menu_index: 226
   kind: vertex
-  buildable: true
-  function: EscalationEnd
-  variant: 2
+  buildable: false
+  function: GatewayEscalationEnd
+  variant: 1
   menu_name: EscalationEnd
   render:
     fingerprint: sha1:1e62af26ba97
   tag: notation
   status: generated
-  summary: EscalationEnd.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using EscalationEnd
+  - using GatewayEscalationEnd
   avoid_when: []
   aliases: []
   args:
@@ -7947,29 +8079,32 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.escalationend.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.EscalationEnd(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationEnd
-- id: bpmn2.conditional.v1
+    element: GatewayEscalationEnd
+- id: bpmn2.gatewayconditional.v1
   menu_index: 227
   kind: vertex
-  buildable: true
-  function: Conditional
+  buildable: false
+  function: GatewayConditional
   variant: 1
   menu_name: Conditional
   render:
     fingerprint: sha1:a5753c6bed55
   tag: metaclass
   status: generated
-  summary: Conditional.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using Conditional
+  - using GatewayConditional
   avoid_when: []
   aliases: []
   args:
@@ -7983,27 +8118,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.Conditional(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Conditional
-- id: bpmn2.conditionalinterrupting.v1
+    element: GatewayConditional
+  renamed_from:
+  - Conditional
+- id: bpmn2.gatewayconditionalinterrupting.v1
   menu_index: 228
   kind: vertex
-  buildable: true
-  function: ConditionalInterrupting
+  buildable: false
+  function: GatewayConditionalInterrupting
   variant: 1
   menu_name: ConditionalInterrupting
   render:
     fingerprint: sha1:84ae12a4f572
   tag: metaclass
   status: generated
-  summary: ConditionalInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ConditionalInterrupting
+  - using GatewayConditionalInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8017,27 +8158,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ConditionalInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalInterrupting
-- id: bpmn2.conditionalnoninterrupting.v1
+    element: GatewayConditionalInterrupting
+  renamed_from:
+  - ConditionalInterrupting
+- id: bpmn2.gatewayconditionalnoninterrupting.v1
   menu_index: 229
   kind: vertex
-  buildable: true
-  function: ConditionalNonInterrupting
+  buildable: false
+  function: GatewayConditionalNonInterrupting
   variant: 1
   menu_name: ConditionalNonInterrupting
   render:
     fingerprint: sha1:24335969dc71
   tag: metaclass
   status: generated
-  summary: ConditionalNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ConditionalNonInterrupting
+  - using GatewayConditionalNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8051,27 +8198,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ConditionalNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalNonInterrupting
-- id: bpmn2.conditionalcatching.v1
+    element: GatewayConditionalNonInterrupting
+  renamed_from:
+  - ConditionalNonInterrupting
+- id: bpmn2.gatewayconditionalcatching.v1
   menu_index: 230
   kind: vertex
-  buildable: true
-  function: ConditionalCatching
+  buildable: false
+  function: GatewayConditionalCatching
   variant: 1
   menu_name: ConditionalCatching
   render:
     fingerprint: sha1:ee9d09a1b476
   tag: metaclass
   status: generated
-  summary: ConditionalCatching.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ConditionalCatching
+  - using GatewayConditionalCatching
   avoid_when: []
   aliases: []
   args:
@@ -8085,27 +8238,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ConditionalCatching(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalCatching
-- id: bpmn2.conditionalboundaryinterrupting.v1
+    element: GatewayConditionalCatching
+  renamed_from:
+  - ConditionalCatching
+- id: bpmn2.gatewayconditionalboundaryinterrupting.v1
   menu_index: 231
   kind: vertex
-  buildable: true
-  function: ConditionalBoundaryInterrupting
+  buildable: false
+  function: GatewayConditionalBoundaryInterrupting
   variant: 1
   menu_name: ConditionalBoundaryInterrupting
   render:
     fingerprint: sha1:cc4cf4fab750
   tag: metaclass
   status: generated
-  summary: ConditionalBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ConditionalBoundaryInterrupting
+  - using GatewayConditionalBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8119,27 +8278,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ConditionalBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalBoundaryInterrupting
-- id: bpmn2.conditionalboundarynoninterrupting.v1
+    element: GatewayConditionalBoundaryInterrupting
+  renamed_from:
+  - ConditionalBoundaryInterrupting
+- id: bpmn2.gatewayconditionalboundarynoninterrupting.v1
   menu_index: 232
   kind: vertex
-  buildable: true
-  function: ConditionalBoundaryNonInterrupting
+  buildable: false
+  function: GatewayConditionalBoundaryNonInterrupting
   variant: 1
   menu_name: ConditionalBoundaryNonInterrupting
   render:
     fingerprint: sha1:44a06aa19e71
   tag: metaclass
   status: generated
-  summary: ConditionalBoundaryNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ConditionalBoundaryNonInterrupting
+  - using GatewayConditionalBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8153,27 +8318,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ConditionalBoundaryNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalBoundaryNonInterrupting
-- id: bpmn2.linkcatching.v1
+    element: GatewayConditionalBoundaryNonInterrupting
+  renamed_from:
+  - ConditionalBoundaryNonInterrupting
+- id: bpmn2.gatewaylinkcatching.v1
   menu_index: 233
   kind: vertex
-  buildable: true
-  function: LinkCatching
+  buildable: false
+  function: GatewayLinkCatching
   variant: 1
   menu_name: LinkCatching
   render:
     fingerprint: sha1:4f819f50c494
   tag: metaclass
   status: generated
-  summary: LinkCatching.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using LinkCatching
+  - using GatewayLinkCatching
   avoid_when: []
   aliases: []
   args:
@@ -8187,27 +8358,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.LinkCatching(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: LinkCatching
-- id: bpmn2.linkthrowing.v1
+    element: GatewayLinkCatching
+  renamed_from:
+  - LinkCatching
+- id: bpmn2.gatewaylinkthrowing.v1
   menu_index: 234
   kind: vertex
-  buildable: true
-  function: LinkThrowing
+  buildable: false
+  function: GatewayLinkThrowing
   variant: 1
   menu_name: LinkThrowing
   render:
     fingerprint: sha1:d1fb96e9c0a1
   tag: metaclass
   status: generated
-  summary: LinkThrowing.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using LinkThrowing
+  - using GatewayLinkThrowing
   avoid_when: []
   aliases: []
   args:
@@ -8221,27 +8398,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.LinkThrowing(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: LinkThrowing
-- id: bpmn2.errorinterrupting.v1
+    element: GatewayLinkThrowing
+  renamed_from:
+  - LinkThrowing
+- id: bpmn2.gatewayerrorinterrupting.v1
   menu_index: 235
   kind: vertex
-  buildable: true
-  function: ErrorInterrupting
+  buildable: false
+  function: GatewayErrorInterrupting
   variant: 1
   menu_name: ErrorInterrupting
   render:
     fingerprint: sha1:c4c45bf255c1
   tag: metaclass
   status: generated
-  summary: ErrorInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ErrorInterrupting
+  - using GatewayErrorInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8255,27 +8438,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ErrorInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ErrorInterrupting
-- id: bpmn2.errorboundaryinterrupting.v1
+    element: GatewayErrorInterrupting
+  renamed_from:
+  - ErrorInterrupting
+- id: bpmn2.gatewayerrorboundaryinterrupting.v1
   menu_index: 236
   kind: vertex
-  buildable: true
-  function: ErrorBoundaryInterrupting
+  buildable: false
+  function: GatewayErrorBoundaryInterrupting
   variant: 1
   menu_name: ErrorBoundaryInterrupting
   render:
     fingerprint: sha1:5076eef6e9d3
   tag: metaclass
   status: generated
-  summary: ErrorBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ErrorBoundaryInterrupting
+  - using GatewayErrorBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8289,27 +8478,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ErrorBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ErrorBoundaryInterrupting
-- id: bpmn2.errorend.v2
+    element: GatewayErrorBoundaryInterrupting
+  renamed_from:
+  - ErrorBoundaryInterrupting
+- id: bpmn2.gatewayerrorend.v1
   menu_index: 237
   kind: vertex
-  buildable: true
-  function: ErrorEnd
-  variant: 2
+  buildable: false
+  function: GatewayErrorEnd
+  variant: 1
   menu_name: ErrorEnd
   render:
     fingerprint: sha1:c737393103b9
   tag: notation
   status: generated
-  summary: ErrorEnd.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using ErrorEnd
+  - using GatewayErrorEnd
   avoid_when: []
   aliases: []
   args:
@@ -8322,29 +8517,32 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.errorend.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ErrorEnd(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ErrorEnd
-- id: bpmn2.cancelboundaryinterrupting.v1
+    element: GatewayErrorEnd
+- id: bpmn2.gatewaycancelboundaryinterrupting.v1
   menu_index: 238
   kind: vertex
-  buildable: true
-  function: CancelBoundaryInterrupting
+  buildable: false
+  function: GatewayCancelBoundaryInterrupting
   variant: 1
   menu_name: CancelBoundaryInterrupting
   render:
     fingerprint: sha1:7898d37c6241
   tag: metaclass
   status: generated
-  summary: CancelBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using CancelBoundaryInterrupting
+  - using GatewayCancelBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8358,27 +8556,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.CancelBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CancelBoundaryInterrupting
-- id: bpmn2.cancelend.v2
+    element: GatewayCancelBoundaryInterrupting
+  renamed_from:
+  - CancelBoundaryInterrupting
+- id: bpmn2.gatewaycancelend.v1
   menu_index: 239
   kind: vertex
-  buildable: true
-  function: CancelEnd
-  variant: 2
+  buildable: false
+  function: GatewayCancelEnd
+  variant: 1
   menu_name: CancelEnd
   render:
     fingerprint: sha1:fe6d693267a7
   tag: notation
   status: generated
-  summary: CancelEnd.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using CancelEnd
+  - using GatewayCancelEnd
   avoid_when: []
   aliases: []
   args:
@@ -8391,29 +8595,32 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.cancelend.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.CancelEnd(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CancelEnd
-- id: bpmn2.compensationinterrupting.v1
+    element: GatewayCancelEnd
+- id: bpmn2.gatewaycompensationinterrupting.v1
   menu_index: 240
   kind: vertex
-  buildable: true
-  function: CompensationInterrupting
+  buildable: false
+  function: GatewayCompensationInterrupting
   variant: 1
   menu_name: CompensationInterrupting
   render:
     fingerprint: sha1:4c0d82a7e0ea
   tag: metaclass
   status: generated
-  summary: CompensationInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using CompensationInterrupting
+  - using GatewayCompensationInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8427,27 +8634,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.CompensationInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationInterrupting
-- id: bpmn2.compensationboundaryinterrupting.v1
+    element: GatewayCompensationInterrupting
+  renamed_from:
+  - CompensationInterrupting
+- id: bpmn2.gatewaycompensationboundaryinterrupting.v1
   menu_index: 241
   kind: vertex
-  buildable: true
-  function: CompensationBoundaryInterrupting
+  buildable: false
+  function: GatewayCompensationBoundaryInterrupting
   variant: 1
   menu_name: CompensationBoundaryInterrupting
   render:
     fingerprint: sha1:38dcef3e5370
   tag: metaclass
   status: generated
-  summary: CompensationBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using CompensationBoundaryInterrupting
+  - using GatewayCompensationBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8461,27 +8674,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.CompensationBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationBoundaryInterrupting
-- id: bpmn2.compensationthrowing.v1
+    element: GatewayCompensationBoundaryInterrupting
+  renamed_from:
+  - CompensationBoundaryInterrupting
+- id: bpmn2.gatewaycompensationthrowing.v1
   menu_index: 242
   kind: vertex
-  buildable: true
-  function: CompensationThrowing
+  buildable: false
+  function: GatewayCompensationThrowing
   variant: 1
   menu_name: CompensationThrowing
   render:
     fingerprint: sha1:567327bab619
   tag: metaclass
   status: generated
-  summary: CompensationThrowing.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using CompensationThrowing
+  - using GatewayCompensationThrowing
   avoid_when: []
   aliases: []
   args:
@@ -8495,27 +8714,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.CompensationThrowing(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationThrowing
-- id: bpmn2.compensationend.v2
+    element: GatewayCompensationThrowing
+  renamed_from:
+  - CompensationThrowing
+- id: bpmn2.gatewaycompensationend.v1
   menu_index: 243
   kind: vertex
-  buildable: true
-  function: CompensationEnd
-  variant: 2
+  buildable: false
+  function: GatewayCompensationEnd
+  variant: 1
   menu_name: CompensationEnd
   render:
     fingerprint: sha1:4585e297bb02
   tag: notation
   status: generated
-  summary: CompensationEnd.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using CompensationEnd
+  - using GatewayCompensationEnd
   avoid_when: []
   aliases: []
   args:
@@ -8528,29 +8753,32 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.compensationend.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.CompensationEnd(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationEnd
-- id: bpmn2.signal.v1
+    element: GatewayCompensationEnd
+- id: bpmn2.gatewaysignal.v1
   menu_index: 244
   kind: vertex
-  buildable: true
-  function: Signal
+  buildable: false
+  function: GatewaySignal
   variant: 1
   menu_name: Signal
   render:
     fingerprint: sha1:e329714d5562
   tag: metaclass
   status: generated
-  summary: Signal.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using Signal
+  - using GatewaySignal
   avoid_when: []
   aliases: []
   args:
@@ -8564,27 +8792,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.Signal(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Signal
-- id: bpmn2.signalinterrupting.v1
+    element: GatewaySignal
+  renamed_from:
+  - Signal
+- id: bpmn2.gatewaysignalinterrupting.v1
   menu_index: 245
   kind: vertex
-  buildable: true
-  function: SignalInterrupting
+  buildable: false
+  function: GatewaySignalInterrupting
   variant: 1
   menu_name: SignalInterrupting
   render:
     fingerprint: sha1:1a83ace91a28
   tag: metaclass
   status: generated
-  summary: SignalInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using SignalInterrupting
+  - using GatewaySignalInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8598,27 +8832,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.SignalInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalInterrupting
-- id: bpmn2.signalnoninterrupting.v1
+    element: GatewaySignalInterrupting
+  renamed_from:
+  - SignalInterrupting
+- id: bpmn2.gatewaysignalnoninterrupting.v1
   menu_index: 246
   kind: vertex
-  buildable: true
-  function: SignalNonInterrupting
+  buildable: false
+  function: GatewaySignalNonInterrupting
   variant: 1
   menu_name: SignalNonInterrupting
   render:
     fingerprint: sha1:105c9a1c3729
   tag: metaclass
   status: generated
-  summary: SignalNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using SignalNonInterrupting
+  - using GatewaySignalNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8632,27 +8872,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.SignalNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalNonInterrupting
-- id: bpmn2.signalcatching.v1
+    element: GatewaySignalNonInterrupting
+  renamed_from:
+  - SignalNonInterrupting
+- id: bpmn2.gatewaysignalcatching.v1
   menu_index: 247
   kind: vertex
-  buildable: true
-  function: SignalCatching
+  buildable: false
+  function: GatewaySignalCatching
   variant: 1
   menu_name: SignalCatching
   render:
     fingerprint: sha1:70f22e6e8b4b
   tag: metaclass
   status: generated
-  summary: SignalCatching.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using SignalCatching
+  - using GatewaySignalCatching
   avoid_when: []
   aliases: []
   args:
@@ -8666,27 +8912,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.SignalCatching(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalCatching
-- id: bpmn2.signalboundaryinterrupting.v1
+    element: GatewaySignalCatching
+  renamed_from:
+  - SignalCatching
+- id: bpmn2.gatewaysignalboundaryinterrupting.v1
   menu_index: 248
   kind: vertex
-  buildable: true
-  function: SignalBoundaryInterrupting
+  buildable: false
+  function: GatewaySignalBoundaryInterrupting
   variant: 1
   menu_name: SignalBoundaryInterrupting
   render:
     fingerprint: sha1:0a0831cd09cb
   tag: metaclass
   status: generated
-  summary: SignalBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using SignalBoundaryInterrupting
+  - using GatewaySignalBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8700,27 +8952,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.SignalBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalBoundaryInterrupting
-- id: bpmn2.signalboundarynoninterrupting.v1
+    element: GatewaySignalBoundaryInterrupting
+  renamed_from:
+  - SignalBoundaryInterrupting
+- id: bpmn2.gatewaysignalboundarynoninterrupting.v1
   menu_index: 249
   kind: vertex
-  buildable: true
-  function: SignalBoundaryNonInterrupting
+  buildable: false
+  function: GatewaySignalBoundaryNonInterrupting
   variant: 1
   menu_name: SignalBoundaryNonInterrupting
   render:
     fingerprint: sha1:bd915617d084
   tag: metaclass
   status: generated
-  summary: SignalBoundaryNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using SignalBoundaryNonInterrupting
+  - using GatewaySignalBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8734,27 +8992,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.SignalBoundaryNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalBoundaryNonInterrupting
-- id: bpmn2.signalthrowing.v1
+    element: GatewaySignalBoundaryNonInterrupting
+  renamed_from:
+  - SignalBoundaryNonInterrupting
+- id: bpmn2.gatewaysignalthrowing.v1
   menu_index: 250
   kind: vertex
-  buildable: true
-  function: SignalThrowing
+  buildable: false
+  function: GatewaySignalThrowing
   variant: 1
   menu_name: SignalThrowing
   render:
     fingerprint: sha1:a3a42094d7d3
   tag: metaclass
   status: generated
-  summary: SignalThrowing.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using SignalThrowing
+  - using GatewaySignalThrowing
   avoid_when: []
   aliases: []
   args:
@@ -8768,27 +9032,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.SignalThrowing(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalThrowing
-- id: bpmn2.signalend.v2
+    element: GatewaySignalThrowing
+  renamed_from:
+  - SignalThrowing
+- id: bpmn2.gatewaysignalend.v1
   menu_index: 251
   kind: vertex
-  buildable: true
-  function: SignalEnd
-  variant: 2
+  buildable: false
+  function: GatewaySignalEnd
+  variant: 1
   menu_name: SignalEnd
   render:
     fingerprint: sha1:fd0ccee5096f
   tag: notation
   status: generated
-  summary: SignalEnd.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using SignalEnd
+  - using GatewaySignalEnd
   avoid_when: []
   aliases: []
   args:
@@ -8801,29 +9071,32 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.signalend.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.SignalEnd(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalEnd
-- id: bpmn2.multiple.v1
+    element: GatewaySignalEnd
+- id: bpmn2.exclusiveeventbasedstart.v1
   menu_index: 252
   kind: vertex
   buildable: true
-  function: Multiple
+  function: ExclusiveEventBasedStart
   variant: 1
   menu_name: Multiple
   render:
     fingerprint: sha1:c47f4afce4cb
   tag: metaclass
   status: generated
-  summary: Multiple.
+  summary: 'Instantiating exclusive event-based gateway: starts a new process instance on the first of
+    several events.'
   discriminator: n/a
   use_when:
-  - using Multiple
+  - using ExclusiveEventBasedStart
   avoid_when: []
   aliases: []
   args:
@@ -8839,25 +9112,28 @@ shapes:
     variants: []
     see_also: []
   example: |
-    bpmn2.Multiple(n1, "")
+    bpmn2.ExclusiveEventBasedStart(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Multiple
-- id: bpmn2.multipleinterrupting.v1
+    element: ExclusiveEventBasedStart
+  renamed_from:
+  - Multiple
+- id: bpmn2.gatewaymultipleinterrupting.v1
   menu_index: 253
   kind: vertex
-  buildable: true
-  function: MultipleInterrupting
+  buildable: false
+  function: GatewayMultipleInterrupting
   variant: 1
   menu_name: MultipleInterrupting
   render:
     fingerprint: sha1:8d8cc1041a5c
   tag: metaclass
   status: generated
-  summary: MultipleInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MultipleInterrupting
+  - using GatewayMultipleInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8871,27 +9147,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MultipleInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleInterrupting
-- id: bpmn2.multiplenoninterrupting.v1
+    element: GatewayMultipleInterrupting
+  renamed_from:
+  - MultipleInterrupting
+- id: bpmn2.gatewaymultiplenoninterrupting.v1
   menu_index: 254
   kind: vertex
-  buildable: true
-  function: MultipleNonInterrupting
+  buildable: false
+  function: GatewayMultipleNonInterrupting
   variant: 1
   menu_name: MultipleNonInterrupting
   render:
     fingerprint: sha1:9aaa7b22fbfe
   tag: metaclass
   status: generated
-  summary: MultipleNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MultipleNonInterrupting
+  - using GatewayMultipleNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8905,27 +9187,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MultipleNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleNonInterrupting
-- id: bpmn2.multiplecatching.v1
+    element: GatewayMultipleNonInterrupting
+  renamed_from:
+  - MultipleNonInterrupting
+- id: bpmn2.eventbased.v1
   menu_index: 255
   kind: vertex
   buildable: true
-  function: MultipleCatching
+  function: EventBased
   variant: 1
   menu_name: MultipleCatching
   render:
     fingerprint: sha1:397cd496cfb1
   tag: metaclass
   status: generated
-  summary: MultipleCatching.
+  summary: 'Event-based gateway: the path taken is decided by whichever following catching event (or receive
+    task) occurs first.'
   discriminator: n/a
   use_when:
-  - using MultipleCatching
+  - using EventBased
   avoid_when: []
   aliases: []
   args:
@@ -8941,25 +9229,28 @@ shapes:
     variants: []
     see_also: []
   example: |
-    bpmn2.MultipleCatching(n1, "")
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleCatching
-- id: bpmn2.multipleboundaryinterrupting.v1
+    element: EventBased
+  renamed_from:
+  - MultipleCatching
+- id: bpmn2.gatewaymultipleboundaryinterrupting.v1
   menu_index: 256
   kind: vertex
-  buildable: true
-  function: MultipleBoundaryInterrupting
+  buildable: false
+  function: GatewayMultipleBoundaryInterrupting
   variant: 1
   menu_name: MultipleBoundaryInterrupting
   render:
     fingerprint: sha1:27b69ddaca14
   tag: metaclass
   status: generated
-  summary: MultipleBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MultipleBoundaryInterrupting
+  - using GatewayMultipleBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -8973,27 +9264,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MultipleBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleBoundaryInterrupting
-- id: bpmn2.multipleboundarynoninterrupting.v1
+    element: GatewayMultipleBoundaryInterrupting
+  renamed_from:
+  - MultipleBoundaryInterrupting
+- id: bpmn2.gatewaymultipleboundarynoninterrupting.v1
   menu_index: 257
   kind: vertex
-  buildable: true
-  function: MultipleBoundaryNonInterrupting
+  buildable: false
+  function: GatewayMultipleBoundaryNonInterrupting
   variant: 1
   menu_name: MultipleBoundaryNonInterrupting
   render:
     fingerprint: sha1:fb21e0cee774
   tag: metaclass
   status: generated
-  summary: MultipleBoundaryNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MultipleBoundaryNonInterrupting
+  - using GatewayMultipleBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -9007,27 +9304,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MultipleBoundaryNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleBoundaryNonInterrupting
-- id: bpmn2.multiplethrowing.v1
+    element: GatewayMultipleBoundaryNonInterrupting
+  renamed_from:
+  - MultipleBoundaryNonInterrupting
+- id: bpmn2.gatewaymultiplethrowing.v1
   menu_index: 258
   kind: vertex
-  buildable: true
-  function: MultipleThrowing
+  buildable: false
+  function: GatewayMultipleThrowing
   variant: 1
   menu_name: MultipleThrowing
   render:
     fingerprint: sha1:2e6982e843cf
   tag: metaclass
   status: generated
-  summary: MultipleThrowing.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MultipleThrowing
+  - using GatewayMultipleThrowing
   avoid_when: []
   aliases: []
   args:
@@ -9041,27 +9344,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MultipleThrowing(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleThrowing
-- id: bpmn2.multipleend.v2
+    element: GatewayMultipleThrowing
+  renamed_from:
+  - MultipleThrowing
+- id: bpmn2.gatewaymultipleend.v1
   menu_index: 259
   kind: vertex
-  buildable: true
-  function: MultipleEnd
-  variant: 2
+  buildable: false
+  function: GatewayMultipleEnd
+  variant: 1
   menu_name: MultipleEnd
   render:
     fingerprint: sha1:9f8be3cb2e37
   tag: notation
   status: generated
-  summary: MultipleEnd.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using MultipleEnd
+  - using GatewayMultipleEnd
   avoid_when: []
   aliases: []
   args:
@@ -9074,29 +9383,32 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.multipleend.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MultipleEnd(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleEnd
-- id: bpmn2.multiplestart.v1
+    element: GatewayMultipleEnd
+- id: bpmn2.gatewaymultiplestart.v1
   menu_index: 260
   kind: vertex
-  buildable: true
-  function: MultipleStart
+  buildable: false
+  function: GatewayMultipleStart
   variant: 1
   menu_name: MultipleStart
   render:
     fingerprint: sha1:8213f2e59b70
   tag: metaclass
   status: generated
-  summary: MultipleStart.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using MultipleStart
+  - using GatewayMultipleStart
   avoid_when: []
   aliases: []
   args:
@@ -9110,27 +9422,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.MultipleStart(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleStart
-- id: bpmn2.parallelmultiple.v1
+    element: GatewayMultipleStart
+  renamed_from:
+  - MultipleStart
+- id: bpmn2.paralleleventbasedstart.v1
   menu_index: 261
   kind: vertex
   buildable: true
-  function: ParallelMultiple
+  function: ParallelEventBasedStart
   variant: 1
   menu_name: ParallelMultiple
   render:
     fingerprint: sha1:e7e838156a5a
   tag: metaclass
   status: generated
-  summary: ParallelMultiple.
+  summary: 'Instantiating parallel event-based gateway: starts a process instance that waits for all of
+    several events.'
   discriminator: n/a
   use_when:
-  - using ParallelMultiple
+  - using ParallelEventBasedStart
   avoid_when: []
   aliases: []
   args:
@@ -9146,25 +9464,28 @@ shapes:
     variants: []
     see_also: []
   example: |
-    bpmn2.ParallelMultiple(n1, "")
+    bpmn2.ParallelEventBasedStart(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultiple
-- id: bpmn2.parallelmultipleinterrupting.v1
+    element: ParallelEventBasedStart
+  renamed_from:
+  - ParallelMultiple
+- id: bpmn2.gatewayparallelmultipleinterrupting.v1
   menu_index: 262
   kind: vertex
-  buildable: true
-  function: ParallelMultipleInterrupting
+  buildable: false
+  function: GatewayParallelMultipleInterrupting
   variant: 1
   menu_name: ParallelMultipleInterrupting
   render:
     fingerprint: sha1:dae1f1208e16
   tag: metaclass
   status: generated
-  summary: ParallelMultipleInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ParallelMultipleInterrupting
+  - using GatewayParallelMultipleInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -9178,27 +9499,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ParallelMultipleInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleInterrupting
-- id: bpmn2.parallelmultiplenoninterrupting.v1
+    element: GatewayParallelMultipleInterrupting
+  renamed_from:
+  - ParallelMultipleInterrupting
+- id: bpmn2.gatewayparallelmultiplenoninterrupting.v1
   menu_index: 263
   kind: vertex
-  buildable: true
-  function: ParallelMultipleNonInterrupting
+  buildable: false
+  function: GatewayParallelMultipleNonInterrupting
   variant: 1
   menu_name: ParallelMultipleNonInterrupting
   render:
     fingerprint: sha1:198b6a560d6a
   tag: metaclass
   status: generated
-  summary: ParallelMultipleNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ParallelMultipleNonInterrupting
+  - using GatewayParallelMultipleNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -9212,27 +9539,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ParallelMultipleNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleNonInterrupting
-- id: bpmn2.parallelmultiplecatching.v1
+    element: GatewayParallelMultipleNonInterrupting
+  renamed_from:
+  - ParallelMultipleNonInterrupting
+- id: bpmn2.gatewayparallelmultiplecatching.v1
   menu_index: 264
   kind: vertex
-  buildable: true
-  function: ParallelMultipleCatching
+  buildable: false
+  function: GatewayParallelMultipleCatching
   variant: 1
   menu_name: ParallelMultipleCatching
   render:
     fingerprint: sha1:8cc5664c6a36
   tag: metaclass
   status: generated
-  summary: ParallelMultipleCatching.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ParallelMultipleCatching
+  - using GatewayParallelMultipleCatching
   avoid_when: []
   aliases: []
   args:
@@ -9246,27 +9579,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ParallelMultipleCatching(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleCatching
-- id: bpmn2.parallelmultipleboundaryinterrupting.v1
+    element: GatewayParallelMultipleCatching
+  renamed_from:
+  - ParallelMultipleCatching
+- id: bpmn2.gatewayparallelmultipleboundaryinterrupting.v1
   menu_index: 265
   kind: vertex
-  buildable: true
-  function: ParallelMultipleBoundaryInterrupting
+  buildable: false
+  function: GatewayParallelMultipleBoundaryInterrupting
   variant: 1
   menu_name: ParallelMultipleBoundaryInterrupting
   render:
     fingerprint: sha1:a63a7fcb208b
   tag: metaclass
   status: generated
-  summary: ParallelMultipleBoundaryInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ParallelMultipleBoundaryInterrupting
+  - using GatewayParallelMultipleBoundaryInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -9280,27 +9619,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ParallelMultipleBoundaryInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleBoundaryInterrupting
-- id: bpmn2.parallelmultipleboundarynoninterrupting.v1
+    element: GatewayParallelMultipleBoundaryInterrupting
+  renamed_from:
+  - ParallelMultipleBoundaryInterrupting
+- id: bpmn2.gatewayparallelmultipleboundarynoninterrupting.v1
   menu_index: 266
   kind: vertex
-  buildable: true
-  function: ParallelMultipleBoundaryNonInterrupting
+  buildable: false
+  function: GatewayParallelMultipleBoundaryNonInterrupting
   variant: 1
   menu_name: ParallelMultipleBoundaryNonInterrupting
   render:
     fingerprint: sha1:442d993d3ad8
   tag: metaclass
   status: generated
-  summary: ParallelMultipleBoundaryNonInterrupting.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: n/a
   use_when:
-  - using ParallelMultipleBoundaryNonInterrupting
+  - using GatewayParallelMultipleBoundaryNonInterrupting
   avoid_when: []
   aliases: []
   args:
@@ -9314,27 +9659,33 @@ shapes:
     allowed: []
   related:
     variants: []
-    see_also: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.ParallelMultipleBoundaryNonInterrupting(n1, "")
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleBoundaryNonInterrupting
-- id: bpmn2.terminate.v2
+    element: GatewayParallelMultipleBoundaryNonInterrupting
+  renamed_from:
+  - ParallelMultipleBoundaryNonInterrupting
+- id: bpmn2.gatewayterminate.v1
   menu_index: 267
   kind: vertex
-  buildable: true
-  function: Terminate
-  variant: 2
+  buildable: false
+  function: GatewayTerminate
+  variant: 1
   menu_name: Terminate
   render:
     fingerprint: sha1:dbcb63d6c29c
   tag: notation
   status: generated
-  summary: Terminate.
+  summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
+    palette only. Use a gateway or the matching event instead.'
   discriminator: TODO
   use_when:
-  - using Terminate
+  - using GatewayTerminate
   avoid_when: []
   aliases: []
   args:
@@ -9347,11 +9698,13 @@ shapes:
   rows:
     allowed: []
   related:
-    variants:
-    - bpmn2.terminate.v1
-    see_also: []
+    variants: []
+    see_also:
+    - bpmn2.eventbased.v1
+    - bpmn2.exclusive.v2
   example: |
-    bpmn2.Terminate(n1, "", variant=2)
+    # not buildable -- use bpmn2.eventbased.v1
+    bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Terminate
+    element: GatewayTerminate
