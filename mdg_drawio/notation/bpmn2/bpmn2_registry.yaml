@@ -52,8 +52,8 @@ shapes:
     fingerprint: sha1:c2c489c8dc14
   tag: metaclass
   status: generated
-  summary: DataObject.
-  discriminator: TODO
+  summary: 'Data object: information an activity needs or produces.'
+  discriminator: The BPMN data object (page with folded corner).
   use_when:
   - using DataObject
   avoid_when: []
@@ -76,6 +76,14 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: DataObject
+    is_a:
+    - DataObject
+    - ItemAwareElement
+    - FlowElement
+    - BaseElement
+    classification:
+      group: data
+      collection: 'false'
 - id: bpmn2.dataobjectcollection.v1
   menu_index: 2
   kind: vertex
@@ -87,7 +95,7 @@ shapes:
     fingerprint: sha1:0e9612b1ea77
   tag: metaclass
   status: generated
-  summary: DataObjectCollection.
+  summary: Data object collection (three-bar marker).
   discriminator: n/a
   use_when:
   - using DataObjectCollection
@@ -109,7 +117,15 @@ shapes:
     bpmn2.DataObjectCollection(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: DataObjectCollection
+    element: DataObject
+    is_a:
+    - DataObject
+    - ItemAwareElement
+    - FlowElement
+    - BaseElement
+    classification:
+      group: data
+      collection: 'true'
 - id: bpmn2.datainput.v1
   menu_index: 3
   kind: vertex
@@ -121,7 +137,7 @@ shapes:
     fingerprint: sha1:ae03184297b8
   tag: metaclass
   status: generated
-  summary: DataInput.
+  summary: Data input of the process (unfilled arrow marker).
   discriminator: n/a
   use_when:
   - using DataInput
@@ -144,6 +160,13 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: DataInput
+    is_a:
+    - DataInput
+    - ItemAwareElement
+    - BaseElement
+    classification:
+      group: data
+      collection: 'false'
 - id: bpmn2.datainputcollection.v1
   menu_index: 4
   kind: vertex
@@ -155,7 +178,7 @@ shapes:
     fingerprint: sha1:6f333c67d9f0
   tag: metaclass
   status: generated
-  summary: DataInputCollection.
+  summary: Data input collection.
   discriminator: n/a
   use_when:
   - using DataInputCollection
@@ -177,7 +200,14 @@ shapes:
     bpmn2.DataInputCollection(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: DataInputCollection
+    element: DataInput
+    is_a:
+    - DataInput
+    - ItemAwareElement
+    - BaseElement
+    classification:
+      group: data
+      collection: 'true'
 - id: bpmn2.dataoutput.v1
   menu_index: 5
   kind: vertex
@@ -189,7 +219,7 @@ shapes:
     fingerprint: sha1:627e1a9eb54b
   tag: metaclass
   status: generated
-  summary: DataOutput.
+  summary: Data output of the process (filled arrow marker).
   discriminator: n/a
   use_when:
   - using DataOutput
@@ -212,6 +242,13 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: DataOutput
+    is_a:
+    - DataOutput
+    - ItemAwareElement
+    - BaseElement
+    classification:
+      group: data
+      collection: 'false'
 - id: bpmn2.dataoutputcollection.v1
   menu_index: 6
   kind: vertex
@@ -223,7 +260,7 @@ shapes:
     fingerprint: sha1:8aef770be30d
   tag: metaclass
   status: generated
-  summary: DataOutputCollection.
+  summary: Data output collection.
   discriminator: n/a
   use_when:
   - using DataOutputCollection
@@ -245,7 +282,14 @@ shapes:
     bpmn2.DataOutputCollection(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: DataOutputCollection
+    element: DataOutput
+    is_a:
+    - DataOutput
+    - ItemAwareElement
+    - BaseElement
+    classification:
+      group: data
+      collection: 'true'
 - id: bpmn2.datastore.v1
   menu_index: 7
   kind: vertex
@@ -257,7 +301,7 @@ shapes:
     fingerprint: sha1:aa5824501914
   tag: metaclass
   status: generated
-  summary: DataStore.
+  summary: 'Data store: persistent data that outlives the process instance.'
   discriminator: n/a
   use_when:
   - using DataStore
@@ -279,11 +323,18 @@ shapes:
     bpmn2.DataStore(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: DataStore
+    element: DataStoreReference
+    is_a:
+    - DataStoreReference
+    - ItemAwareElement
+    - FlowElement
+    - BaseElement
+    classification:
+      group: data
 - id: bpmn2.dataobject.v2
   menu_index: 8
   kind: vertex
-  buildable: true
+  buildable: false
   function: DataObject
   variant: 2
   menu_name: DataObject
@@ -291,8 +342,8 @@ shapes:
     fingerprint: sha1:64e024853abe
   tag: notation
   status: generated
-  summary: DataObject.
-  discriminator: TODO
+  summary: 'Data object: information an activity needs or produces.'
+  discriminator: draw.io's dashed rounded box labelled 'Data Object'; not BPMN notation.
   use_when:
   - using DataObject
   avoid_when: []
@@ -309,12 +360,23 @@ shapes:
   related:
     variants:
     - bpmn2.dataobject.v1
-    see_also: []
+    see_also:
+    - bpmn2.dataobject.v1
   example: |
-    bpmn2.DataObject(n1, "", variant=2)
+    # not buildable -- use bpmn2.dataobject.v1
+    bpmn2.DataObject(n1, "")
   metamodel:
     spec: bpmn-2.0
     element: DataObject
+    is_a:
+    - DataObject
+    - ItemAwareElement
+    - FlowElement
+    - BaseElement
+    classification:
+      group: data
+      collection: 'false'
+      spec_valid: 'false'
 - id: bpmn2.textannotation.v1
   menu_index: 9
   kind: vertex
@@ -326,7 +388,7 @@ shapes:
     fingerprint: sha1:256fd03de14c
   tag: metaclass
   status: generated
-  summary: TextAnnotation.
+  summary: Free text without the BPMN annotation bracket; prefer Annotation for a spec text annotation.
   discriminator: n/a
   use_when:
   - using TextAnnotation
@@ -349,6 +411,12 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: TextAnnotation
+    is_a:
+    - TextAnnotation
+    - Artifact
+    - BaseElement
+    classification:
+      group: artifact
 - id: bpmn2.horizontallane.v1
   menu_index: 10
   kind: vertex
@@ -360,8 +428,8 @@ shapes:
     fingerprint: sha1:24bc42b52bbf
   tag: metaclass
   status: generated
-  summary: HorizontalLane.
-  discriminator: TODO
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
+  discriminator: 'Plain lane: no divider line, no fill.'
   use_when:
   - using HorizontalLane
   avoid_when: []
@@ -389,7 +457,12 @@ shapes:
     bpmn2.HorizontalLane(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: HorizontalLane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.verticallane.v1
   menu_index: 11
   kind: vertex
@@ -401,8 +474,8 @@ shapes:
     fingerprint: sha1:02540adfd3c2
   tag: metaclass
   status: generated
-  summary: VerticalLane.
-  discriminator: TODO
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
+  discriminator: 'Plain lane: no divider line, no fill.'
   use_when:
   - using VerticalLane
   avoid_when: []
@@ -430,7 +503,12 @@ shapes:
     bpmn2.VerticalLane(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: VerticalLane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.horizontallane.v2
   menu_index: 12
   kind: vertex
@@ -442,8 +520,8 @@ shapes:
     fingerprint: sha1:1182ac0f7708
   tag: notation
   status: generated
-  summary: HorizontalLane.
-  discriminator: TODO
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
+  discriminator: Lane with a bold border and divider line.
   use_when:
   - using HorizontalLane
   avoid_when: []
@@ -471,7 +549,12 @@ shapes:
     bpmn2.HorizontalLane(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: HorizontalLane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.horizontallane.v3
   menu_index: 13
   kind: vertex
@@ -483,8 +566,8 @@ shapes:
     fingerprint: sha1:e6b045393bd4
   tag: notation
   status: generated
-  summary: HorizontalLane.
-  discriminator: TODO
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
+  discriminator: Lane with a collection (three-bar) marker.
   use_when:
   - using HorizontalLane
   avoid_when: []
@@ -512,7 +595,12 @@ shapes:
     bpmn2.HorizontalLane(n1, "", variant=3)
   metamodel:
     spec: bpmn-2.0
-    element: HorizontalLane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.verticallane.v2
   menu_index: 14
   kind: vertex
@@ -524,8 +612,8 @@ shapes:
     fingerprint: sha1:35610d5241ce
   tag: notation
   status: generated
-  summary: VerticalLane.
-  discriminator: TODO
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
+  discriminator: Lane with a bold border and divider line.
   use_when:
   - using VerticalLane
   avoid_when: []
@@ -553,7 +641,12 @@ shapes:
     bpmn2.VerticalLane(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: VerticalLane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.verticallane.v3
   menu_index: 15
   kind: vertex
@@ -565,8 +658,8 @@ shapes:
     fingerprint: sha1:671d82c4d0ab
   tag: notation
   status: generated
-  summary: VerticalLane.
-  discriminator: TODO
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
+  discriminator: Lane with a collection (three-bar) marker.
   use_when:
   - using VerticalLane
   avoid_when: []
@@ -594,7 +687,12 @@ shapes:
     bpmn2.VerticalLane(n1, "", variant=3)
   metamodel:
     spec: bpmn-2.0
-    element: VerticalLane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.conversation.v1
   menu_index: 16
   kind: vertex
@@ -606,7 +704,7 @@ shapes:
     fingerprint: sha1:88d061950343
   tag: metaclass
   status: generated
-  summary: Conversation.
+  summary: 'Conversation: a set of logically related message exchanges.'
   discriminator: n/a
   use_when:
   - using Conversation
@@ -629,6 +727,13 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: Conversation
+    is_a:
+    - Conversation
+    - ConversationNode
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: conversation
 - id: bpmn2.subconversation.v1
   menu_index: 17
   kind: vertex
@@ -640,7 +745,7 @@ shapes:
     fingerprint: sha1:7d6960552b76
   tag: metaclass
   status: generated
-  summary: SubConversation.
+  summary: Sub-conversation (with + marker).
   discriminator: n/a
   use_when:
   - using SubConversation
@@ -663,6 +768,13 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: SubConversation
+    is_a:
+    - SubConversation
+    - ConversationNode
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: conversation
 - id: bpmn2.callconversation.v1
   menu_index: 18
   kind: vertex
@@ -674,7 +786,7 @@ shapes:
     fingerprint: sha1:79fca534fce0
   tag: metaclass
   status: generated
-  summary: CallConversation.
+  summary: Call conversation (thick border).
   discriminator: n/a
   use_when:
   - using CallConversation
@@ -697,6 +809,13 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: CallConversation
+    is_a:
+    - CallConversation
+    - ConversationNode
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: conversation
 - id: bpmn2.callsubconversation.v1
   menu_index: 19
   kind: vertex
@@ -708,7 +827,7 @@ shapes:
     fingerprint: sha1:8192cd41d0d5
   tag: metaclass
   status: generated
-  summary: CallSubConversation.
+  summary: Call conversation to a collaboration (thick border, + marker).
   discriminator: n/a
   use_when:
   - using CallSubConversation
@@ -730,7 +849,14 @@ shapes:
     bpmn2.CallSubConversation(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallSubConversation
+    element: CallConversation
+    is_a:
+    - CallConversation
+    - ConversationNode
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: conversation
 - id: bpmn2.annotation.v1
   menu_index: 20
   kind: vertex
@@ -742,7 +868,7 @@ shapes:
     fingerprint: sha1:db066098e868
   tag: metaclass
   status: generated
-  summary: Annotation.
+  summary: 'Text annotation (open bracket): explanatory text; connect with an Association.'
   discriminator: n/a
   use_when:
   - using Annotation
@@ -764,7 +890,13 @@ shapes:
     bpmn2.Annotation(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Annotation
+    element: TextAnnotation
+    is_a:
+    - TextAnnotation
+    - Artifact
+    - BaseElement
+    classification:
+      group: artifact
 - id: bpmn2.crossfunctionalflowchart.v1
   menu_index: 21
   kind: vertex
@@ -776,7 +908,7 @@ shapes:
     fingerprint: sha1:4fc45ac893d0
   tag: metaclass
   status: generated
-  summary: CrossFunctionalFlowchart.
+  summary: Table-based lane layout (draw.io); use pools and lanes for BPMN proper.
   discriminator: n/a
   use_when:
   - using CrossFunctionalFlowchart
@@ -812,7 +944,12 @@ shapes:
             bpmn2.SwimlaneBoxPart(c13, "")
   metamodel:
     spec: bpmn-2.0
-    element: CrossFunctionalFlowchart
+    element: LaneSet
+    is_a:
+    - LaneSet
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.horizontalpool.v1
   menu_index: 22
   kind: vertex
@@ -824,8 +961,8 @@ shapes:
     fingerprint: sha1:d8b6bb9a7d38
   tag: metaclass
   status: generated
-  summary: HorizontalPool.
-  discriminator: TODO
+  summary: 'Pool: a participant in a collaboration, holding its process (optionally divided into lanes).'
+  discriminator: Pool name in a band across the top.
   use_when:
   - using HorizontalPool
   avoid_when: []
@@ -855,7 +992,13 @@ shapes:
         bpmn2.HorizontalSwimlane(c4, "Lane 3")
   metamodel:
     spec: bpmn-2.0
-    element: HorizontalPool
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.horizontalpool.v2
   menu_index: 23
   kind: vertex
@@ -867,8 +1010,8 @@ shapes:
     fingerprint: sha1:d97d2c1bcbad
   tag: notation
   status: generated
-  summary: HorizontalPool.
-  discriminator: TODO
+  summary: 'Pool: a participant in a collaboration, holding its process (optionally divided into lanes).'
+  discriminator: Pool name in a band down the left side (the usual BPMN layout).
   use_when:
   - using HorizontalPool
   avoid_when: []
@@ -898,7 +1041,13 @@ shapes:
         bpmn2.HorizontalSwimlane(c4, "Lane 3")
   metamodel:
     spec: bpmn-2.0
-    element: HorizontalPool
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.horizontalswimlane.v1
   menu_index: 24
   kind: vertex
@@ -910,7 +1059,7 @@ shapes:
     fingerprint: sha1:00757a3642aa
   tag: metaclass
   status: generated
-  summary: HorizontalSwimlane.
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
   discriminator: n/a
   use_when:
   - using HorizontalSwimlane
@@ -937,7 +1086,12 @@ shapes:
     bpmn2.HorizontalSwimlane(n1, "Lane")
   metamodel:
     spec: bpmn-2.0
-    element: HorizontalSwimlane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.verticalpool.v1
   menu_index: 25
   kind: vertex
@@ -949,8 +1103,8 @@ shapes:
     fingerprint: sha1:e99b897ba93f
   tag: metaclass
   status: generated
-  summary: VerticalPool.
-  discriminator: TODO
+  summary: 'Pool: a participant in a collaboration, holding its process (optionally divided into lanes).'
+  discriminator: Pool name in a band across the top (the usual vertical layout).
   use_when:
   - using VerticalPool
   avoid_when: []
@@ -980,7 +1134,13 @@ shapes:
         bpmn2.VerticalSwimlane(c4, "Lane 3")
   metamodel:
     spec: bpmn-2.0
-    element: VerticalPool
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.verticalpool.v2
   menu_index: 26
   kind: vertex
@@ -992,8 +1152,8 @@ shapes:
     fingerprint: sha1:f0cdc8911883
   tag: notation
   status: generated
-  summary: VerticalPool.
-  discriminator: TODO
+  summary: 'Pool: a participant in a collaboration, holding its process (optionally divided into lanes).'
+  discriminator: Pool name down the left side; lanes laid out side by side.
   use_when:
   - using VerticalPool
   avoid_when: []
@@ -1023,7 +1183,13 @@ shapes:
         bpmn2.VerticalSwimlane(c4, "Lane 3")
   metamodel:
     spec: bpmn-2.0
-    element: VerticalPool
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.verticalswimlane.v1
   menu_index: 27
   kind: vertex
@@ -1035,7 +1201,7 @@ shapes:
     fingerprint: sha1:7d7b32b2e3b9
   tag: metaclass
   status: generated
-  summary: VerticalSwimlane.
+  summary: 'Lane: a sub-partition of a pool, typically a role or organisational unit.'
   discriminator: n/a
   use_when:
   - using VerticalSwimlane
@@ -1062,7 +1228,12 @@ shapes:
     bpmn2.VerticalSwimlane(n1, "Lane")
   metamodel:
     spec: bpmn-2.0
-    element: VerticalSwimlane
+    element: Lane
+    is_a:
+    - Lane
+    - BaseElement
+    classification:
+      group: swimlane
 - id: bpmn2.group.v1
   menu_index: 28
   kind: vertex
@@ -1074,7 +1245,7 @@ shapes:
     fingerprint: sha1:f1e0235c0c7c
   tag: metaclass
   status: generated
-  summary: Group.
+  summary: 'Group: a visual grouping of elements; no effect on the flow.'
   discriminator: n/a
   use_when:
   - using Group
@@ -1102,6 +1273,12 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: Group
+    is_a:
+    - Group
+    - Artifact
+    - BaseElement
+    classification:
+      group: artifact
 - id: bpmn2.association.v1
   menu_index: 29
   kind: edge
@@ -1113,7 +1290,7 @@ shapes:
     fingerprint: sha1:ef758a49e6ce
   tag: notation
   status: generated
-  summary: Association.
+  summary: 'Association: links an artifact (e.g. a text annotation) to an element; no direction.'
   discriminator: n/a
   use_when:
   - using Association
@@ -1139,6 +1316,12 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: Association
+    is_a:
+    - Association
+    - Artifact
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.dataassociation.v1
   menu_index: 30
   kind: edge
@@ -1177,6 +1360,11 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: DataAssociation
+    is_a:
+    - DataAssociation
+    - BaseElement
+    classification:
+      group: connector
   renamed_from:
   - DirectionalDirectedDataAssociation
 - id: bpmn2.bidirectionalassociation.v1
@@ -1190,7 +1378,7 @@ shapes:
     fingerprint: sha1:397ac6f8f81f
   tag: notation
   status: generated
-  summary: BiDirectionalAssociation.
+  summary: Association with arrowheads at both ends.
   discriminator: n/a
   use_when:
   - using BiDirectionalAssociation
@@ -1215,7 +1403,13 @@ shapes:
     bpmn2.BiDirectionalAssociation(None, None)
   metamodel:
     spec: bpmn-2.0
-    element: BiDirectionalAssociation
+    element: Association
+    is_a:
+    - Association
+    - Artifact
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.undirecteddataassociation.v1
   menu_index: 32
   kind: edge
@@ -1254,7 +1448,12 @@ shapes:
     bpmn2.DataAssociation(None, None)
   metamodel:
     spec: bpmn-2.0
-    element: UndirectedDataAssociation
+    element: DataAssociation
+    is_a:
+    - DataAssociation
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.conversationlink.v1
   menu_index: 33
   kind: edge
@@ -1266,7 +1465,7 @@ shapes:
     fingerprint: sha1:438d1de58a4e
   tag: notation
   status: generated
-  summary: ConversationLink.
+  summary: 'Conversation link: connects a participant to a conversation.'
   discriminator: n/a
   use_when:
   - using ConversationLink
@@ -1292,6 +1491,11 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: ConversationLink
+    is_a:
+    - ConversationLink
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.sequenceflow.v1
   menu_index: 34
   kind: edge
@@ -1303,7 +1507,7 @@ shapes:
     fingerprint: sha1:20e2be618b54
   tag: notation
   status: generated
-  summary: SequenceFlow.
+  summary: 'Sequence flow: the order in which flow nodes run, within one pool.'
   discriminator: n/a
   use_when:
   - using SequenceFlow
@@ -1329,6 +1533,12 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: SequenceFlow
+    is_a:
+    - SequenceFlow
+    - FlowElement
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.conditionalsequenceflow.v1
   menu_index: 35
   kind: edge
@@ -1340,7 +1550,8 @@ shapes:
     fingerprint: sha1:01195e257368
   tag: notation
   status: generated
-  summary: ConditionalSequenceFlow.
+  summary: 'Conditional sequence flow (mini-diamond at the source): taken only when its condition holds;
+    leaves an activity.'
   discriminator: n/a
   use_when:
   - using ConditionalSequenceFlow
@@ -1365,7 +1576,13 @@ shapes:
     bpmn2.ConditionalSequenceFlow(None, None)
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalSequenceFlow
+    element: SequenceFlow
+    is_a:
+    - SequenceFlow
+    - FlowElement
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.defaultsequenceflow.v1
   menu_index: 36
   kind: edge
@@ -1377,7 +1594,7 @@ shapes:
     fingerprint: sha1:c15061c43200
   tag: notation
   status: generated
-  summary: DefaultSequenceFlow.
+  summary: 'Default sequence flow (slash at the source): taken when no other outgoing condition holds.'
   discriminator: n/a
   use_when:
   - using DefaultSequenceFlow
@@ -1402,7 +1619,13 @@ shapes:
     bpmn2.DefaultSequenceFlow(None, None)
   metamodel:
     spec: bpmn-2.0
-    element: DefaultSequenceFlow
+    element: SequenceFlow
+    is_a:
+    - SequenceFlow
+    - FlowElement
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.messageflow.v1
   menu_index: 37
   kind: edge
@@ -1414,7 +1637,7 @@ shapes:
     fingerprint: sha1:58744f06dc53
   tag: notation
   status: generated
-  summary: MessageFlow.
+  summary: 'Message flow: a message between two participants (pools); never within one pool.'
   discriminator: n/a
   use_when:
   - using MessageFlow
@@ -1440,6 +1663,11 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: MessageFlow
+    is_a:
+    - MessageFlow
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.initiatingmessageflowwithdecorator.v1
   menu_index: 38
   kind: edge
@@ -1451,7 +1679,7 @@ shapes:
     fingerprint: sha1:454e57d8286d
   tag: metaclass
   status: generated
-  summary: InitiatingMessageFlowWithDecorator.
+  summary: Message flow with an initiating (unfilled) message envelope.
   discriminator: n/a
   use_when:
   - using InitiatingMessageFlowWithDecorator
@@ -1476,7 +1704,12 @@ shapes:
     bpmn2.InitiatingMessageFlowWithDecorator(None, None, "")
   metamodel:
     spec: bpmn-2.0
-    element: InitiatingMessageFlowWithDecorator
+    element: MessageFlow
+    is_a:
+    - MessageFlow
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.noninitiatingmessageflowwithdecorator.v1
   menu_index: 39
   kind: edge
@@ -1488,7 +1721,7 @@ shapes:
     fingerprint: sha1:454e57d8286d
   tag: metaclass
   status: generated
-  summary: NonInitiatingMessageFlowWithDecorator.
+  summary: Message flow with a non-initiating (shaded) message envelope.
   discriminator: n/a
   use_when:
   - using NonInitiatingMessageFlowWithDecorator
@@ -1513,7 +1746,12 @@ shapes:
     bpmn2.NonInitiatingMessageFlowWithDecorator(None, None, "")
   metamodel:
     spec: bpmn-2.0
-    element: NonInitiatingMessageFlowWithDecorator
+    element: MessageFlow
+    is_a:
+    - MessageFlow
+    - BaseElement
+    classification:
+      group: connector
 - id: bpmn2.generictask.v1
   menu_index: 40
   kind: vertex
@@ -1525,7 +1763,7 @@ shapes:
     fingerprint: sha1:6c73d09fff98
   tag: metaclass
   status: generated
-  summary: GenericTask.
+  summary: Task (no specific type).
   discriminator: n/a
   use_when:
   - using GenericTask
@@ -1547,7 +1785,16 @@ shapes:
     bpmn2.GenericTask(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GenericTask
+    element: Task
+    is_a:
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.standardloop.v1
   menu_index: 41
   kind: vertex
@@ -1559,8 +1806,8 @@ shapes:
     fingerprint: sha1:208bf341208c
   tag: metaclass
   status: generated
-  summary: StandardLoop.
-  discriminator: TODO
+  summary: Task with loop marker.
+  discriminator: Task.
   use_when:
   - using StandardLoop
   avoid_when: []
@@ -1582,7 +1829,17 @@ shapes:
     bpmn2.StandardLoop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: StandardLoop
+    element: Task
+    is_a:
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: loop
 - id: bpmn2.standardloop.v2
   menu_index: 42
   kind: vertex
@@ -1594,8 +1851,8 @@ shapes:
     fingerprint: sha1:2f0de10e174a
   tag: notation
   status: generated
-  summary: StandardLoop.
-  discriminator: TODO
+  summary: Collapsed sub-process with loop marker.
+  discriminator: Collapsed sub-process (with + marker).
   use_when:
   - using StandardLoop
   avoid_when: []
@@ -1617,7 +1874,16 @@ shapes:
     bpmn2.StandardLoop(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: StandardLoop
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: loop
 - id: bpmn2.multiinstanceparallel.v1
   menu_index: 43
   kind: vertex
@@ -1629,8 +1895,8 @@ shapes:
     fingerprint: sha1:5c70a131300c
   tag: metaclass
   status: generated
-  summary: MultiInstanceParallel.
-  discriminator: TODO
+  summary: Task with multi instance parallel marker.
+  discriminator: Task.
   use_when:
   - using MultiInstanceParallel
   avoid_when: []
@@ -1652,7 +1918,17 @@ shapes:
     bpmn2.MultiInstanceParallel(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultiInstanceParallel
+    element: Task
+    is_a:
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: multi_instance_parallel
 - id: bpmn2.multiinstanceparallel.v2
   menu_index: 44
   kind: vertex
@@ -1664,8 +1940,8 @@ shapes:
     fingerprint: sha1:3992206648de
   tag: notation
   status: generated
-  summary: MultiInstanceParallel.
-  discriminator: TODO
+  summary: Collapsed sub-process with multi instance parallel marker.
+  discriminator: Collapsed sub-process (with + marker).
   use_when:
   - using MultiInstanceParallel
   avoid_when: []
@@ -1687,7 +1963,16 @@ shapes:
     bpmn2.MultiInstanceParallel(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: MultiInstanceParallel
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: multi_instance_parallel
 - id: bpmn2.multiinstancesequential.v1
   menu_index: 45
   kind: vertex
@@ -1699,8 +1984,8 @@ shapes:
     fingerprint: sha1:6826921d2049
   tag: metaclass
   status: generated
-  summary: MultiInstanceSequential.
-  discriminator: TODO
+  summary: Task with multi instance sequential marker.
+  discriminator: Task.
   use_when:
   - using MultiInstanceSequential
   avoid_when: []
@@ -1722,7 +2007,17 @@ shapes:
     bpmn2.MultiInstanceSequential(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultiInstanceSequential
+    element: Task
+    is_a:
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: multi_instance_sequential
 - id: bpmn2.multiinstancesequential.v2
   menu_index: 46
   kind: vertex
@@ -1734,8 +2029,8 @@ shapes:
     fingerprint: sha1:1938b425d414
   tag: notation
   status: generated
-  summary: MultiInstanceSequential.
-  discriminator: TODO
+  summary: Collapsed sub-process with multi instance sequential marker.
+  discriminator: Collapsed sub-process (with + marker).
   use_when:
   - using MultiInstanceSequential
   avoid_when: []
@@ -1757,7 +2052,16 @@ shapes:
     bpmn2.MultiInstanceSequential(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: MultiInstanceSequential
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: multi_instance_sequential
 - id: bpmn2.compensation.v1
   menu_index: 47
   kind: vertex
@@ -1769,8 +2073,8 @@ shapes:
     fingerprint: sha1:17c91a7a88e7
   tag: metaclass
   status: generated
-  summary: Compensation.
-  discriminator: TODO
+  summary: Task with compensation marker.
+  discriminator: Task.
   use_when:
   - using Compensation
   avoid_when: []
@@ -1792,7 +2096,17 @@ shapes:
     bpmn2.Compensation(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Compensation
+    element: Task
+    is_a:
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: compensation
 - id: bpmn2.compensation.v2
   menu_index: 48
   kind: vertex
@@ -1804,8 +2118,8 @@ shapes:
     fingerprint: sha1:db730a847ce2
   tag: notation
   status: generated
-  summary: Compensation.
-  discriminator: TODO
+  summary: Collapsed sub-process with compensation marker.
+  discriminator: Collapsed sub-process (with + marker).
   use_when:
   - using Compensation
   avoid_when: []
@@ -1827,7 +2141,16 @@ shapes:
     bpmn2.Compensation(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: Compensation
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: compensation
 - id: bpmn2.loopandcompensation.v1
   menu_index: 49
   kind: vertex
@@ -1839,8 +2162,8 @@ shapes:
     fingerprint: sha1:2fef48d0f5f3
   tag: metaclass
   status: generated
-  summary: LoopAndCompensation.
-  discriminator: TODO
+  summary: Task with loop and compensation marker.
+  discriminator: Task.
   use_when:
   - using LoopAndCompensation
   avoid_when: []
@@ -1862,7 +2185,17 @@ shapes:
     bpmn2.LoopAndCompensation(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: LoopAndCompensation
+    element: Task
+    is_a:
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: loop+compensation
 - id: bpmn2.loopandcompensation.v2
   menu_index: 50
   kind: vertex
@@ -1874,8 +2207,8 @@ shapes:
     fingerprint: sha1:e9d086c82100
   tag: notation
   status: generated
-  summary: LoopAndCompensation.
-  discriminator: TODO
+  summary: Collapsed sub-process with loop and compensation marker.
+  discriminator: Collapsed sub-process (with + marker).
   use_when:
   - using LoopAndCompensation
   avoid_when: []
@@ -1897,7 +2230,16 @@ shapes:
     bpmn2.LoopAndCompensation(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: LoopAndCompensation
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      marker: loop+compensation
 - id: bpmn2.adhoccollapsed.v1
   menu_index: 51
   kind: vertex
@@ -1909,7 +2251,7 @@ shapes:
     fingerprint: sha1:8a52b847c17b
   tag: metaclass
   status: generated
-  summary: AdHocCollapsed.
+  summary: 'Collapsed ad-hoc sub-process: activities performed in any order.'
   discriminator: n/a
   use_when:
   - using AdHocCollapsed
@@ -1931,7 +2273,16 @@ shapes:
     bpmn2.AdHocCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: AdHocCollapsed
+    element: AdHocSubProcess
+    is_a:
+    - AdHocSubProcess
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.adhocexpanded.v1
   menu_index: 52
   kind: vertex
@@ -1943,7 +2294,7 @@ shapes:
     fingerprint: sha1:7b94b706305b
   tag: metaclass
   status: generated
-  summary: AdHocExpanded.
+  summary: Expanded ad-hoc sub-process; nest its activities inside.
   discriminator: n/a
   use_when:
   - using AdHocExpanded
@@ -1970,7 +2321,16 @@ shapes:
     bpmn2.AdHocExpanded(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: AdHocExpanded
+    element: AdHocSubProcess
+    is_a:
+    - AdHocSubProcess
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.service.v1
   menu_index: 53
   kind: vertex
@@ -1982,7 +2342,7 @@ shapes:
     fingerprint: sha1:f1cb4571bfc4
   tag: metaclass
   status: generated
-  summary: Service.
+  summary: Service task.
   discriminator: n/a
   use_when:
   - using Service
@@ -2004,7 +2364,17 @@ shapes:
     bpmn2.Service(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Service
+    element: ServiceTask
+    is_a:
+    - ServiceTask
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.send.v1
   menu_index: 54
   kind: vertex
@@ -2016,7 +2386,7 @@ shapes:
     fingerprint: sha1:266b68e1617c
   tag: metaclass
   status: generated
-  summary: Send.
+  summary: Send task.
   discriminator: n/a
   use_when:
   - using Send
@@ -2038,7 +2408,17 @@ shapes:
     bpmn2.Send(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Send
+    element: SendTask
+    is_a:
+    - SendTask
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.receive.v1
   menu_index: 55
   kind: vertex
@@ -2050,7 +2430,7 @@ shapes:
     fingerprint: sha1:efc317efec3f
   tag: metaclass
   status: generated
-  summary: Receive.
+  summary: Receive task.
   discriminator: n/a
   use_when:
   - using Receive
@@ -2072,7 +2452,17 @@ shapes:
     bpmn2.Receive(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Receive
+    element: ReceiveTask
+    is_a:
+    - ReceiveTask
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.user.v1
   menu_index: 56
   kind: vertex
@@ -2084,7 +2474,7 @@ shapes:
     fingerprint: sha1:301dffc86710
   tag: metaclass
   status: generated
-  summary: User.
+  summary: User task.
   discriminator: n/a
   use_when:
   - using User
@@ -2106,7 +2496,17 @@ shapes:
     bpmn2.User(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: User
+    element: UserTask
+    is_a:
+    - UserTask
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.manual.v1
   menu_index: 57
   kind: vertex
@@ -2118,7 +2518,7 @@ shapes:
     fingerprint: sha1:bef2428b7bc3
   tag: metaclass
   status: generated
-  summary: Manual.
+  summary: Manual task.
   discriminator: n/a
   use_when:
   - using Manual
@@ -2140,7 +2540,17 @@ shapes:
     bpmn2.Manual(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Manual
+    element: ManualTask
+    is_a:
+    - ManualTask
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.businessrule.v1
   menu_index: 58
   kind: vertex
@@ -2152,7 +2562,7 @@ shapes:
     fingerprint: sha1:dc6c88d5916c
   tag: metaclass
   status: generated
-  summary: BusinessRule.
+  summary: Business rule task.
   discriminator: n/a
   use_when:
   - using BusinessRule
@@ -2174,7 +2584,17 @@ shapes:
     bpmn2.BusinessRule(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: BusinessRule
+    element: BusinessRuleTask
+    is_a:
+    - BusinessRuleTask
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.script.v1
   menu_index: 59
   kind: vertex
@@ -2186,7 +2606,7 @@ shapes:
     fingerprint: sha1:029fe4f7b6f7
   tag: metaclass
   status: generated
-  summary: Script.
+  summary: Script task.
   discriminator: n/a
   use_when:
   - using Script
@@ -2208,7 +2628,17 @@ shapes:
     bpmn2.Script(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Script
+    element: ScriptTask
+    is_a:
+    - ScriptTask
+    - Task
+    - Activity
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.subprocesscollapsed.v1
   menu_index: 60
   kind: vertex
@@ -2220,7 +2650,7 @@ shapes:
     fingerprint: sha1:c771ce143495
   tag: metaclass
   status: generated
-  summary: SubProcessCollapsed.
+  summary: Collapsed sub-process.
   discriminator: n/a
   use_when:
   - using SubProcessCollapsed
@@ -2242,7 +2672,15 @@ shapes:
     bpmn2.SubProcessCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SubProcessCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.transactioncollapsed.v1
   menu_index: 61
   kind: vertex
@@ -2254,7 +2692,7 @@ shapes:
     fingerprint: sha1:f6fe5cf7d51a
   tag: metaclass
   status: generated
-  summary: TransactionCollapsed.
+  summary: Collapsed transaction sub-process (double border).
   discriminator: n/a
   use_when:
   - using TransactionCollapsed
@@ -2276,7 +2714,16 @@ shapes:
     bpmn2.TransactionCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TransactionCollapsed
+    element: Transaction
+    is_a:
+    - Transaction
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.transactionexpanded.v1
   menu_index: 62
   kind: vertex
@@ -2288,7 +2735,7 @@ shapes:
     fingerprint: sha1:829239daae8d
   tag: metaclass
   status: generated
-  summary: TransactionExpanded.
+  summary: Expanded transaction sub-process (double border); nest its activities inside.
   discriminator: n/a
   use_when:
   - using TransactionExpanded
@@ -2315,7 +2762,16 @@ shapes:
     bpmn2.TransactionExpanded(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TransactionExpanded
+    element: Transaction
+    is_a:
+    - Transaction
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.messageeventsubprocessnoninterruptingcollapsed.v1
   menu_index: 63
   kind: vertex
@@ -2327,7 +2783,7 @@ shapes:
     fingerprint: sha1:832bacfa5df6
   tag: metaclass
   status: generated
-  summary: MessageEventSubProcessNonInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a message event (non-interrupting).
   discriminator: n/a
   use_when:
   - using MessageEventSubProcessNonInterruptingCollapsed
@@ -2349,7 +2805,18 @@ shapes:
     bpmn2.MessageEventSubProcessNonInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageEventSubProcessNonInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: message
+      interrupting: 'false'
 - id: bpmn2.messageeventsubprocessinterruptingcollapsed.v1
   menu_index: 64
   kind: vertex
@@ -2361,7 +2828,7 @@ shapes:
     fingerprint: sha1:bf296cf3de67
   tag: metaclass
   status: generated
-  summary: MessageEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a message event.
   discriminator: n/a
   use_when:
   - using MessageEventSubProcessInterruptingCollapsed
@@ -2383,7 +2850,18 @@ shapes:
     bpmn2.MessageEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: message
+      interrupting: 'true'
 - id: bpmn2.timereventsubprocessnoninterruptingcollapsed.v1
   menu_index: 65
   kind: vertex
@@ -2395,7 +2873,7 @@ shapes:
     fingerprint: sha1:6e3088aef96e
   tag: metaclass
   status: generated
-  summary: TimerEventSubProcessNonInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a timer event (non-interrupting).
   discriminator: n/a
   use_when:
   - using TimerEventSubProcessNonInterruptingCollapsed
@@ -2417,7 +2895,18 @@ shapes:
     bpmn2.TimerEventSubProcessNonInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerEventSubProcessNonInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: timer
+      interrupting: 'false'
 - id: bpmn2.timereventsubprocessinterruptingcollapsed.v1
   menu_index: 66
   kind: vertex
@@ -2429,7 +2918,7 @@ shapes:
     fingerprint: sha1:3fec7cfee943
   tag: metaclass
   status: generated
-  summary: TimerEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a timer event.
   discriminator: n/a
   use_when:
   - using TimerEventSubProcessInterruptingCollapsed
@@ -2451,7 +2940,18 @@ shapes:
     bpmn2.TimerEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: timer
+      interrupting: 'true'
 - id: bpmn2.conditionaleventsubprocessnoninterruptingcollapsed.v1
   menu_index: 67
   kind: vertex
@@ -2463,7 +2963,7 @@ shapes:
     fingerprint: sha1:82069b595854
   tag: metaclass
   status: generated
-  summary: ConditionalEventSubProcessNonInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a conditional event (non-interrupting).
   discriminator: n/a
   use_when:
   - using ConditionalEventSubProcessNonInterruptingCollapsed
@@ -2485,7 +2985,18 @@ shapes:
     bpmn2.ConditionalEventSubProcessNonInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalEventSubProcessNonInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: conditional
+      interrupting: 'false'
 - id: bpmn2.conditionaleventsubprocessinterruptingcollapsed.v1
   menu_index: 68
   kind: vertex
@@ -2497,7 +3008,7 @@ shapes:
     fingerprint: sha1:e120ef5ac12c
   tag: metaclass
   status: generated
-  summary: ConditionalEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a conditional event.
   discriminator: n/a
   use_when:
   - using ConditionalEventSubProcessInterruptingCollapsed
@@ -2519,7 +3030,18 @@ shapes:
     bpmn2.ConditionalEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: conditional
+      interrupting: 'true'
 - id: bpmn2.signaleventsubprocessnoninterruptingcollapsed.v1
   menu_index: 69
   kind: vertex
@@ -2531,7 +3053,7 @@ shapes:
     fingerprint: sha1:62d0c2ebc687
   tag: metaclass
   status: generated
-  summary: SignalEventSubProcessNonInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a signal event (non-interrupting).
   discriminator: n/a
   use_when:
   - using SignalEventSubProcessNonInterruptingCollapsed
@@ -2553,7 +3075,18 @@ shapes:
     bpmn2.SignalEventSubProcessNonInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalEventSubProcessNonInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: signal
+      interrupting: 'false'
 - id: bpmn2.signaleventsubprocessinterruptingcollapsed.v1
   menu_index: 70
   kind: vertex
@@ -2565,7 +3098,7 @@ shapes:
     fingerprint: sha1:c1121cebeb07
   tag: metaclass
   status: generated
-  summary: SignalEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a signal event.
   discriminator: n/a
   use_when:
   - using SignalEventSubProcessInterruptingCollapsed
@@ -2587,7 +3120,18 @@ shapes:
     bpmn2.SignalEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: signal
+      interrupting: 'true'
 - id: bpmn2.multipleeventsubprocessnoninterruptingcollapsed.v1
   menu_index: 71
   kind: vertex
@@ -2599,7 +3143,7 @@ shapes:
     fingerprint: sha1:826142575910
   tag: metaclass
   status: generated
-  summary: MultipleEventSubProcessNonInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a multiple event (non-interrupting).
   discriminator: n/a
   use_when:
   - using MultipleEventSubProcessNonInterruptingCollapsed
@@ -2621,7 +3165,18 @@ shapes:
     bpmn2.MultipleEventSubProcessNonInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleEventSubProcessNonInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: multiple
+      interrupting: 'false'
 - id: bpmn2.multipleeventsubprocessinterruptingcollapsed.v1
   menu_index: 72
   kind: vertex
@@ -2633,7 +3188,7 @@ shapes:
     fingerprint: sha1:9f0e9b1928bc
   tag: metaclass
   status: generated
-  summary: MultipleEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a multiple event.
   discriminator: n/a
   use_when:
   - using MultipleEventSubProcessInterruptingCollapsed
@@ -2655,7 +3210,18 @@ shapes:
     bpmn2.MultipleEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: multiple
+      interrupting: 'true'
 - id: bpmn2.parallelmultipleeventsubprocessnoninterruptingcollapsed.v1
   menu_index: 73
   kind: vertex
@@ -2667,7 +3233,7 @@ shapes:
     fingerprint: sha1:05b53ca06289
   tag: metaclass
   status: generated
-  summary: ParallelMultipleEventSubProcessNonInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a parallel multiple event (non-interrupting).
   discriminator: n/a
   use_when:
   - using ParallelMultipleEventSubProcessNonInterruptingCollapsed
@@ -2689,7 +3255,18 @@ shapes:
     bpmn2.ParallelMultipleEventSubProcessNonInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleEventSubProcessNonInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: parallelMultiple
+      interrupting: 'false'
 - id: bpmn2.parallelmultipleeventsubprocessinterruptingcollapsed.v1
   menu_index: 74
   kind: vertex
@@ -2701,7 +3278,7 @@ shapes:
     fingerprint: sha1:2dcb70fe181c
   tag: metaclass
   status: generated
-  summary: ParallelMultipleEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a parallel multiple event.
   discriminator: n/a
   use_when:
   - using ParallelMultipleEventSubProcessInterruptingCollapsed
@@ -2723,7 +3300,18 @@ shapes:
     bpmn2.ParallelMultipleEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: parallelMultiple
+      interrupting: 'true'
 - id: bpmn2.escalationeventsubprocessnoninterruptingcollapsed.v1
   menu_index: 75
   kind: vertex
@@ -2735,7 +3323,7 @@ shapes:
     fingerprint: sha1:526991cbaddf
   tag: metaclass
   status: generated
-  summary: EscalationEventSubProcessNonInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a escalation event (non-interrupting).
   discriminator: n/a
   use_when:
   - using EscalationEventSubProcessNonInterruptingCollapsed
@@ -2757,7 +3345,18 @@ shapes:
     bpmn2.EscalationEventSubProcessNonInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationEventSubProcessNonInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: escalation
+      interrupting: 'false'
 - id: bpmn2.escalationeventsubprocessinterruptingcollapsed.v1
   menu_index: 76
   kind: vertex
@@ -2769,7 +3368,7 @@ shapes:
     fingerprint: sha1:6acb5a7ffb0c
   tag: metaclass
   status: generated
-  summary: EscalationEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a escalation event.
   discriminator: n/a
   use_when:
   - using EscalationEventSubProcessInterruptingCollapsed
@@ -2791,7 +3390,18 @@ shapes:
     bpmn2.EscalationEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: escalation
+      interrupting: 'true'
 - id: bpmn2.erroreventsubprocessinterruptingcollapsed.v1
   menu_index: 77
   kind: vertex
@@ -2803,7 +3413,7 @@ shapes:
     fingerprint: sha1:f909dfd64039
   tag: metaclass
   status: generated
-  summary: ErrorEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a error event.
   discriminator: n/a
   use_when:
   - using ErrorEventSubProcessInterruptingCollapsed
@@ -2825,7 +3435,18 @@ shapes:
     bpmn2.ErrorEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ErrorEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: error
+      interrupting: 'true'
 - id: bpmn2.compensationeventsubprocessinterruptingcollapsed.v1
   menu_index: 78
   kind: vertex
@@ -2837,7 +3458,7 @@ shapes:
     fingerprint: sha1:fd42865c7702
   tag: metaclass
   status: generated
-  summary: CompensationEventSubProcessInterruptingCollapsed.
+  summary: Collapsed event sub-process started by a compensation event.
   discriminator: n/a
   use_when:
   - using CompensationEventSubProcessInterruptingCollapsed
@@ -2859,7 +3480,18 @@ shapes:
     bpmn2.CompensationEventSubProcessInterruptingCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationEventSubProcessInterruptingCollapsed
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
+      trigger: compensation
+      interrupting: 'true'
 - id: bpmn2.eventsubprocessexpanded.v1
   menu_index: 79
   kind: vertex
@@ -2871,7 +3503,7 @@ shapes:
     fingerprint: sha1:51a26518e57b
   tag: metaclass
   status: generated
-  summary: EventSubProcessExpanded.
+  summary: Expanded event sub-process (dotted border); starts with a triggered start event.
   discriminator: n/a
   use_when:
   - using EventSubProcessExpanded
@@ -2898,7 +3530,16 @@ shapes:
     bpmn2.EventSubProcessExpanded(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EventSubProcessExpanded
+    element: SubProcess
+    is_a:
+    - SubProcess
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
+      triggered_by_event: 'true'
 - id: bpmn2.callactivity.v1
   menu_index: 80
   kind: vertex
@@ -2910,7 +3551,7 @@ shapes:
     fingerprint: sha1:e3d1cb638f5b
   tag: metaclass
   status: generated
-  summary: CallActivity.
+  summary: 'Call activity (thick border): invokes a global process or task.'
   discriminator: n/a
   use_when:
   - using CallActivity
@@ -2933,6 +3574,14 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: CallActivity
+    is_a:
+    - CallActivity
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.usercallactivity.v1
   menu_index: 81
   kind: vertex
@@ -2944,7 +3593,7 @@ shapes:
     fingerprint: sha1:4a883ee4c9ee
   tag: metaclass
   status: generated
-  summary: UserCallActivity.
+  summary: Call activity (thick border) invoking a global user task.
   discriminator: n/a
   use_when:
   - using UserCallActivity
@@ -2966,7 +3615,15 @@ shapes:
     bpmn2.UserCallActivity(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: UserCallActivity
+    element: CallActivity
+    is_a:
+    - CallActivity
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.manualcallactivity.v1
   menu_index: 82
   kind: vertex
@@ -2978,7 +3635,7 @@ shapes:
     fingerprint: sha1:0f2ce8f40d9e
   tag: metaclass
   status: generated
-  summary: ManualCallActivity.
+  summary: Call activity (thick border) invoking a global manual task.
   discriminator: n/a
   use_when:
   - using ManualCallActivity
@@ -3000,7 +3657,15 @@ shapes:
     bpmn2.ManualCallActivity(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ManualCallActivity
+    element: CallActivity
+    is_a:
+    - CallActivity
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.businessrulecallactivity.v1
   menu_index: 83
   kind: vertex
@@ -3012,7 +3677,7 @@ shapes:
     fingerprint: sha1:054fe47f8bc9
   tag: metaclass
   status: generated
-  summary: BusinessRuleCallActivity.
+  summary: Call activity (thick border) invoking a global business rule task.
   discriminator: n/a
   use_when:
   - using BusinessRuleCallActivity
@@ -3034,7 +3699,15 @@ shapes:
     bpmn2.BusinessRuleCallActivity(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: BusinessRuleCallActivity
+    element: CallActivity
+    is_a:
+    - CallActivity
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.scriptcallactivity.v1
   menu_index: 84
   kind: vertex
@@ -3046,7 +3719,7 @@ shapes:
     fingerprint: sha1:97d83375458d
   tag: metaclass
   status: generated
-  summary: ScriptCallActivity.
+  summary: Call activity (thick border) invoking a global script task.
   discriminator: n/a
   use_when:
   - using ScriptCallActivity
@@ -3068,7 +3741,15 @@ shapes:
     bpmn2.ScriptCallActivity(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ScriptCallActivity
+    element: CallActivity
+    is_a:
+    - CallActivity
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.callactivitycollapsed.v1
   menu_index: 85
   kind: vertex
@@ -3080,7 +3761,7 @@ shapes:
     fingerprint: sha1:443106352ad8
   tag: metaclass
   status: generated
-  summary: CallActivityCollapsed.
+  summary: Collapsed call activity invoking a global process.
   discriminator: n/a
   use_when:
   - using CallActivityCollapsed
@@ -3102,7 +3783,15 @@ shapes:
     bpmn2.CallActivityCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallActivityCollapsed
+    element: CallActivity
+    is_a:
+    - CallActivity
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.callactivityexpanded.v1
   menu_index: 86
   kind: vertex
@@ -3114,7 +3803,7 @@ shapes:
     fingerprint: sha1:f53a204b63a9
   tag: metaclass
   status: generated
-  summary: CallActivityExpanded.
+  summary: Expanded call activity; nest the called process inside.
   discriminator: n/a
   use_when:
   - using CallActivityExpanded
@@ -3141,7 +3830,15 @@ shapes:
     bpmn2.CallActivityExpanded(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallActivityExpanded
+    element: CallActivity
+    is_a:
+    - CallActivity
+    - Activity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: activity
 - id: bpmn2.choreographytask.v1
   menu_index: 87
   kind: vertex
@@ -3153,8 +3850,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: ChoreographyTask.
-  discriminator: TODO
+  summary: Choreography task.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using ChoreographyTask
   avoid_when: []
@@ -3177,6 +3874,14 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographytaskloop.v1
   menu_index: 88
   kind: vertex
@@ -3188,8 +3893,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: ChoreographyTaskLoop.
-  discriminator: TODO
+  summary: Choreography task loop.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using ChoreographyTaskLoop
   avoid_when: []
@@ -3211,7 +3916,15 @@ shapes:
     bpmn2.ChoreographyTaskLoop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ChoreographyTaskLoop
+    element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographytasksequentialmultiinstance.v1
   menu_index: 89
   kind: vertex
@@ -3223,8 +3936,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: ChoreographyTaskSequentialMultiInstance.
-  discriminator: TODO
+  summary: Choreography task sequential multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using ChoreographyTaskSequentialMultiInstance
   avoid_when: []
@@ -3246,7 +3959,15 @@ shapes:
     bpmn2.ChoreographyTaskSequentialMultiInstance(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ChoreographyTaskSequentialMultiInstance
+    element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographytaskparallelmultiinstance.v1
   menu_index: 90
   kind: vertex
@@ -3258,8 +3979,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: ChoreographyTaskParallelMultiInstance.
-  discriminator: TODO
+  summary: Choreography task parallel multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using ChoreographyTaskParallelMultiInstance
   avoid_when: []
@@ -3281,7 +4002,15 @@ shapes:
     bpmn2.ChoreographyTaskParallelMultiInstance(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ChoreographyTaskParallelMultiInstance
+    element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographycollapsed.v1
   menu_index: 91
   kind: vertex
@@ -3293,8 +4022,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: SubChoreographyCollapsed.
-  discriminator: TODO
+  summary: Sub choreography collapsed.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using SubChoreographyCollapsed
   avoid_when: []
@@ -3316,7 +4045,15 @@ shapes:
     bpmn2.SubChoreographyCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographyloopcollapsed.v1
   menu_index: 92
   kind: vertex
@@ -3328,8 +4065,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: SubChoreographyLoopCollapsed.
-  discriminator: TODO
+  summary: Sub choreography loop collapsed.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using SubChoreographyLoopCollapsed
   avoid_when: []
@@ -3351,7 +4088,15 @@ shapes:
     bpmn2.SubChoreographyLoopCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyLoopCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographysequentialmultiinstancecollapsed.v1
   menu_index: 93
   kind: vertex
@@ -3363,8 +4108,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: SubChoreographySequentialMultiInstanceCollapsed.
-  discriminator: TODO
+  summary: Sub choreography sequential multi-instance collapsed.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using SubChoreographySequentialMultiInstanceCollapsed
   avoid_when: []
@@ -3386,7 +4131,15 @@ shapes:
     bpmn2.SubChoreographySequentialMultiInstanceCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographySequentialMultiInstanceCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographyparallelmultiinstancecollapsed.v1
   menu_index: 94
   kind: vertex
@@ -3398,8 +4151,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: SubChoreographyParallelMultiInstanceCollapsed.
-  discriminator: TODO
+  summary: Sub choreography parallel multi-instance collapsed.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using SubChoreographyParallelMultiInstanceCollapsed
   avoid_when: []
@@ -3421,7 +4174,15 @@ shapes:
     bpmn2.SubChoreographyParallelMultiInstanceCollapsed(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyParallelMultiInstanceCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographyexpanded.v1
   menu_index: 95
   kind: vertex
@@ -3433,8 +4194,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: metaclass
   status: generated
-  summary: SubChoreographyExpanded.
-  discriminator: TODO
+  summary: Sub choreography expanded.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using SubChoreographyExpanded
   avoid_when: []
@@ -3461,7 +4222,15 @@ shapes:
     bpmn2.SubChoreographyExpanded(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyExpanded
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographyframe.v1
   menu_index: 96
   kind: vertex
@@ -3499,7 +4268,15 @@ shapes:
     bpmn2.ChoreographyTask(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ChoreographyFrame
+    element: ChoreographyActivity
+    is_a:
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
+      spec_valid: 'false'
   renamed_from:
   - Bzzzzt
 - id: bpmn2.callchoreographycallingglobal.v1
@@ -3513,8 +4290,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingGlobal.
-  discriminator: TODO
+  summary: Call choreography calling a global task.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingGlobal
   avoid_when: []
@@ -3536,7 +4313,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobal(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobal
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallinggloballoop.v1
   menu_index: 98
   kind: vertex
@@ -3548,8 +4333,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingGlobalLoop.
-  discriminator: TODO
+  summary: Call choreography calling a global task loop.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingGlobalLoop
   avoid_when: []
@@ -3571,7 +4356,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobalLoop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobalLoop
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingglobalsequentialmultiinstance.v1
   menu_index: 99
   kind: vertex
@@ -3583,8 +4376,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingGlobalSequentialMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a global task sequential multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingGlobalSequentialMultiInstance
   avoid_when: []
@@ -3606,7 +4399,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobalSequentialMultiInstance(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobalSequentialMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingglobalparallelmultiinstance.v1
   menu_index: 100
   kind: vertex
@@ -3618,8 +4419,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingGlobalParallelMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a global task parallel multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingGlobalParallelMultiInstance
   avoid_when: []
@@ -3641,7 +4442,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobalParallelMultiInstance(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobalParallelMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreography.v1
   menu_index: 101
   kind: vertex
@@ -3653,8 +4462,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingAChoreography.
-  discriminator: TODO
+  summary: Call choreography calling a choreography.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingAChoreography
   avoid_when: []
@@ -3676,7 +4485,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreography(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreography
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreographyloop.v1
   menu_index: 102
   kind: vertex
@@ -3688,8 +4505,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingAChoreographyLoop.
-  discriminator: TODO
+  summary: Call choreography calling a choreography loop.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingAChoreographyLoop
   avoid_when: []
@@ -3711,7 +4528,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreographyLoop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreographyLoop
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreographysequentialmultiinstance.v1
   menu_index: 103
   kind: vertex
@@ -3723,8 +4548,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingAChoreographySequentialMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a choreography sequential multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingAChoreographySequentialMultiInstance
   avoid_when: []
@@ -3746,7 +4571,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreographySequentialMultiInstance(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreographySequentialMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreographyparallelmultiinstance.v1
   menu_index: 104
   kind: vertex
@@ -3758,8 +4591,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: metaclass
   status: generated
-  summary: CallChoreographyCallingAChoreographyParallelMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a choreography parallel multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the bottom.
   use_when:
   - using CallChoreographyCallingAChoreographyParallelMultiInstance
   avoid_when: []
@@ -3781,7 +4614,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreographyParallelMultiInstance(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreographyParallelMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographytask.v2
   menu_index: 105
   kind: vertex
@@ -3793,8 +4634,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: ChoreographyTask.
-  discriminator: TODO
+  summary: Choreography task.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using ChoreographyTask
   avoid_when: []
@@ -3817,6 +4658,14 @@ shapes:
   metamodel:
     spec: bpmn-2.0
     element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographytaskloop.v2
   menu_index: 106
   kind: vertex
@@ -3828,8 +4677,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: ChoreographyTaskLoop.
-  discriminator: TODO
+  summary: Choreography task loop.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using ChoreographyTaskLoop
   avoid_when: []
@@ -3851,7 +4700,15 @@ shapes:
     bpmn2.ChoreographyTaskLoop(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: ChoreographyTaskLoop
+    element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographytasksequentialmultiinstance.v2
   menu_index: 107
   kind: vertex
@@ -3863,8 +4720,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: ChoreographyTaskSequentialMultiInstance.
-  discriminator: TODO
+  summary: Choreography task sequential multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using ChoreographyTaskSequentialMultiInstance
   avoid_when: []
@@ -3886,7 +4743,15 @@ shapes:
     bpmn2.ChoreographyTaskSequentialMultiInstance(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: ChoreographyTaskSequentialMultiInstance
+    element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.choreographytaskparallelmultiinstance.v2
   menu_index: 108
   kind: vertex
@@ -3898,8 +4763,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: ChoreographyTaskParallelMultiInstance.
-  discriminator: TODO
+  summary: Choreography task parallel multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using ChoreographyTaskParallelMultiInstance
   avoid_when: []
@@ -3921,7 +4786,15 @@ shapes:
     bpmn2.ChoreographyTaskParallelMultiInstance(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: ChoreographyTaskParallelMultiInstance
+    element: ChoreographyTask
+    is_a:
+    - ChoreographyTask
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographycollapsed.v2
   menu_index: 109
   kind: vertex
@@ -3933,8 +4806,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: SubChoreographyCollapsed.
-  discriminator: TODO
+  summary: Sub choreography collapsed.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using SubChoreographyCollapsed
   avoid_when: []
@@ -3956,7 +4829,15 @@ shapes:
     bpmn2.SubChoreographyCollapsed(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographyloopcollapsed.v2
   menu_index: 110
   kind: vertex
@@ -3968,8 +4849,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: SubChoreographyLoopCollapsed.
-  discriminator: TODO
+  summary: Sub choreography loop collapsed.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using SubChoreographyLoopCollapsed
   avoid_when: []
@@ -3991,7 +4872,15 @@ shapes:
     bpmn2.SubChoreographyLoopCollapsed(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyLoopCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographysequentialmultiinstancecollapsed.v2
   menu_index: 111
   kind: vertex
@@ -4003,8 +4892,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: SubChoreographySequentialMultiInstanceCollapsed.
-  discriminator: TODO
+  summary: Sub choreography sequential multi-instance collapsed.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using SubChoreographySequentialMultiInstanceCollapsed
   avoid_when: []
@@ -4026,7 +4915,15 @@ shapes:
     bpmn2.SubChoreographySequentialMultiInstanceCollapsed(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographySequentialMultiInstanceCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographyparallelmultiinstancecollapsed.v2
   menu_index: 112
   kind: vertex
@@ -4038,8 +4935,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: SubChoreographyParallelMultiInstanceCollapsed.
-  discriminator: TODO
+  summary: Sub choreography parallel multi-instance collapsed.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using SubChoreographyParallelMultiInstanceCollapsed
   avoid_when: []
@@ -4061,7 +4958,15 @@ shapes:
     bpmn2.SubChoreographyParallelMultiInstanceCollapsed(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyParallelMultiInstanceCollapsed
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.subchoreographyexpanded.v2
   menu_index: 113
   kind: vertex
@@ -4073,8 +4978,8 @@ shapes:
     fingerprint: sha1:537977c594e4
   tag: notation
   status: generated
-  summary: SubChoreographyExpanded.
-  discriminator: TODO
+  summary: Sub choreography expanded.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using SubChoreographyExpanded
   avoid_when: []
@@ -4101,7 +5006,15 @@ shapes:
     bpmn2.SubChoreographyExpanded(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: SubChoreographyExpanded
+    element: SubChoreography
+    is_a:
+    - SubChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingglobal.v2
   menu_index: 114
   kind: vertex
@@ -4113,8 +5026,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingGlobal.
-  discriminator: TODO
+  summary: Call choreography calling a global task.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingGlobal
   avoid_when: []
@@ -4136,7 +5049,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobal(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobal
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallinggloballoop.v2
   menu_index: 115
   kind: vertex
@@ -4148,8 +5069,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingGlobalLoop.
-  discriminator: TODO
+  summary: Call choreography calling a global task loop.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingGlobalLoop
   avoid_when: []
@@ -4171,7 +5092,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobalLoop(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobalLoop
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingglobalsequentialmultiinstance.v2
   menu_index: 116
   kind: vertex
@@ -4183,8 +5112,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingGlobalSequentialMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a global task sequential multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingGlobalSequentialMultiInstance
   avoid_when: []
@@ -4206,7 +5135,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobalSequentialMultiInstance(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobalSequentialMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingglobalparallelmultiinstance.v2
   menu_index: 117
   kind: vertex
@@ -4218,8 +5155,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingGlobalParallelMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a global task parallel multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingGlobalParallelMultiInstance
   avoid_when: []
@@ -4241,7 +5178,15 @@ shapes:
     bpmn2.CallChoreographyCallingGlobalParallelMultiInstance(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingGlobalParallelMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreography.v2
   menu_index: 118
   kind: vertex
@@ -4253,8 +5198,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingAChoreography.
-  discriminator: TODO
+  summary: Call choreography calling a choreography.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingAChoreography
   avoid_when: []
@@ -4276,7 +5221,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreography(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreography
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreographyloop.v2
   menu_index: 119
   kind: vertex
@@ -4288,8 +5241,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingAChoreographyLoop.
-  discriminator: TODO
+  summary: Call choreography calling a choreography loop.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingAChoreographyLoop
   avoid_when: []
@@ -4311,7 +5264,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreographyLoop(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreographyLoop
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreographysequentialmultiinstance.v2
   menu_index: 120
   kind: vertex
@@ -4323,8 +5284,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingAChoreographySequentialMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a choreography sequential multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingAChoreographySequentialMultiInstance
   avoid_when: []
@@ -4346,7 +5307,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreographySequentialMultiInstance(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreographySequentialMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.callchoreographycallingachoreographyparallelmultiinstance.v2
   menu_index: 121
   kind: vertex
@@ -4358,8 +5327,8 @@ shapes:
     fingerprint: sha1:098e331d2a06
   tag: notation
   status: generated
-  summary: CallChoreographyCallingAChoreographyParallelMultiInstance.
-  discriminator: TODO
+  summary: Call choreography calling a choreography parallel multi-instance.
+  discriminator: Shaded (non-initiating) participant band at the top.
   use_when:
   - using CallChoreographyCallingAChoreographyParallelMultiInstance
   avoid_when: []
@@ -4381,7 +5350,15 @@ shapes:
     bpmn2.CallChoreographyCallingAChoreographyParallelMultiInstance(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: CallChoreographyCallingAChoreographyParallelMultiInstance
+    element: CallChoreography
+    is_a:
+    - CallChoreography
+    - ChoreographyActivity
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: choreography
 - id: bpmn2.participantinitiatingtop.v1
   menu_index: 122
   kind: vertex
@@ -4393,7 +5370,7 @@ shapes:
     fingerprint: sha1:cb120d95d684
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingTop.
+  summary: 'Choreography participant band: initiating top.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingTop
@@ -4415,7 +5392,14 @@ shapes:
     bpmn2.ParticipantInitiatingTop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingTop
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantinitiatingtopwithdecorator.v1
   menu_index: 123
   kind: vertex
@@ -4427,7 +5411,7 @@ shapes:
     fingerprint: sha1:cb120d95d684
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingTopWithDecorator.
+  summary: 'Choreography participant band: initiating top with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingTopWithDecorator
@@ -4449,7 +5433,14 @@ shapes:
     bpmn2.ParticipantInitiatingTopWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingTopWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.additionalparticipantinitiating.v1
   menu_index: 124
   kind: vertex
@@ -4461,7 +5452,7 @@ shapes:
     fingerprint: sha1:432b64a4d409
   tag: metaclass
   status: generated
-  summary: AdditionalParticipantInitiating.
+  summary: 'Choreography participant band: additional participant initiating.'
   discriminator: n/a
   use_when:
   - using AdditionalParticipantInitiating
@@ -4483,7 +5474,14 @@ shapes:
     bpmn2.AdditionalParticipantInitiating(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: AdditionalParticipantInitiating
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantinitiatingbottom.v1
   menu_index: 125
   kind: vertex
@@ -4495,7 +5493,7 @@ shapes:
     fingerprint: sha1:95168b8729a0
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingBottom.
+  summary: 'Choreography participant band: initiating bottom.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingBottom
@@ -4517,7 +5515,14 @@ shapes:
     bpmn2.ParticipantInitiatingBottom(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingBottom
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantinitiatingbottomwithdecorator.v1
   menu_index: 126
   kind: vertex
@@ -4529,7 +5534,7 @@ shapes:
     fingerprint: sha1:95168b8729a0
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingBottomWithDecorator.
+  summary: 'Choreography participant band: initiating bottom with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingBottomWithDecorator
@@ -4551,7 +5556,14 @@ shapes:
     bpmn2.ParticipantInitiatingBottomWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingBottomWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantinitiatingmultiinstancetop.v1
   menu_index: 127
   kind: vertex
@@ -4563,7 +5575,7 @@ shapes:
     fingerprint: sha1:c2fc06227db8
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingMultiInstanceTop.
+  summary: 'Choreography participant band: initiating multi-instance top.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingMultiInstanceTop
@@ -4585,7 +5597,14 @@ shapes:
     bpmn2.ParticipantInitiatingMultiInstanceTop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingMultiInstanceTop
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantinitiatingmultiinstancetopwithdecorator.v1
   menu_index: 128
   kind: vertex
@@ -4597,7 +5616,7 @@ shapes:
     fingerprint: sha1:c2fc06227db8
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingMultiInstanceTopWithDecorator.
+  summary: 'Choreography participant band: initiating multi-instance top with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingMultiInstanceTopWithDecorator
@@ -4619,7 +5638,14 @@ shapes:
     bpmn2.ParticipantInitiatingMultiInstanceTopWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingMultiInstanceTopWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.additionalparticipantinitiatingmultiinstancebottom.v1
   menu_index: 129
   kind: vertex
@@ -4631,7 +5657,7 @@ shapes:
     fingerprint: sha1:af31e8b25b37
   tag: metaclass
   status: generated
-  summary: AdditionalParticipantInitiatingMultiInstanceBottom.
+  summary: 'Choreography participant band: additional participant initiating multi-instance bottom.'
   discriminator: n/a
   use_when:
   - using AdditionalParticipantInitiatingMultiInstanceBottom
@@ -4653,7 +5679,14 @@ shapes:
     bpmn2.AdditionalParticipantInitiatingMultiInstanceBottom(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: AdditionalParticipantInitiatingMultiInstanceBottom
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantinitiatingmultiinstancebottom.v1
   menu_index: 130
   kind: vertex
@@ -4665,7 +5698,7 @@ shapes:
     fingerprint: sha1:0960769e56a4
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingMultiInstanceBottom.
+  summary: 'Choreography participant band: initiating multi-instance bottom.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingMultiInstanceBottom
@@ -4687,7 +5720,14 @@ shapes:
     bpmn2.ParticipantInitiatingMultiInstanceBottom(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingMultiInstanceBottom
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantinitiatingmultiinstancebottomwithdecorator.v1
   menu_index: 131
   kind: vertex
@@ -4699,7 +5739,7 @@ shapes:
     fingerprint: sha1:0960769e56a4
   tag: metaclass
   status: generated
-  summary: ParticipantInitiatingMultiInstanceBottomWithDecorator.
+  summary: 'Choreography participant band: initiating multi-instance bottom with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantInitiatingMultiInstanceBottomWithDecorator
@@ -4721,7 +5761,14 @@ shapes:
     bpmn2.ParticipantInitiatingMultiInstanceBottomWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantInitiatingMultiInstanceBottomWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingtop.v1
   menu_index: 132
   kind: vertex
@@ -4733,7 +5780,7 @@ shapes:
     fingerprint: sha1:2e6c60d3be0c
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingTop.
+  summary: 'Choreography participant band: non initiating top.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingTop
@@ -4755,7 +5802,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingTop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingTop
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingtopwithdecorator.v1
   menu_index: 133
   kind: vertex
@@ -4767,7 +5821,7 @@ shapes:
     fingerprint: sha1:2e6c60d3be0c
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingTopWithDecorator.
+  summary: 'Choreography participant band: non initiating top with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingTopWithDecorator
@@ -4789,7 +5843,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingTopWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingTopWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.additionalparticipantnoninitiating.v1
   menu_index: 134
   kind: vertex
@@ -4801,7 +5862,7 @@ shapes:
     fingerprint: sha1:e448e0bce440
   tag: metaclass
   status: generated
-  summary: AdditionalParticipantNonInitiating.
+  summary: 'Choreography participant band: additional participant non initiating.'
   discriminator: n/a
   use_when:
   - using AdditionalParticipantNonInitiating
@@ -4823,7 +5884,14 @@ shapes:
     bpmn2.AdditionalParticipantNonInitiating(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: AdditionalParticipantNonInitiating
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingbottom.v1
   menu_index: 135
   kind: vertex
@@ -4835,7 +5903,7 @@ shapes:
     fingerprint: sha1:058d9757026f
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingBottom.
+  summary: 'Choreography participant band: non initiating bottom.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingBottom
@@ -4857,7 +5925,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingBottom(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingBottom
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingbottomwithdecorator.v1
   menu_index: 136
   kind: vertex
@@ -4869,7 +5944,7 @@ shapes:
     fingerprint: sha1:058d9757026f
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingBottomWithDecorator.
+  summary: 'Choreography participant band: non initiating bottom with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingBottomWithDecorator
@@ -4891,7 +5966,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingBottomWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingBottomWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingmultiinstancetop.v1
   menu_index: 137
   kind: vertex
@@ -4903,7 +5985,7 @@ shapes:
     fingerprint: sha1:5b8ea7020514
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingMultiInstanceTop.
+  summary: 'Choreography participant band: non initiating multi-instance top.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingMultiInstanceTop
@@ -4925,7 +6007,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingMultiInstanceTop(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingMultiInstanceTop
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingmultiinstancetopwithdecorator.v1
   menu_index: 138
   kind: vertex
@@ -4937,7 +6026,7 @@ shapes:
     fingerprint: sha1:5b8ea7020514
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingMultiInstanceTopWithDecorator.
+  summary: 'Choreography participant band: non initiating multi-instance top with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingMultiInstanceTopWithDecorator
@@ -4959,7 +6048,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingMultiInstanceTopWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingMultiInstanceTopWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.additionalparticipantnoninitiatingmultiinstancebottom.v1
   menu_index: 139
   kind: vertex
@@ -4971,7 +6067,7 @@ shapes:
     fingerprint: sha1:8ce5c06237a4
   tag: metaclass
   status: generated
-  summary: AdditionalParticipantNonInitiatingMultiInstanceBottom.
+  summary: 'Choreography participant band: additional participant non initiating multi-instance bottom.'
   discriminator: n/a
   use_when:
   - using AdditionalParticipantNonInitiatingMultiInstanceBottom
@@ -4993,7 +6089,14 @@ shapes:
     bpmn2.AdditionalParticipantNonInitiatingMultiInstanceBottom(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: AdditionalParticipantNonInitiatingMultiInstanceBottom
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingmultiinstancebottom.v1
   menu_index: 140
   kind: vertex
@@ -5005,7 +6108,7 @@ shapes:
     fingerprint: sha1:a5d7662dce00
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingMultiInstanceBottom.
+  summary: 'Choreography participant band: non initiating multi-instance bottom.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingMultiInstanceBottom
@@ -5027,7 +6130,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingMultiInstanceBottom(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingMultiInstanceBottom
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.participantnoninitiatingmultiinstancebottomwithdecorator.v1
   menu_index: 141
   kind: vertex
@@ -5039,7 +6149,7 @@ shapes:
     fingerprint: sha1:a5d7662dce00
   tag: metaclass
   status: generated
-  summary: ParticipantNonInitiatingMultiInstanceBottomWithDecorator.
+  summary: 'Choreography participant band: non initiating multi-instance bottom with message decorator.'
   discriminator: n/a
   use_when:
   - using ParticipantNonInitiatingMultiInstanceBottomWithDecorator
@@ -5061,7 +6171,14 @@ shapes:
     bpmn2.ParticipantNonInitiatingMultiInstanceBottomWithDecorator(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParticipantNonInitiatingMultiInstanceBottomWithDecorator
+    element: Participant
+    is_a:
+    - Participant
+    - InteractionNode
+    - BaseElement
+    classification:
+      group: choreography
+      role: participant_band
 - id: bpmn2.nonestart.v1
   menu_index: 142
   kind: vertex
@@ -5073,7 +6190,7 @@ shapes:
     fingerprint: sha1:20dac2801281
   tag: metaclass
   status: generated
-  summary: NoneStart.
+  summary: Start event.
   discriminator: n/a
   use_when:
   - using NoneStart
@@ -5095,7 +6212,19 @@ shapes:
     bpmn2.NoneStart(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: NoneStart
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: none
 - id: bpmn2.noneintermediatethrowing.v1
   menu_index: 143
   kind: vertex
@@ -5107,7 +6236,7 @@ shapes:
     fingerprint: sha1:10aad79dbf08
   tag: metaclass
   status: generated
-  summary: NoneIntermediateThrowing.
+  summary: Intermediate throwing event.
   discriminator: n/a
   use_when:
   - using NoneIntermediateThrowing
@@ -5129,7 +6258,19 @@ shapes:
     bpmn2.NoneIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: NoneIntermediateThrowing
+    element: IntermediateThrowEvent
+    is_a:
+    - IntermediateThrowEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_throw
+      trigger: none
 - id: bpmn2.end.v1
   menu_index: 144
   kind: vertex
@@ -5141,8 +6282,8 @@ shapes:
     fingerprint: sha1:daf33d335572
   tag: metaclass
   status: generated
-  summary: End.
-  discriminator: TODO
+  summary: End event.
+  discriminator: n/a
   use_when:
   - using End
   avoid_when: []
@@ -5163,7 +6304,19 @@ shapes:
     bpmn2.End(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: End
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: none
 - id: bpmn2.messagestartinterrupting.v1
   menu_index: 145
   kind: vertex
@@ -5175,7 +6328,7 @@ shapes:
     fingerprint: sha1:7e1640b1a27d
   tag: metaclass
   status: generated
-  summary: MessageStartInterrupting.
+  summary: Message start event.
   discriminator: n/a
   use_when:
   - using MessageStartInterrupting
@@ -5197,7 +6350,20 @@ shapes:
     bpmn2.MessageStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: message
+      interrupting: 'true'
 - id: bpmn2.messagestartnoninterrupting.v1
   menu_index: 146
   kind: vertex
@@ -5209,7 +6375,7 @@ shapes:
     fingerprint: sha1:be1e11b58bda
   tag: metaclass
   status: generated
-  summary: MessageStartNonInterrupting.
+  summary: Message start event (non-interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using MessageStartNonInterrupting
@@ -5231,7 +6397,20 @@ shapes:
     bpmn2.MessageStartNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageStartNonInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: message
+      interrupting: 'false'
 - id: bpmn2.messageintermediatethrowing.v1
   menu_index: 147
   kind: vertex
@@ -5243,7 +6422,7 @@ shapes:
     fingerprint: sha1:9cfb24cf85ce
   tag: metaclass
   status: generated
-  summary: MessageIntermediateThrowing.
+  summary: Message intermediate throwing event.
   discriminator: n/a
   use_when:
   - using MessageIntermediateThrowing
@@ -5265,7 +6444,19 @@ shapes:
     bpmn2.MessageIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageIntermediateThrowing
+    element: IntermediateThrowEvent
+    is_a:
+    - IntermediateThrowEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_throw
+      trigger: message
 - id: bpmn2.messageintermediatecatching.v1
   menu_index: 148
   kind: vertex
@@ -5277,7 +6468,7 @@ shapes:
     fingerprint: sha1:4b1bb94e1b7f
   tag: metaclass
   status: generated
-  summary: MessageIntermediateCatching.
+  summary: Message intermediate catching event.
   discriminator: n/a
   use_when:
   - using MessageIntermediateCatching
@@ -5299,7 +6490,19 @@ shapes:
     bpmn2.MessageIntermediateCatching(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageIntermediateCatching
+    element: IntermediateCatchEvent
+    is_a:
+    - IntermediateCatchEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_catch
+      trigger: message
 - id: bpmn2.messageintermediateboundaryinterrupting.v1
   menu_index: 149
   kind: vertex
@@ -5311,7 +6514,7 @@ shapes:
     fingerprint: sha1:1e3622c8a882
   tag: metaclass
   status: generated
-  summary: MessageIntermediateBoundaryInterrupting.
+  summary: Message boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using MessageIntermediateBoundaryInterrupting
@@ -5333,7 +6536,20 @@ shapes:
     bpmn2.MessageIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: message
+      interrupting: 'true'
 - id: bpmn2.messageintermediateboundarynoninterrupting.v1
   menu_index: 150
   kind: vertex
@@ -5345,7 +6561,7 @@ shapes:
     fingerprint: sha1:8433bc5cab11
   tag: metaclass
   status: generated
-  summary: MessageIntermediateBoundaryNonInterrupting.
+  summary: Message boundary event (non-interrupting).
   discriminator: n/a
   use_when:
   - using MessageIntermediateBoundaryNonInterrupting
@@ -5367,7 +6583,20 @@ shapes:
     bpmn2.MessageIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageIntermediateBoundaryNonInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: message
+      interrupting: 'false'
 - id: bpmn2.messageend.v1
   menu_index: 151
   kind: vertex
@@ -5379,8 +6608,8 @@ shapes:
     fingerprint: sha1:eb9828afb03f
   tag: metaclass
   status: generated
-  summary: MessageEnd.
-  discriminator: TODO
+  summary: Message end event.
+  discriminator: n/a
   use_when:
   - using MessageEnd
   avoid_when: []
@@ -5401,7 +6630,19 @@ shapes:
     bpmn2.MessageEnd(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MessageEnd
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: message
 - id: bpmn2.timerstartinterrupting.v1
   menu_index: 152
   kind: vertex
@@ -5413,7 +6654,7 @@ shapes:
     fingerprint: sha1:f03050964d16
   tag: metaclass
   status: generated
-  summary: TimerStartInterrupting.
+  summary: Timer start event.
   discriminator: n/a
   use_when:
   - using TimerStartInterrupting
@@ -5435,7 +6676,20 @@ shapes:
     bpmn2.TimerStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: timer
+      interrupting: 'true'
 - id: bpmn2.timerstartnoninterrupting.v1
   menu_index: 153
   kind: vertex
@@ -5447,7 +6701,7 @@ shapes:
     fingerprint: sha1:7906b8b06746
   tag: metaclass
   status: generated
-  summary: TimerStartNonInterrupting.
+  summary: Timer start event (non-interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using TimerStartNonInterrupting
@@ -5469,7 +6723,20 @@ shapes:
     bpmn2.TimerStartNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerStartNonInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: timer
+      interrupting: 'false'
 - id: bpmn2.timerintermediatecatching.v1
   menu_index: 154
   kind: vertex
@@ -5481,7 +6748,7 @@ shapes:
     fingerprint: sha1:0b90d95d235c
   tag: metaclass
   status: generated
-  summary: TimerIntermediateCatching.
+  summary: Timer intermediate catching event.
   discriminator: n/a
   use_when:
   - using TimerIntermediateCatching
@@ -5503,7 +6770,19 @@ shapes:
     bpmn2.TimerIntermediateCatching(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerIntermediateCatching
+    element: IntermediateCatchEvent
+    is_a:
+    - IntermediateCatchEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_catch
+      trigger: timer
 - id: bpmn2.timerintermediateboundaryinterrupting.v1
   menu_index: 155
   kind: vertex
@@ -5515,7 +6794,7 @@ shapes:
     fingerprint: sha1:56ca9bd666f5
   tag: metaclass
   status: generated
-  summary: TimerIntermediateBoundaryInterrupting.
+  summary: Timer boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using TimerIntermediateBoundaryInterrupting
@@ -5537,7 +6816,20 @@ shapes:
     bpmn2.TimerIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: timer
+      interrupting: 'true'
 - id: bpmn2.timerintermediateboundarynoninterrupting.v1
   menu_index: 156
   kind: vertex
@@ -5549,7 +6841,7 @@ shapes:
     fingerprint: sha1:b0f282d91045
   tag: metaclass
   status: generated
-  summary: TimerIntermediateBoundaryNonInterrupting.
+  summary: Timer boundary event (non-interrupting).
   discriminator: n/a
   use_when:
   - using TimerIntermediateBoundaryNonInterrupting
@@ -5571,7 +6863,20 @@ shapes:
     bpmn2.TimerIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: TimerIntermediateBoundaryNonInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: timer
+      interrupting: 'false'
 - id: bpmn2.escalationstartinterrupting.v1
   menu_index: 157
   kind: vertex
@@ -5583,7 +6888,7 @@ shapes:
     fingerprint: sha1:fe0cc9faa2b5
   tag: metaclass
   status: generated
-  summary: EscalationStartInterrupting.
+  summary: Escalation start event (interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using EscalationStartInterrupting
@@ -5605,7 +6910,20 @@ shapes:
     bpmn2.EscalationStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: escalation
+      interrupting: 'true'
 - id: bpmn2.escalationstartnoninterrupting.v1
   menu_index: 158
   kind: vertex
@@ -5617,7 +6935,7 @@ shapes:
     fingerprint: sha1:f19a7d65e2f3
   tag: metaclass
   status: generated
-  summary: EscalationStartNonInterrupting.
+  summary: Escalation start event (non-interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using EscalationStartNonInterrupting
@@ -5639,7 +6957,20 @@ shapes:
     bpmn2.EscalationStartNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationStartNonInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: escalation
+      interrupting: 'false'
 - id: bpmn2.escalationintermediatethrowing.v1
   menu_index: 159
   kind: vertex
@@ -5651,7 +6982,7 @@ shapes:
     fingerprint: sha1:f47e264e29e5
   tag: metaclass
   status: generated
-  summary: EscalationIntermediateThrowing.
+  summary: Escalation intermediate throwing event.
   discriminator: n/a
   use_when:
   - using EscalationIntermediateThrowing
@@ -5673,7 +7004,19 @@ shapes:
     bpmn2.EscalationIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationIntermediateThrowing
+    element: IntermediateThrowEvent
+    is_a:
+    - IntermediateThrowEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_throw
+      trigger: escalation
   renamed_from:
   - EscalationIntermediateBoundaryThrowing
 - id: bpmn2.escalationintermediateboundaryinterrupting.v1
@@ -5687,7 +7030,7 @@ shapes:
     fingerprint: sha1:df66ad2bffb2
   tag: metaclass
   status: generated
-  summary: EscalationIntermediateBoundaryInterrupting.
+  summary: Escalation boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using EscalationIntermediateBoundaryInterrupting
@@ -5709,7 +7052,20 @@ shapes:
     bpmn2.EscalationIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: escalation
+      interrupting: 'true'
 - id: bpmn2.escalationintermediateboundarynoninterrupting.v1
   menu_index: 161
   kind: vertex
@@ -5721,7 +7077,7 @@ shapes:
     fingerprint: sha1:7dd9008f24a3
   tag: metaclass
   status: generated
-  summary: EscalationIntermediateBoundaryNonInterrupting.
+  summary: Escalation boundary event (non-interrupting).
   discriminator: n/a
   use_when:
   - using EscalationIntermediateBoundaryNonInterrupting
@@ -5743,7 +7099,20 @@ shapes:
     bpmn2.EscalationIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationIntermediateBoundaryNonInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: escalation
+      interrupting: 'false'
   renamed_from:
   - EscalationIntermediateNonInterrupting
 - id: bpmn2.escalationend.v1
@@ -5757,8 +7126,8 @@ shapes:
     fingerprint: sha1:13968b8573b4
   tag: metaclass
   status: generated
-  summary: EscalationEnd.
-  discriminator: TODO
+  summary: Escalation end event.
+  discriminator: n/a
   use_when:
   - using EscalationEnd
   avoid_when: []
@@ -5779,7 +7148,19 @@ shapes:
     bpmn2.EscalationEnd(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EscalationEnd
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: escalation
 - id: bpmn2.errorstartinterrupting.v1
   menu_index: 163
   kind: vertex
@@ -5791,7 +7172,7 @@ shapes:
     fingerprint: sha1:9ef98a9218d1
   tag: metaclass
   status: generated
-  summary: ErrorStartInterrupting.
+  summary: Error start event (interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using ErrorStartInterrupting
@@ -5813,7 +7194,20 @@ shapes:
     bpmn2.ErrorStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ErrorStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: error
+      interrupting: 'true'
 - id: bpmn2.errorintermediateboundaryinterrupting.v1
   menu_index: 164
   kind: vertex
@@ -5825,7 +7219,7 @@ shapes:
     fingerprint: sha1:8674bdfe93a7
   tag: metaclass
   status: generated
-  summary: ErrorIntermediateBoundaryInterrupting.
+  summary: Error boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using ErrorIntermediateBoundaryInterrupting
@@ -5847,7 +7241,20 @@ shapes:
     bpmn2.ErrorIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ErrorIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: error
+      interrupting: 'true'
 - id: bpmn2.errorend.v1
   menu_index: 165
   kind: vertex
@@ -5859,8 +7266,8 @@ shapes:
     fingerprint: sha1:b19c598c5bab
   tag: metaclass
   status: generated
-  summary: ErrorEnd.
-  discriminator: TODO
+  summary: Error end event.
+  discriminator: n/a
   use_when:
   - using ErrorEnd
   avoid_when: []
@@ -5881,7 +7288,19 @@ shapes:
     bpmn2.ErrorEnd(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ErrorEnd
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: error
 - id: bpmn2.compensationstartinterrupting.v1
   menu_index: 166
   kind: vertex
@@ -5893,7 +7312,7 @@ shapes:
     fingerprint: sha1:ca22e4577aab
   tag: metaclass
   status: generated
-  summary: CompensationStartInterrupting.
+  summary: Compensation start event (interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using CompensationStartInterrupting
@@ -5915,7 +7334,20 @@ shapes:
     bpmn2.CompensationStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: compensation
+      interrupting: 'true'
 - id: bpmn2.compensationintermediatethrowing.v1
   menu_index: 167
   kind: vertex
@@ -5927,7 +7359,7 @@ shapes:
     fingerprint: sha1:7dd375deb180
   tag: metaclass
   status: generated
-  summary: CompensationIntermediateThrowing.
+  summary: Compensation intermediate throwing event.
   discriminator: n/a
   use_when:
   - using CompensationIntermediateThrowing
@@ -5949,7 +7381,19 @@ shapes:
     bpmn2.CompensationIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationIntermediateThrowing
+    element: IntermediateThrowEvent
+    is_a:
+    - IntermediateThrowEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_throw
+      trigger: compensation
 - id: bpmn2.compensationintermediateboundaryinterrupting.v1
   menu_index: 168
   kind: vertex
@@ -5961,7 +7405,7 @@ shapes:
     fingerprint: sha1:16653b08c068
   tag: metaclass
   status: generated
-  summary: CompensationIntermediateBoundaryInterrupting.
+  summary: Compensation boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using CompensationIntermediateBoundaryInterrupting
@@ -5983,7 +7427,20 @@ shapes:
     bpmn2.CompensationIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: compensation
+      interrupting: 'true'
 - id: bpmn2.compensationend.v1
   menu_index: 169
   kind: vertex
@@ -5995,8 +7452,8 @@ shapes:
     fingerprint: sha1:0bf696f36539
   tag: metaclass
   status: generated
-  summary: CompensationEnd.
-  discriminator: TODO
+  summary: Compensation end event.
+  discriminator: n/a
   use_when:
   - using CompensationEnd
   avoid_when: []
@@ -6017,7 +7474,19 @@ shapes:
     bpmn2.CompensationEnd(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CompensationEnd
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: compensation
 - id: bpmn2.conditionalstartinterrupting.v1
   menu_index: 170
   kind: vertex
@@ -6029,7 +7498,7 @@ shapes:
     fingerprint: sha1:322f1492f12d
   tag: metaclass
   status: generated
-  summary: ConditionalStartInterrupting.
+  summary: Conditional start event.
   discriminator: n/a
   use_when:
   - using ConditionalStartInterrupting
@@ -6051,7 +7520,20 @@ shapes:
     bpmn2.ConditionalStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: conditional
+      interrupting: 'true'
 - id: bpmn2.conditionalstartnoninterrupting.v1
   menu_index: 171
   kind: vertex
@@ -6063,7 +7545,7 @@ shapes:
     fingerprint: sha1:d119f2d4780b
   tag: metaclass
   status: generated
-  summary: ConditionalStartNonInterrupting.
+  summary: Conditional start event (non-interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using ConditionalStartNonInterrupting
@@ -6085,7 +7567,20 @@ shapes:
     bpmn2.ConditionalStartNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalStartNonInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: conditional
+      interrupting: 'false'
 - id: bpmn2.conditionalintermediatecatching.v1
   menu_index: 172
   kind: vertex
@@ -6097,7 +7592,7 @@ shapes:
     fingerprint: sha1:c68d795f7579
   tag: metaclass
   status: generated
-  summary: ConditionalIntermediateCatching.
+  summary: Conditional intermediate catching event.
   discriminator: n/a
   use_when:
   - using ConditionalIntermediateCatching
@@ -6119,7 +7614,19 @@ shapes:
     bpmn2.ConditionalIntermediateCatching(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalIntermediateCatching
+    element: IntermediateCatchEvent
+    is_a:
+    - IntermediateCatchEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_catch
+      trigger: conditional
 - id: bpmn2.conditionalintermediateboundaryinterrupting.v1
   menu_index: 173
   kind: vertex
@@ -6131,7 +7638,7 @@ shapes:
     fingerprint: sha1:5760ba920078
   tag: metaclass
   status: generated
-  summary: ConditionalIntermediateBoundaryInterrupting.
+  summary: Conditional boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using ConditionalIntermediateBoundaryInterrupting
@@ -6153,7 +7660,20 @@ shapes:
     bpmn2.ConditionalIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: conditional
+      interrupting: 'true'
 - id: bpmn2.conditionalintermediateboundarynoninterrupting.v1
   menu_index: 174
   kind: vertex
@@ -6165,7 +7685,7 @@ shapes:
     fingerprint: sha1:6f23aa31cfba
   tag: metaclass
   status: generated
-  summary: ConditionalIntermediateBoundaryNonInterrupting.
+  summary: Conditional boundary event (non-interrupting).
   discriminator: n/a
   use_when:
   - using ConditionalIntermediateBoundaryNonInterrupting
@@ -6187,7 +7707,20 @@ shapes:
     bpmn2.ConditionalIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ConditionalIntermediateBoundaryNonInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: conditional
+      interrupting: 'false'
 - id: bpmn2.linkintermediatecatching.v1
   menu_index: 175
   kind: vertex
@@ -6199,7 +7732,7 @@ shapes:
     fingerprint: sha1:20cfae72c35c
   tag: metaclass
   status: generated
-  summary: LinkIntermediateCatching.
+  summary: Link intermediate catching event.
   discriminator: n/a
   use_when:
   - using LinkIntermediateCatching
@@ -6221,7 +7754,19 @@ shapes:
     bpmn2.LinkIntermediateCatching(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: LinkIntermediateCatching
+    element: IntermediateCatchEvent
+    is_a:
+    - IntermediateCatchEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_catch
+      trigger: link
 - id: bpmn2.linkintermediatethrowing.v1
   menu_index: 176
   kind: vertex
@@ -6233,7 +7778,7 @@ shapes:
     fingerprint: sha1:5043dac8d336
   tag: metaclass
   status: generated
-  summary: LinkIntermediateThrowing.
+  summary: Link intermediate throwing event.
   discriminator: n/a
   use_when:
   - using LinkIntermediateThrowing
@@ -6255,7 +7800,19 @@ shapes:
     bpmn2.LinkIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: LinkIntermediateThrowing
+    element: IntermediateThrowEvent
+    is_a:
+    - IntermediateThrowEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_throw
+      trigger: link
 - id: bpmn2.signalstartinterrupting.v1
   menu_index: 177
   kind: vertex
@@ -6267,7 +7824,7 @@ shapes:
     fingerprint: sha1:fe7a2f52ebaa
   tag: metaclass
   status: generated
-  summary: SignalStartInterrupting.
+  summary: Signal start event.
   discriminator: n/a
   use_when:
   - using SignalStartInterrupting
@@ -6289,7 +7846,20 @@ shapes:
     bpmn2.SignalStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: signal
+      interrupting: 'true'
 - id: bpmn2.signalstartnoninterrupting.v1
   menu_index: 178
   kind: vertex
@@ -6301,7 +7871,7 @@ shapes:
     fingerprint: sha1:c7a31fdccfd0
   tag: metaclass
   status: generated
-  summary: SignalStartNonInterrupting.
+  summary: Signal start event (non-interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using SignalStartNonInterrupting
@@ -6323,7 +7893,20 @@ shapes:
     bpmn2.SignalStartNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalStartNonInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: signal
+      interrupting: 'false'
 - id: bpmn2.signalintermediatecatching.v1
   menu_index: 179
   kind: vertex
@@ -6335,7 +7918,7 @@ shapes:
     fingerprint: sha1:cfcf48e32999
   tag: metaclass
   status: generated
-  summary: SignalIntermediateCatching.
+  summary: Signal intermediate catching event.
   discriminator: n/a
   use_when:
   - using SignalIntermediateCatching
@@ -6357,7 +7940,19 @@ shapes:
     bpmn2.SignalIntermediateCatching(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalIntermediateCatching
+    element: IntermediateCatchEvent
+    is_a:
+    - IntermediateCatchEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_catch
+      trigger: signal
 - id: bpmn2.signalintermediatethrowing.v1
   menu_index: 180
   kind: vertex
@@ -6369,7 +7964,7 @@ shapes:
     fingerprint: sha1:55f7ec630baa
   tag: metaclass
   status: generated
-  summary: SignalIntermediateThrowing.
+  summary: Signal intermediate throwing event.
   discriminator: n/a
   use_when:
   - using SignalIntermediateThrowing
@@ -6391,7 +7986,19 @@ shapes:
     bpmn2.SignalIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalIntermediateThrowing
+    element: IntermediateThrowEvent
+    is_a:
+    - IntermediateThrowEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_throw
+      trigger: signal
 - id: bpmn2.signalintermediateboundaryinterrupting.v1
   menu_index: 181
   kind: vertex
@@ -6403,7 +8010,7 @@ shapes:
     fingerprint: sha1:42b897357770
   tag: metaclass
   status: generated
-  summary: SignalIntermediateBoundaryInterrupting.
+  summary: Signal boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using SignalIntermediateBoundaryInterrupting
@@ -6425,7 +8032,20 @@ shapes:
     bpmn2.SignalIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: signal
+      interrupting: 'true'
 - id: bpmn2.signalintermediateboundarynoninterrupting.v1
   menu_index: 182
   kind: vertex
@@ -6437,7 +8057,7 @@ shapes:
     fingerprint: sha1:4a87e21cb2c0
   tag: metaclass
   status: generated
-  summary: SignalIntermediateBoundaryNonInterrupting.
+  summary: Signal boundary event (non-interrupting).
   discriminator: n/a
   use_when:
   - using SignalIntermediateBoundaryNonInterrupting
@@ -6459,7 +8079,20 @@ shapes:
     bpmn2.SignalIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalIntermediateBoundaryNonInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: signal
+      interrupting: 'false'
 - id: bpmn2.signalend.v1
   menu_index: 183
   kind: vertex
@@ -6471,8 +8104,8 @@ shapes:
     fingerprint: sha1:a337870821a5
   tag: metaclass
   status: generated
-  summary: SignalEnd.
-  discriminator: TODO
+  summary: Signal end event.
+  discriminator: n/a
   use_when:
   - using SignalEnd
   avoid_when: []
@@ -6493,7 +8126,19 @@ shapes:
     bpmn2.SignalEnd(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: SignalEnd
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: signal
 - id: bpmn2.multiplestartinterrupting.v1
   menu_index: 184
   kind: vertex
@@ -6505,7 +8150,7 @@ shapes:
     fingerprint: sha1:5e3d98d0efc8
   tag: metaclass
   status: generated
-  summary: MultipleStartInterrupting.
+  summary: Multiple start event.
   discriminator: n/a
   use_when:
   - using MultipleStartInterrupting
@@ -6527,7 +8172,20 @@ shapes:
     bpmn2.MultipleStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: multiple
+      interrupting: 'true'
 - id: bpmn2.multiplestartnoninterrupting.v1
   menu_index: 185
   kind: vertex
@@ -6539,7 +8197,7 @@ shapes:
     fingerprint: sha1:4eb68a5bc309
   tag: metaclass
   status: generated
-  summary: MultipleStartNonInterrupting.
+  summary: Multiple start event (non-interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using MultipleStartNonInterrupting
@@ -6561,7 +8219,20 @@ shapes:
     bpmn2.MultipleStartNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleStartNonInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: multiple
+      interrupting: 'false'
 - id: bpmn2.multipleintermediatecatching.v1
   menu_index: 186
   kind: vertex
@@ -6573,7 +8244,7 @@ shapes:
     fingerprint: sha1:854fbbb4882a
   tag: metaclass
   status: generated
-  summary: MultipleIntermediateCatching.
+  summary: Multiple intermediate catching event.
   discriminator: n/a
   use_when:
   - using MultipleIntermediateCatching
@@ -6595,7 +8266,19 @@ shapes:
     bpmn2.MultipleIntermediateCatching(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleIntermediateCatching
+    element: IntermediateCatchEvent
+    is_a:
+    - IntermediateCatchEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_catch
+      trigger: multiple
 - id: bpmn2.multipleintermediatethrowing.v1
   menu_index: 187
   kind: vertex
@@ -6607,7 +8290,7 @@ shapes:
     fingerprint: sha1:6f6fdaac39dc
   tag: metaclass
   status: generated
-  summary: MultipleIntermediateThrowing.
+  summary: Multiple intermediate throwing event.
   discriminator: n/a
   use_when:
   - using MultipleIntermediateThrowing
@@ -6629,7 +8312,19 @@ shapes:
     bpmn2.MultipleIntermediateThrowing(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleIntermediateThrowing
+    element: IntermediateThrowEvent
+    is_a:
+    - IntermediateThrowEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_throw
+      trigger: multiple
 - id: bpmn2.multipleintermediateboundaryinterrupting.v1
   menu_index: 188
   kind: vertex
@@ -6641,7 +8336,7 @@ shapes:
     fingerprint: sha1:3ed0e66e3f6c
   tag: metaclass
   status: generated
-  summary: MultipleIntermediateBoundaryInterrupting.
+  summary: Multiple boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using MultipleIntermediateBoundaryInterrupting
@@ -6663,7 +8358,20 @@ shapes:
     bpmn2.MultipleIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: multiple
+      interrupting: 'true'
 - id: bpmn2.multipleintermediateboundarynoninterrupting.v1
   menu_index: 189
   kind: vertex
@@ -6675,7 +8383,7 @@ shapes:
     fingerprint: sha1:d672b5669e55
   tag: metaclass
   status: generated
-  summary: MultipleIntermediateBoundaryNonInterrupting.
+  summary: Multiple boundary event (non-interrupting).
   discriminator: n/a
   use_when:
   - using MultipleIntermediateBoundaryNonInterrupting
@@ -6697,7 +8405,20 @@ shapes:
     bpmn2.MultipleIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleIntermediateBoundaryNonInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: multiple
+      interrupting: 'false'
 - id: bpmn2.multipleend.v1
   menu_index: 190
   kind: vertex
@@ -6709,8 +8430,8 @@ shapes:
     fingerprint: sha1:8b8c2610d9df
   tag: metaclass
   status: generated
-  summary: MultipleEnd.
-  discriminator: TODO
+  summary: Multiple end event.
+  discriminator: n/a
   use_when:
   - using MultipleEnd
   avoid_when: []
@@ -6731,7 +8452,19 @@ shapes:
     bpmn2.MultipleEnd(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: MultipleEnd
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: multiple
 - id: bpmn2.parallelmultiplestartinterrupting.v1
   menu_index: 191
   kind: vertex
@@ -6743,7 +8476,7 @@ shapes:
     fingerprint: sha1:1419dd206486
   tag: metaclass
   status: generated
-  summary: ParallelMultipleStartInterrupting.
+  summary: Parallel multiple start event.
   discriminator: n/a
   use_when:
   - using ParallelMultipleStartInterrupting
@@ -6765,7 +8498,20 @@ shapes:
     bpmn2.ParallelMultipleStartInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleStartInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: parallelMultiple
+      interrupting: 'true'
 - id: bpmn2.parallelmultiplestartnoninterrupting.v1
   menu_index: 192
   kind: vertex
@@ -6777,7 +8523,7 @@ shapes:
     fingerprint: sha1:789a70e79614
   tag: metaclass
   status: generated
-  summary: ParallelMultipleStartNonInterrupting.
+  summary: Parallel multiple start event (non-interrupting); only inside an event sub-process.
   discriminator: n/a
   use_when:
   - using ParallelMultipleStartNonInterrupting
@@ -6799,7 +8545,20 @@ shapes:
     bpmn2.ParallelMultipleStartNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleStartNonInterrupting
+    element: StartEvent
+    is_a:
+    - StartEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: start
+      trigger: parallelMultiple
+      interrupting: 'false'
 - id: bpmn2.parallelmultipleintermediatecatching.v1
   menu_index: 193
   kind: vertex
@@ -6811,7 +8570,7 @@ shapes:
     fingerprint: sha1:fe77eb46021a
   tag: metaclass
   status: generated
-  summary: ParallelMultipleIntermediateCatching.
+  summary: Parallel multiple intermediate catching event.
   discriminator: n/a
   use_when:
   - using ParallelMultipleIntermediateCatching
@@ -6833,7 +8592,19 @@ shapes:
     bpmn2.ParallelMultipleIntermediateCatching(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleIntermediateCatching
+    element: IntermediateCatchEvent
+    is_a:
+    - IntermediateCatchEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: intermediate_catch
+      trigger: parallelMultiple
 - id: bpmn2.parallelmultipleintermediateboundaryinterrupting.v1
   menu_index: 194
   kind: vertex
@@ -6845,7 +8616,7 @@ shapes:
     fingerprint: sha1:94bb826f6859
   tag: metaclass
   status: generated
-  summary: ParallelMultipleIntermediateBoundaryInterrupting.
+  summary: Parallel multiple boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using ParallelMultipleIntermediateBoundaryInterrupting
@@ -6867,7 +8638,20 @@ shapes:
     bpmn2.ParallelMultipleIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: parallelMultiple
+      interrupting: 'true'
 - id: bpmn2.parallelmultipleintermediateboundarynoninterrupting.v1
   menu_index: 195
   kind: vertex
@@ -6879,7 +8663,7 @@ shapes:
     fingerprint: sha1:cc4d6d60a309
   tag: metaclass
   status: generated
-  summary: ParallelMultipleIntermediateBoundaryNonInterrupting.
+  summary: Parallel multiple boundary event (non-interrupting).
   discriminator: n/a
   use_when:
   - using ParallelMultipleIntermediateBoundaryNonInterrupting
@@ -6901,7 +8685,20 @@ shapes:
     bpmn2.ParallelMultipleIntermediateBoundaryNonInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelMultipleIntermediateBoundaryNonInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: parallelMultiple
+      interrupting: 'false'
 - id: bpmn2.cancelintermediateboundaryinterrupting.v1
   menu_index: 196
   kind: vertex
@@ -6913,7 +8710,7 @@ shapes:
     fingerprint: sha1:2237d6946f06
   tag: metaclass
   status: generated
-  summary: CancelIntermediateBoundaryInterrupting.
+  summary: Cancel boundary event (interrupting).
   discriminator: n/a
   use_when:
   - using CancelIntermediateBoundaryInterrupting
@@ -6935,7 +8732,20 @@ shapes:
     bpmn2.CancelIntermediateBoundaryInterrupting(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CancelIntermediateBoundaryInterrupting
+    element: BoundaryEvent
+    is_a:
+    - BoundaryEvent
+    - CatchEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: boundary
+      trigger: cancel
+      interrupting: 'true'
 - id: bpmn2.cancelend.v1
   menu_index: 197
   kind: vertex
@@ -6947,8 +8757,8 @@ shapes:
     fingerprint: sha1:1e9c14705a61
   tag: metaclass
   status: generated
-  summary: CancelEnd.
-  discriminator: TODO
+  summary: Cancel end event.
+  discriminator: n/a
   use_when:
   - using CancelEnd
   avoid_when: []
@@ -6969,7 +8779,19 @@ shapes:
     bpmn2.CancelEnd(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: CancelEnd
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: cancel
 - id: bpmn2.terminate.v1
   menu_index: 198
   kind: vertex
@@ -6981,8 +8803,8 @@ shapes:
     fingerprint: sha1:1827d7af85b0
   tag: metaclass
   status: generated
-  summary: Terminate.
-  discriminator: TODO
+  summary: 'Terminate end event: ends every path of the process at once.'
+  discriminator: n/a
   use_when:
   - using Terminate
   avoid_when: []
@@ -7003,7 +8825,19 @@ shapes:
     bpmn2.Terminate(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Terminate
+    element: EndEvent
+    is_a:
+    - EndEvent
+    - ThrowEvent
+    - Event
+    - InteractionNode
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: event
+      event_position: end
+      trigger: terminate
 - id: bpmn2.exclusive.v1
   menu_index: 199
   kind: vertex
@@ -7015,8 +8849,8 @@ shapes:
     fingerprint: sha1:8ea612cfc262
   tag: metaclass
   status: generated
-  summary: Exclusive.
-  discriminator: TODO
+  summary: 'Exclusive (XOR) gateway: exactly one outgoing path is taken.'
+  discriminator: Exclusive gateway without the X marker (allowed, but ambiguous).
   use_when:
   - using Exclusive
   avoid_when: []
@@ -7038,7 +8872,15 @@ shapes:
     bpmn2.Exclusive(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Exclusive
+    element: ExclusiveGateway
+    is_a:
+    - ExclusiveGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
 - id: bpmn2.exclusive.v2
   menu_index: 200
   kind: vertex
@@ -7050,8 +8892,8 @@ shapes:
     fingerprint: sha1:afa558c434d8
   tag: notation
   status: generated
-  summary: Exclusive.
-  discriminator: TODO
+  summary: 'Exclusive (XOR) gateway: exactly one outgoing path is taken.'
+  discriminator: Exclusive gateway with the X marker (recommended).
   use_when:
   - using Exclusive
   avoid_when: []
@@ -7073,7 +8915,15 @@ shapes:
     bpmn2.Exclusive(n1, "", variant=2)
   metamodel:
     spec: bpmn-2.0
-    element: Exclusive
+    element: ExclusiveGateway
+    is_a:
+    - ExclusiveGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
 - id: bpmn2.inclusive.v1
   menu_index: 201
   kind: vertex
@@ -7085,7 +8935,7 @@ shapes:
     fingerprint: sha1:95ff7557b441
   tag: metaclass
   status: generated
-  summary: Inclusive.
+  summary: 'Inclusive (OR) gateway: one or more outgoing paths are taken.'
   discriminator: n/a
   use_when:
   - using Inclusive
@@ -7107,7 +8957,15 @@ shapes:
     bpmn2.Inclusive(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Inclusive
+    element: InclusiveGateway
+    is_a:
+    - InclusiveGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
 - id: bpmn2.parallel.v1
   menu_index: 202
   kind: vertex
@@ -7119,7 +8977,7 @@ shapes:
     fingerprint: sha1:1f0e0b156b01
   tag: metaclass
   status: generated
-  summary: Parallel.
+  summary: 'Parallel (AND) gateway: all outgoing paths are taken / all incoming are awaited.'
   discriminator: n/a
   use_when:
   - using Parallel
@@ -7141,7 +8999,15 @@ shapes:
     bpmn2.Parallel(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Parallel
+    element: ParallelGateway
+    is_a:
+    - ParallelGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
 - id: bpmn2.complex.v1
   menu_index: 203
   kind: vertex
@@ -7153,7 +9019,7 @@ shapes:
     fingerprint: sha1:5dc111e25e7b
   tag: metaclass
   status: generated
-  summary: Complex.
+  summary: 'Complex gateway: custom split/merge behaviour described by a condition.'
   discriminator: n/a
   use_when:
   - using Complex
@@ -7175,7 +9041,15 @@ shapes:
     bpmn2.Complex(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: Complex
+    element: ComplexGateway
+    is_a:
+    - ComplexGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
 - id: bpmn2.gatewaystart.v1
   menu_index: 204
   kind: vertex
@@ -7213,7 +9087,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayStart
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - Start
 - id: bpmn2.gatewayintermediate.v1
@@ -7253,7 +9135,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayIntermediate
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - Intermediate
 - id: bpmn2.gatewayend.v1
@@ -7269,7 +9159,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: draw.io''s duplicate of the inclusive gateway (diamond with a thick
     circle). Use Inclusive.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayEnd
   avoid_when: []
@@ -7292,7 +9182,15 @@ shapes:
     bpmn2.Inclusive(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.gatewaymessage.v1
   menu_index: 207
   kind: vertex
@@ -7330,7 +9228,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessage
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - Message
 - id: bpmn2.gatewaymessageinterrupting.v1
@@ -7370,7 +9276,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessageInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MessageInterrupting
 - id: bpmn2.gatewaymessagenoninterrupting.v1
@@ -7410,7 +9324,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessageNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MessageNonInterrupting
 - id: bpmn2.gatewaymessagecatching.v1
@@ -7450,7 +9372,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessageCatching
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MessageCatching
 - id: bpmn2.gatewaymessageboundaryinterrupting.v1
@@ -7490,7 +9420,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessageBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MessageBoundaryInterrupting
 - id: bpmn2.gatewaymessageboundarynoninterrupting.v1
@@ -7530,7 +9468,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessageBoundaryNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MessageBoundaryNonInterrupting
 - id: bpmn2.gatewaymessagethrowing.v1
@@ -7570,7 +9516,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessageThrowing
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MessageThrowing
 - id: bpmn2.gatewaymessageend.v1
@@ -7586,7 +9540,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayMessageEnd
   avoid_when: []
@@ -7610,7 +9564,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMessageEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.gatewaytimer.v1
   menu_index: 215
   kind: vertex
@@ -7648,7 +9610,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayTimer
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - Timer
 - id: bpmn2.gatewaytimerinterrupting.v1
@@ -7688,7 +9658,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayTimerInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - TimerInterrupting
 - id: bpmn2.gatewaytimernoninterrupting.v1
@@ -7728,7 +9706,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayTimerNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - TimerNonInterrupting
 - id: bpmn2.gatewaytimercatching.v1
@@ -7768,7 +9754,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayTimerCatching
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - TimerCatching
 - id: bpmn2.gatewaytimerboundaryinterrupting.v1
@@ -7808,7 +9802,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayTimerBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - TimerBoundaryInterrupting
 - id: bpmn2.gatewaytimerboundarynoninterrupting.v1
@@ -7848,7 +9850,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayTimerBoundaryNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - TimerBoundaryNonInterrupting
 - id: bpmn2.gatewayescalationinterrupting.v1
@@ -7888,7 +9898,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayEscalationInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - EscalationInterrupting
 - id: bpmn2.gatewayescalationnoninterrupting.v1
@@ -7928,7 +9946,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayEscalationNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - EscalationNonInterrupting
 - id: bpmn2.gatewayescalationboundaryinterrupting.v1
@@ -7968,7 +9994,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayEscalationBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - EscalationBoundaryInterrupting
 - id: bpmn2.gatewayescalationboundarynoninterrupting.v1
@@ -8008,7 +10042,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayEscalationBoundaryNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - EscalationBoundaryNonInterrupting
 - id: bpmn2.gatewayescalationthrowing.v1
@@ -8048,7 +10090,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayEscalationThrowing
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - EscalationThrowing
 - id: bpmn2.gatewayescalationend.v1
@@ -8064,7 +10114,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayEscalationEnd
   avoid_when: []
@@ -8088,7 +10138,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayEscalationEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.gatewayconditional.v1
   menu_index: 227
   kind: vertex
@@ -8126,7 +10184,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayConditional
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - Conditional
 - id: bpmn2.gatewayconditionalinterrupting.v1
@@ -8166,7 +10232,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayConditionalInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ConditionalInterrupting
 - id: bpmn2.gatewayconditionalnoninterrupting.v1
@@ -8206,7 +10280,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayConditionalNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ConditionalNonInterrupting
 - id: bpmn2.gatewayconditionalcatching.v1
@@ -8246,7 +10328,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayConditionalCatching
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ConditionalCatching
 - id: bpmn2.gatewayconditionalboundaryinterrupting.v1
@@ -8286,7 +10376,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayConditionalBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ConditionalBoundaryInterrupting
 - id: bpmn2.gatewayconditionalboundarynoninterrupting.v1
@@ -8326,7 +10424,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayConditionalBoundaryNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ConditionalBoundaryNonInterrupting
 - id: bpmn2.gatewaylinkcatching.v1
@@ -8366,7 +10472,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayLinkCatching
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - LinkCatching
 - id: bpmn2.gatewaylinkthrowing.v1
@@ -8406,7 +10520,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayLinkThrowing
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - LinkThrowing
 - id: bpmn2.gatewayerrorinterrupting.v1
@@ -8446,7 +10568,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayErrorInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ErrorInterrupting
 - id: bpmn2.gatewayerrorboundaryinterrupting.v1
@@ -8486,7 +10616,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayErrorBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ErrorBoundaryInterrupting
 - id: bpmn2.gatewayerrorend.v1
@@ -8502,7 +10640,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayErrorEnd
   avoid_when: []
@@ -8526,7 +10664,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayErrorEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.gatewaycancelboundaryinterrupting.v1
   menu_index: 238
   kind: vertex
@@ -8564,7 +10710,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayCancelBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - CancelBoundaryInterrupting
 - id: bpmn2.gatewaycancelend.v1
@@ -8580,7 +10734,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayCancelEnd
   avoid_when: []
@@ -8604,7 +10758,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayCancelEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.gatewaycompensationinterrupting.v1
   menu_index: 240
   kind: vertex
@@ -8642,7 +10804,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayCompensationInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - CompensationInterrupting
 - id: bpmn2.gatewaycompensationboundaryinterrupting.v1
@@ -8682,7 +10852,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayCompensationBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - CompensationBoundaryInterrupting
 - id: bpmn2.gatewaycompensationthrowing.v1
@@ -8722,7 +10900,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayCompensationThrowing
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - CompensationThrowing
 - id: bpmn2.gatewaycompensationend.v1
@@ -8738,7 +10924,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayCompensationEnd
   avoid_when: []
@@ -8762,7 +10948,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayCompensationEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.gatewaysignal.v1
   menu_index: 244
   kind: vertex
@@ -8800,7 +10994,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignal
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - Signal
 - id: bpmn2.gatewaysignalinterrupting.v1
@@ -8840,7 +11042,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignalInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - SignalInterrupting
 - id: bpmn2.gatewaysignalnoninterrupting.v1
@@ -8880,7 +11090,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignalNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - SignalNonInterrupting
 - id: bpmn2.gatewaysignalcatching.v1
@@ -8920,7 +11138,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignalCatching
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - SignalCatching
 - id: bpmn2.gatewaysignalboundaryinterrupting.v1
@@ -8960,7 +11186,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignalBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - SignalBoundaryInterrupting
 - id: bpmn2.gatewaysignalboundarynoninterrupting.v1
@@ -9000,7 +11234,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignalBoundaryNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - SignalBoundaryNonInterrupting
 - id: bpmn2.gatewaysignalthrowing.v1
@@ -9040,7 +11282,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignalThrowing
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - SignalThrowing
 - id: bpmn2.gatewaysignalend.v1
@@ -9056,7 +11306,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewaySignalEnd
   avoid_when: []
@@ -9080,7 +11330,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewaySignalEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.exclusiveeventbasedstart.v1
   menu_index: 252
   kind: vertex
@@ -9115,7 +11373,17 @@ shapes:
     bpmn2.ExclusiveEventBasedStart(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ExclusiveEventBasedStart
+    element: EventBasedGateway
+    is_a:
+    - EventBasedGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      instantiate: 'true'
+      event_gateway_type: exclusive
   renamed_from:
   - Multiple
 - id: bpmn2.gatewaymultipleinterrupting.v1
@@ -9155,7 +11423,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMultipleInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MultipleInterrupting
 - id: bpmn2.gatewaymultiplenoninterrupting.v1
@@ -9195,7 +11471,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMultipleNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MultipleNonInterrupting
 - id: bpmn2.eventbased.v1
@@ -9232,7 +11516,16 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: EventBased
+    element: EventBasedGateway
+    is_a:
+    - EventBasedGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      instantiate: 'false'
   renamed_from:
   - MultipleCatching
 - id: bpmn2.gatewaymultipleboundaryinterrupting.v1
@@ -9272,7 +11565,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMultipleBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MultipleBoundaryInterrupting
 - id: bpmn2.gatewaymultipleboundarynoninterrupting.v1
@@ -9312,7 +11613,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMultipleBoundaryNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MultipleBoundaryNonInterrupting
 - id: bpmn2.gatewaymultiplethrowing.v1
@@ -9352,7 +11661,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMultipleThrowing
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MultipleThrowing
 - id: bpmn2.gatewaymultipleend.v1
@@ -9368,7 +11685,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayMultipleEnd
   avoid_when: []
@@ -9392,7 +11709,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMultipleEnd
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
 - id: bpmn2.gatewaymultiplestart.v1
   menu_index: 260
   kind: vertex
@@ -9430,7 +11755,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayMultipleStart
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - MultipleStart
 - id: bpmn2.paralleleventbasedstart.v1
@@ -9467,7 +11800,17 @@ shapes:
     bpmn2.ParallelEventBasedStart(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: ParallelEventBasedStart
+    element: EventBasedGateway
+    is_a:
+    - EventBasedGateway
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      instantiate: 'true'
+      event_gateway_type: parallel
   renamed_from:
   - ParallelMultiple
 - id: bpmn2.gatewayparallelmultipleinterrupting.v1
@@ -9507,7 +11850,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayParallelMultipleInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ParallelMultipleInterrupting
 - id: bpmn2.gatewayparallelmultiplenoninterrupting.v1
@@ -9547,7 +11898,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayParallelMultipleNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ParallelMultipleNonInterrupting
 - id: bpmn2.gatewayparallelmultiplecatching.v1
@@ -9587,7 +11946,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayParallelMultipleCatching
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ParallelMultipleCatching
 - id: bpmn2.gatewayparallelmultipleboundaryinterrupting.v1
@@ -9627,7 +11994,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayParallelMultipleBoundaryInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ParallelMultipleBoundaryInterrupting
 - id: bpmn2.gatewayparallelmultipleboundarynoninterrupting.v1
@@ -9667,7 +12042,15 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayParallelMultipleBoundaryNonInterrupting
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
   renamed_from:
   - ParallelMultipleBoundaryNonInterrupting
 - id: bpmn2.gatewayterminate.v1
@@ -9683,7 +12066,7 @@ shapes:
   status: generated
   summary: 'Not a BPMN 2.0 element: a gateway diamond carrying an event marker, offered by the draw.io
     palette only. Use a gateway or the matching event instead.'
-  discriminator: TODO
+  discriminator: n/a
   use_when:
   - using GatewayTerminate
   avoid_when: []
@@ -9707,4 +12090,12 @@ shapes:
     bpmn2.EventBased(n1, "")
   metamodel:
     spec: bpmn-2.0
-    element: GatewayTerminate
+    element: Gateway
+    is_a:
+    - Gateway
+    - FlowNode
+    - FlowElement
+    - BaseElement
+    classification:
+      group: gateway
+      spec_valid: 'false'
