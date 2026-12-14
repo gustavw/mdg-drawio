@@ -25,6 +25,24 @@ if TYPE_CHECKING:
 # Alias for layout code that uses Waypoint
 Waypoint = GeometryPoint
 
+# Node.extra key (layout-private) for a CompoundRow, set by the style hints
+# on a row whose palette template is a key cell plus a text cell.
+COMPOUND_ROW_KEY = "_compound_row"
+
+
+@dataclass(frozen=True)
+class CompoundRow:
+    """A table row drawn as a key cell plus a text cell (an erd row).
+
+    Read from the row's palette template, not its type: ``text_bold`` from
+    the text cell's ``fontStyle``, ``bottom_rule`` from the row's
+    ``bottom=1`` (a line under the row).
+    """
+
+    key_text: str
+    text_bold: bool
+    bottom_rule: bool
+
 
 @dataclass
 class Result:

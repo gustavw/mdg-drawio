@@ -27,6 +27,7 @@ from mdg_drawio.contracts import (
     PAGE_CELL_ID,
     PALETTE_MODE,
     ROOT_CELL_ID,
+    ROW_KEY_EXTRA,
     Anchor,
     ChildCell,
     Document,
@@ -495,7 +496,7 @@ def _compound_row_override(
         text_cell.get("geometry")
     )
     # Fit the two cells to the row the layout sized (see
-    # layout._container_layout.erd_key_cell_width): the palette template's
+    # layout's key_cell_width): the palette template's
     # fixed widths would clip long keys ("PK,FK") and long row labels.
     key_width = node.extra.get(KEY_CELL_WIDTH_KEY)
     if key_width and node.width:
@@ -507,7 +508,7 @@ def _compound_row_override(
         }
     leaf_cells = [
         NodeChildCell(
-            label=str(node.extra.get("key", "")),
+            label=str(node.extra.get(ROW_KEY_EXTRA, "")),
             geometry_attributes=key_geometry,
             geometry_children=key_geometry_children,
             style_overrides=_overrides_of(key_cell.get("style", "")),

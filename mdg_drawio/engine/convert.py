@@ -679,7 +679,9 @@ def convert(
     style_of = create_style_resolver(styles=styles, registries=registries)
     style_provider = create_style_provider(registries, styles)
     for page_doc, _page_src in pages:
-        annotate_style_hints(page_doc.nodes, style_of)
+        annotate_style_hints(
+            page_doc.nodes, style_of, style_provider.row_type_entry
+        )
         # Palette/golden pages render verbatim — no type-level padding overrides.
         if page_doc.diagram.mode != PALETTE_MODE:
             _annotate_type_padding(page_doc.nodes, style_provider)

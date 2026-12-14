@@ -34,6 +34,7 @@ from .constants import (
     QUOTE_OFFSET,
     ROOT_CELL_ID,
     ROTATED_LABEL_PADDING,
+    ROW_KEY_EXTRA,
 )
 from .models import (
     Anchor,
@@ -95,6 +96,7 @@ __all__ = [
     "QUOTE_OFFSET",
     "ROOT_CELL_ID",
     "ROTATED_LABEL_PADDING",
+    "ROW_KEY_EXTRA",
     "Anchor",
     "BoundaryPadding",
     "ChildCell",

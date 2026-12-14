@@ -46,7 +46,13 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from itertools import pairwise
 
-from mdg_drawio.contracts import Document, MultiPageDocument, Node, derived_edge_id
+from mdg_drawio.contracts import (
+    ROW_KEY_EXTRA,
+    Document,
+    MultiPageDocument,
+    Node,
+    derived_edge_id,
+)
 from mdg_drawio.markup import html_to_markdown
 from mdg_drawio.notation import (
     CALL_RE,
@@ -1303,7 +1309,7 @@ def _surviving_node_label_rewrites(
         keywords: dict[str, str | None] = {}
         if row_fields is not None:
             new_key = row_fields.get("key") or None
-            old_key = old.extra.get("key")
+            old_key = old.extra.get(ROW_KEY_EXTRA)
             if new_key != (str(old_key) if old_key else None):
                 keywords["key"] = (
                     f'"{_escape_dsl_string(new_key)}"' if new_key else None

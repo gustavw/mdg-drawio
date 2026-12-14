@@ -17,8 +17,10 @@ from ._types import (
     CHILD_LAYOUT_FREE,
     CHILD_LAYOUT_KEY,
     CHILD_LAYOUT_STACK,
+    COMPOUND_ROW_KEY,
     KEY_CELL_WIDTH_KEY,
     PADDING_EXTRA_KEY_PREFIX,
+    CompoundRow,
     Edge,
     Node,
     SizeResolver,
@@ -676,37 +678,39 @@ def _regrow_one_container(
 _STACK_TEXT_PADDING = 8.0
 _STACK_WIDTH_CUSHION = 1.15
 
-# erd table rows are a key cell (PK/FK) followed by a text cell, and RowKey
-# text is bold. The stack width has to hold both cells, and every row of a
-# table shares one key-cell width so the columns line up; the generator
-# reads it back from ``extra["key_cell_width"]`` when it emits the cells.
-ERD_ROW_TYPES = frozenset({"erd.Row", "erd.RowKey"})
-_ERD_KEY_ROW_TYPE = "erd.RowKey"
-_ERD_KEY_CELL_MIN_WIDTH = 30.0
-_ERD_KEY_CELL_PADDING = 10.0
+# A compound row's key cell (e.g. an erd "PK,FK" tag): every row of a table
+# shares one key-cell width so the columns line up; the generator reads it
+# back from ``extra[KEY_CELL_WIDTH_KEY]`` when it emits the cells.
+_KEY_CELL_MIN_WIDTH = 30.0
+_KEY_CELL_PADDING = 10.0
 
 
-def _separate_erd_key_block(rows: list[Node]) -> None:
-    """Draw one line under an erd table's key rows, not one under each.
+def _compound_row(node: Node) -> CompoundRow | None:
+    row = node.extra.get(COMPOUND_ROW_KEY)
+    return row if isinstance(row, CompoundRow) else None
+
+
+def _merge_bottom_rules(rows: list[Node]) -> None:
+    """Draw one line under a run of ruled rows, not one under each.
 
     draw.io's ER "Table 2" (PK,FK1 / PK,FK2 / Row 3 / Row 4) marks the end of
-    the keys with a single separator: only the last key row has ``bottom=1``,
-    and the table has ``rowLines=0``. The RowKey template carries
-    ``bottom=1`` because "Table 1" has a single key row, so a key row that
-    another key row follows drops the line here; the generator applies the
-    override like any other.
+    the keys with a single separator: only the last key row has ``bottom=1``.
+    The key-row template carries ``bottom=1`` because "Table 1" has a single
+    key row, so a ruled row followed by another row of the same type drops
+    its line here; the generator applies the override like any other.
     """
     for row, following in pairwise(rows):
-        if row.type == _ERD_KEY_ROW_TYPE and following.type == _ERD_KEY_ROW_TYPE:
+        meta = _compound_row(row)
+        if meta and meta.bottom_rule and following.type == row.type:
             row.style_overrides["bottom"] = 0
 
 
-def erd_key_cell_width(key: str) -> float:
-    """Width of an erd row's key cell that fits *key* (e.g. "PK,FK")."""
+def key_cell_width(key: str) -> float:
+    """Width of a compound row's key cell that fits *key* (e.g. "PK,FK")."""
     if not key:
-        return _ERD_KEY_CELL_MIN_WIDTH
+        return _KEY_CELL_MIN_WIDTH
     text = estimate_text_width(key, bold=True) * _STACK_WIDTH_CUSHION
-    return max(_ERD_KEY_CELL_MIN_WIDTH, text + _ERD_KEY_CELL_PADDING)
+    return max(_KEY_CELL_MIN_WIDTH, text + _KEY_CELL_PADDING)
 
 
 def _stack_children(parent: Node, children: list[Node]) -> None:
@@ -740,23 +744,21 @@ def _stack_children(parent: Node, children: list[Node]) -> None:
     if parent.label and not band_left:
         title = estimate_text_width(parent.label, bold=True) + _STACK_TEXT_PADDING
         needed_width = max(needed_width, title)
+    compound = {c.id: meta for c in children if (meta := _compound_row(c))}
     key_width = max(
-        (
-            erd_key_cell_width(str(c.extra.get("key", "")))
-            for c in children
-            if c.type in ERD_ROW_TYPES
-        ),
+        (key_cell_width(meta.key_text) for meta in compound.values()),
         default=0.0,
     )
     for child in children:
-        bold = child.type == _ERD_KEY_ROW_TYPE
+        meta = compound.get(child.id)
+        bold = meta.text_bold if meta else False
         row = estimate_text_width(child.label, bold=bold) * _STACK_WIDTH_CUSHION
-        if child.type in ERD_ROW_TYPES:
+        if meta:
             row += key_width
             child.extra[KEY_CELL_WIDTH_KEY] = key_width
         needed_width = max(needed_width, row + _STACK_TEXT_PADDING, child.width)
     parent.width = needed_width + offset_x
-    _separate_erd_key_block(children)
+    _merge_bottom_rules(children)
 
     y = 0.0 if band_left else start
     for child in children:

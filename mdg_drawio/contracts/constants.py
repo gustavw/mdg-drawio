@@ -59,6 +59,12 @@ CHILD_LAYOUT_FREE = "free"
 # columns line up. The generator emits the row's cells with it.
 KEY_CELL_WIDTH_KEY = "key_cell_width"
 
+# Node.extra key holding a compound table row's key-cell text (e.g. an erd
+# row's "PK,FK"), as the registry's `key=` argument delivers it. Layout sizes
+# the key cell from it; the generator writes it into the cell; reverse sync
+# reads it back from a drawn row.
+ROW_KEY_EXTRA = "key"
+
 # Node.extra key prefix (+ "top"/"right"/"bottom"/"left") for extra inner
 # padding on one side of a container, added to the resolved inset by layout.
 # The engine sets it from the generator's per-type style overrides.

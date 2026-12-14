@@ -15,12 +15,14 @@ the style is the notation's say, and layout reads only that.
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from mdg_drawio.contracts import (
     CHILD_LAYOUT_FREE,
     CHILD_LAYOUT_KEY,
     CHILD_LAYOUT_STACK,
     ROTATED_LABEL_PADDING,
+    ROW_KEY_EXTRA,
     Anchor,
     parse_style,
 )
@@ -30,18 +32,43 @@ from ._container_layout import (
     estimate_text_width,
     regrow_containers_to_fit_children,
 )
-from ._types import Edge, Node
+from ._types import COMPOUND_ROW_KEY, CompoundRow, Edge, Node
 from .config import Config, resolve_page_size
 from .layered import padding_dict
 
 StyleOf = Callable[[str, int], str]
+# A row type's palette template (style, size, sub-cells), or None.
+RowTemplateOf = Callable[[str], dict[str, Any] | None]
 
 
-def annotate_style_hints(nodes: list[Node], style_of: StyleOf) -> None:
+def annotate_style_hints(
+    nodes: list[Node], style_of: StyleOf, row_template_of: RowTemplateOf
+) -> None:
     """Record every style-derived layout hint for one page's nodes."""
     _annotate_stack_containers(nodes, style_of)
     _annotate_rotated_label_sizing(nodes, style_of)
     _annotate_outside_labels(nodes, style_of)
+    _annotate_compound_rows(nodes, row_template_of)
+
+
+def _annotate_compound_rows(
+    nodes: list[Node], row_template_of: RowTemplateOf
+) -> None:
+    """Mark rows whose palette template is a key cell plus a text cell (an
+    erd row), with what sizing needs from the template."""
+    for node in nodes:
+        template = row_template_of(node.type) or {}
+        cells = template.get("cells") or []
+        if len(cells) < 2:
+            continue
+        text_style = parse_style(str(cells[1].get("style", "")))
+        font_style = int(text_style.get("fontStyle") or 0)
+        node.extra[COMPOUND_ROW_KEY] = CompoundRow(
+            key_text=str(node.extra.get(ROW_KEY_EXTRA, "")),
+            text_bold=bool(font_style & 1),
+            bottom_rule=parse_style(str(template.get("style", ""))).get("bottom")
+            == "1",
+        )
 
 
 def finish_page_layout(
