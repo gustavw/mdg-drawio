@@ -332,9 +332,15 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     # --- Notation ---
     "notation/_core/dsl_engine.py": {
         "mdg_drawio.contracts": {
-            "EDGE_VARIANT_KEY", "PAGE_PREFIX_LENGTH", "QUOTE_OFFSET",
             "Diagram", "Document", "Edge", "MultiPageDocument", "Node",
-            "derived_edge_id",
+        },
+    },
+    "notation/_core/_preprocess.py": {
+        "mdg_drawio.contracts": {"PAGE_PREFIX_LENGTH", "QUOTE_OFFSET"},
+    },
+    "notation/_core/_registry_calls.py": {
+        "mdg_drawio.contracts": {
+            "EDGE_VARIANT_KEY", "Edge", "Node", "derived_edge_id",
         },
     },
     "notation/_core/registry.py": {

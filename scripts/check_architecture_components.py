@@ -84,6 +84,9 @@ MODULE_TO_LABEL: dict[str, str] = {
     "layout/sequence.py": "SequenceLayout",
     "layout/palette.py": "PaletteLayout",
     "notation/_core/dsl_engine.py": "DSL Engine",
+    "notation/_core/_syntax.py": "DSL Syntax",
+    "notation/_core/_preprocess.py": "Source Preprocessing",
+    "notation/_core/_registry_calls.py": "Registry Calls",
     "notation/_core/registry.py": "Registry",
     "notation/_core/styles.py": "Styles",
     "notation/_core/normalize.py": "Normalize",
@@ -172,7 +175,9 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # +1: layout/hints.py (moved out of engine/convert.py) uses contracts.
     # +2: generator/style_provider.py (split out of generator.py) uses
     # contracts and is used by generate().
-    "Component": 89,
+    # +4: dsl_engine's split: _preprocess -> contracts, _registry_calls ->
+    # contracts and registry, dsl_engine -> _syntax.
+    "Component": 93,
     # +1: the same import on the Code page.
     # +2: notation_bpmn2_rules -> contracts / notation__core_registry.
     # +2: reverse_scoring / reverse_fixtures -> contracts.
@@ -183,7 +188,8 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # +9: _container_layout's split (ranking, stack, border, text metrics):
     # their own imports of _types/_text_metrics/_container_layout plus the
     # importers now pointing at them.
-    "Code": 95,
+    # +7: dsl_engine's split into _syntax, _preprocess, _registry_calls.
+    "Code": 102,
 }
 
 CONTEXT_RELATION_TYPES: set[str] = {

@@ -6,7 +6,7 @@ consumers import from here, never from submodules.
 
 from __future__ import annotations
 
-from ._core.dsl_engine import (
+from ._core import (
     CALL_RE,
     DslError,
     canonical_function,

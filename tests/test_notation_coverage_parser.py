@@ -286,12 +286,10 @@ def test_contained_function_outside_contains_allowed_is_rejected() -> None:
     # No current registry entry restricts contains.allowed to specific
     # function names (every real one is '*'), so this exercises the
     # validator directly rather than through a real notation.
-    from mdg_drawio.notation._core.dsl_engine import (
-        _ContainerFrame,
-        _validate_child_allowed,
-    )
+    from mdg_drawio.notation._core._registry_calls import ContainerFrame
+    from mdg_drawio.notation._core.dsl_engine import _validate_child_allowed
 
-    frame = _ContainerFrame(
+    frame = ContainerFrame(
         indent=0,
         node_id="p1",
         namespace="general",
@@ -408,7 +406,7 @@ def test_registry_bound_call_rejects_excess_positional_arguments() -> None:
 def test_registry_bound_call_rejects_argument_supplied_twice() -> None:
     # erd.RowKey's own arg name for its second positional value is "label"
     # (row_types use "text" for the same role; shapes use "label" -- see
-    # _declared_args), so this is the real-data equivalent of supplying the
+    # declared_args), so this is the real-data equivalent of supplying the
     # same argument both positionally and by keyword.
     with pytest.raises(DslError, match="label= supplied twice"):
         parse('use erd\nerd.RowKey(row1, "ID", label="ID2")')

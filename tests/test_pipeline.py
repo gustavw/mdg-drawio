@@ -650,10 +650,22 @@ def test_architecture_component_shapes_have_header_room(tmp_path: Path) -> None:
     models_width, models_height = _node_size(root, "models_contract_co")
     # Long-text component is capped at the max width (not grown past it).
     assert models_width == load_registry("c4")["text_sizing"]["max_width"]
-    # Enough height for the C4 header band plus body text (regression guard on
-    # the rendered height for this known component).
-    assert models_height == pytest.approx(204.0)
-    # A sibling component with equally long text resolves to the same box.
+    # Enough height for the C4 header band plus its own body text: at least
+    # what the same component needs when drawn alone. (Components are sized
+    # as one group, so the box follows the model's longest description.)
+    line = next(
+        text
+        for text in _ARCH_MDG.read_text(encoding="utf-8").splitlines()
+        if "c4.Component(models_contract_co," in text
+    )
+    alone_src = tmp_path / "alone.mdg"
+    alone_src.write_text(line.strip() + "\n", encoding="utf-8")
+    alone_out = tmp_path / "alone.drawio"
+    assert _run_convert(alone_src, alone_out) == 0
+    alone_root = ET.parse(str(alone_out)).getroot()
+    _, alone_height = _node_size(alone_root, "models_contract_co")
+    assert models_height >= alone_height
+    # Every component in the group resolves to the same box.
     assert _node_size(root, "container_co") == (models_width, models_height)
 
 

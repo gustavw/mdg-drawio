@@ -113,7 +113,10 @@ c4.System_Boundary(drawiogen_co, "mdg-drawio"):
       c4.Component(styles_co, "Styles", "Locates generated shape and row-type palette data (DATA_DIR under mdg_drawio/generated_data). Read once at startup and injected into layout and generator ports — no runtime cache. Lives in notation/_core/.", technology="Python")
       c4.Component(normalize_co, "Normalize", "Style normalization and fingerprinting. Sorts/deduplicates draw.io style tokens for stable identity. style_fingerprint() binds registry entries to palette cells. Lives in notation/_core/.", technology="Python")
       c4.Component(palette_co, "Palette", "Palette entry grouping utilities. Groups cells by menu entry boundary. Provides flatten_entries() and anchor_cell() for palette layout. Lives in notation/_core/.", technology="Python")
-      c4.Component(dsl_engine_co, "DSL Engine (_core)", "Shared notation-agnostic primitives. Regex call matching, YAML frontmatter and page parsing, AST argument parsing, registry-signature binding, exact variant dispatch, nesting validation, and indent-based container stacks. Supports native builders and registry-driven passthrough nodes/edges with line-numbered DslError failures. Lives in notation/_core/.", technology="Python (regex/ast)")
+      c4.Component(dsl_engine_co, "DSL Engine (_core)", "The block parser: regex call matching, nesting validation and indent-based container stacks, native builders, cross-page edge checks, and the multi-page document. Lives in notation/_core/dsl_engine.py.", technology="Python (regex/ast)")
+      c4.Component(syntax_co, "DSL Syntax", "DslError, comment handling and call-argument literals shared by every parsing stage. Lives in notation/_core/_syntax.py.", technology="Python (ast)")
+      c4.Component(preprocess_co, "Source Preprocessing", "Page splitting, YAML frontmatter and text-block variables, before the block parser. Lives in notation/_core/_preprocess.py.", technology="Python (regex/yaml)")
+      c4.Component(registry_calls_co, "Registry Calls", "Binds a call to its registry signature and builds the Node or Edge: variant, id, extras. Lives in notation/_core/_registry_calls.py.", technology="Python")
       c4.Component(bpmn_rules_co, "BPMN Rules", "BPMN 2.0 connection and containment rules (sequence flow, message flow, data association, association, pools/lanes, boundary and event sub-process starts), stated against each shape's registry metamodel. Returns advisory RuleFinding records; the caller prints them as warnings or, with --strict, fails. Lives in notation/bpmn2/rules.py.", technology="Python")
       c4.Component(grammar_co, "GRAMMAR.md", "Canonical DSL language specification. Defines document structure, call syntax, nesting rules, and how agents should use registries.", technology="Markdown")
       c4.Component(stubs_co, "Notation Parsers", "All seven libraries parse through the shared registry-driven DSL engine; C4 additionally supplies native node/edge builders. Library packages expose registries and coverage documents.", technology="Python / YAML")
@@ -181,6 +184,10 @@ c4.Rel(config_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(overlay_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(dsl_engine_co, registry_co, "Loads via registry", description="")
 c4.Rel(dsl_engine_co, contracts_co_boundary, "Uses contracts", description="")
+c4.Rel(dsl_engine_co, syntax_co, "Reads call arguments with", description="")
+c4.Rel(preprocess_co, contracts_co_boundary, "Uses page-id constants", description="")
+c4.Rel(registry_calls_co, contracts_co_boundary, "Builds contract nodes and edges", description="")
+c4.Rel(registry_calls_co, registry_co, "Loads via registry", description="")
 c4.Rel(dsl_engine_co, registries_co, "Resolves shapes via registries", description="")
 c4.Rel(registry_co, registries_co, "Loads YAML registries", description="")
 c4.Rel(bpmn_rules_co, registry_co, "Reads shape metamodels via shapes_by_function", description="")
@@ -247,6 +254,9 @@ trace stack_co -> code.layout__stack : realized-by
 trace border_co -> code.layout__border : realized-by
 trace text_metrics_co -> code.layout__text_metrics : realized-by
 trace dsl_engine_co -> code.notation__core_dsl_engine : realized-by
+trace syntax_co -> code.notation__core__syntax : realized-by
+trace preprocess_co -> code.notation__core__preprocess : realized-by
+trace registry_calls_co -> code.notation__core__registry_calls : realized-by
 trace engine_convert_co -> code.engine_convert : realized-by
 trace engine_derive_co -> code.engine_derive : realized-by
 trace engine_sync_co -> code.engine_sync : realized-by

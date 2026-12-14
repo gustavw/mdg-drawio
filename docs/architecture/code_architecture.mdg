@@ -82,10 +82,16 @@ uml.Package(notation, "Notation"):
         uml.Class(notation__core_normalize, "normalize")
     uml.Package(palette_co, "Palette"):
         uml.Class(notation__core_palette, "palette")
+    uml.Package(preprocess_co, "Source Preprocessing"):
+        uml.Class(notation__core__preprocess, "_preprocess")
+    uml.Package(registry_calls_co, "Registry Calls"):
+        uml.Class(notation__core__registry_calls, "_registry_calls")
     uml.Package(registry_co, "Registry"):
         uml.Class(notation__core_registry, "registry")
     uml.Package(styles_co, "Styles"):
         uml.Class(notation__core_styles, "styles")
+    uml.Package(syntax_co, "DSL Syntax"):
+        uml.Class(notation__core__syntax, "_syntax")
 uml.Package(reverse, "Reverse Derivation & Merge"):
     uml.Package(reverse_containment_co, "Containment Resolution"):
         uml.Class(reverse_containment, "containment")
@@ -167,7 +173,14 @@ uml.Dependency(layout_size_resolver, layout__types)
 uml.Dependency(layout_size_resolver, layout_config)
 uml.Dependency(markup__to_html, markup__inline)
 uml.Dependency(markup__to_markdown, markup__inline)
+uml.Dependency(notation__core__preprocess, contracts)
+uml.Dependency(notation__core__preprocess, notation__core__syntax)
+uml.Dependency(notation__core__registry_calls, contracts)
+uml.Dependency(notation__core__registry_calls, notation__core__syntax)
+uml.Dependency(notation__core__registry_calls, notation__core_registry)
 uml.Dependency(notation__core_dsl_engine, contracts)
+uml.Dependency(notation__core_dsl_engine, notation__core__registry_calls)
+uml.Dependency(notation__core_dsl_engine, notation__core__syntax)
 uml.Dependency(notation__core_dsl_engine, notation__core_registry)
 uml.Dependency(notation__core_registry, contracts)
 uml.Dependency(notation_bpmn2_rules, contracts)
