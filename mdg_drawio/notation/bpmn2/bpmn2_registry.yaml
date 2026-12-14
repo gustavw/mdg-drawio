@@ -40,6 +40,11 @@ row_types:
     required: false
     passing: positional
   summary: Swimlane cell within a pool or table row.
+text_sizing:
+  horizontal_padding: 24
+  vertical_padding: 20
+  title_font_size: 12
+  title_line_height: 16
 shapes:
 - id: bpmn2.dataobject.v1
   menu_index: 1
@@ -426,6 +431,7 @@ shapes:
     classification:
       group: artifact
   ranked: false
+  text_sizing: {}
 - id: bpmn2.horizontallane.v1
   menu_index: 10
   kind: vertex

@@ -17,14 +17,12 @@ import pytest
 
 from mdg_drawio import main
 from mdg_drawio.contracts import (
-    C4_SCALER_MAX_WIDTH,
-    C4_SCALER_PERSON_ASPECT_RATIO,
     Edge,
     Node,
 )
 from mdg_drawio.engine.convert import _hide_implied_containment_edges
 from mdg_drawio.engine.validate import _iter_edge_cells
-from mdg_drawio.notation import DATA_DIR
+from mdg_drawio.notation import DATA_DIR, load_registry
 
 # Tests that render palette-driven styling need the generated style sidecars
 # (built by `make build-data`); skip them gracefully when absent, as
@@ -41,6 +39,14 @@ _CODE_ARCH_MDG = (
     Path(__file__).parent.parent
     / "docs" / "architecture" / "code_architecture.mdg"
 )
+
+
+def _c4_text_sizing(function: str) -> dict[str, object]:
+    """A c4 shape's per-shape ``text_sizing`` entry from its registry."""
+    shape = next(
+        s for s in load_registry("c4")["shapes"] if s["function"] == function
+    )
+    return dict(shape["text_sizing"])
 
 
 def _run_convert(input_path: Path, output_path: Path) -> int:
@@ -626,7 +632,7 @@ def test_c4_category_shapes_scale_symmetrically(tmp_path: Path) -> None:
     person_width, person_height = _node_size(root, "person_short")
     assert (person_width, person_height) == _node_size(root, "person_long")
     assert person_width / person_height == pytest.approx(
-        C4_SCALER_PERSON_ASPECT_RATIO,
+        _c4_text_sizing("Person")["aspect_ratio"],
         rel=1e-4,
     )
     assert _node_size(root, "sys_short") == _node_size(root, "sys_long")
@@ -643,7 +649,7 @@ def test_architecture_component_shapes_have_header_room(tmp_path: Path) -> None:
     root = ET.parse(str(out)).getroot()
     models_width, models_height = _node_size(root, "models_contract_co")
     # Long-text component is capped at the max width (not grown past it).
-    assert models_width == C4_SCALER_MAX_WIDTH
+    assert models_width == load_registry("c4")["text_sizing"]["max_width"]
     # Enough height for the C4 header band plus body text (regression guard on
     # the rendered height for this known component).
     assert models_height == pytest.approx(204.0)

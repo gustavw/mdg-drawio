@@ -50,6 +50,11 @@ row_types:
     required: false
     passing: positional
   summary: Label row of a composite shape.
+text_sizing:
+  horizontal_padding: 24
+  vertical_padding: 20
+  title_font_size: 12
+  title_line_height: 16
 shapes:
 - id: uml.object.v1
   menu_index: 1
@@ -91,6 +96,7 @@ shapes:
     - NamedElement
     - PackageableElement
     - DeployedArtifact
+  text_sizing: {}
 - id: uml.interface.v1
   menu_index: 2
   kind: vertex
@@ -133,6 +139,7 @@ shapes:
     - Type
     - PackageableElement
     - RedefinableElement
+  text_sizing: {}
 - id: uml.class.v1
   menu_index: 3
   kind: vertex
@@ -574,6 +581,7 @@ shapes:
     - RedefinableElement
     - EncapsulatedClassifier
     - StructuredClassifier
+  text_sizing: {}
 - id: uml.package.v1
   menu_index: 14
   kind: vertex
@@ -618,6 +626,7 @@ shapes:
     - PackageableElement
     - NamedElement
     - Namespace
+  text_sizing: {}
 - id: uml.object.v2
   menu_index: 15
   kind: vertex
@@ -658,6 +667,7 @@ shapes:
     - NamedElement
     - PackageableElement
     - DeployedArtifact
+  text_sizing: {}
 - id: uml.entity.v1
   menu_index: 16
   kind: vertex
@@ -888,6 +898,7 @@ shapes:
     - Type
     - PackageableElement
     - RedefinableElement
+  text_sizing: {}
 - id: uml.providedrequiredinterface.v1
   menu_index: 21
   kind: vertex

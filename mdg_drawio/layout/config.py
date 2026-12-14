@@ -55,8 +55,9 @@ class ShapeScalingConfig:
 class Config:
     """Notation-adjustable layout parameters.
 
-    Every field has a sensible default.  Per-notation overrides go in
-    ``mdg_drawio/notation/<lib>/layout.py``.
+    Every field has a sensible default. The engine fills in the per-page
+    parts (the notation's text sizing from its registry, rank exclusions,
+    the frontmatter direction).
     """
 
     margin_x: float = DEFAULT_MARGIN_X

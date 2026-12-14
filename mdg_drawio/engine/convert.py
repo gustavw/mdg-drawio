@@ -10,29 +10,13 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 from mdg_drawio.contracts import (
-    C4_SCALER_EXTRA_LINE_COUNT,
-    C4_SCALER_FRAGMENT_GAP,
-    C4_SCALER_HORIZONTAL_PADDING,
-    C4_SCALER_LINE_HEIGHT,
-    C4_SCALER_MAX_WIDTH,
-    C4_SCALER_PERSON_ASPECT_RATIO,
-    C4_SCALER_RECTANGULAR_HEIGHT_SCALE,
-    C4_SCALER_SUBTITLE_KEY,
-    C4_SCALER_TITLE_LINE_HEIGHT,
-    C4_SCALER_VERTICAL_PADDING,
-    C4_SCALER_WIDTH_CUSHION,
     PADDING_EXTRA_KEY_PREFIX,
     PALETTE_MODE,
-    SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-    SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-    SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    SMALL_BOX_SCALER_VERTICAL_PADDING,
     PageLink,
     page_diagram_id,
 )
@@ -110,233 +94,47 @@ _DEFAULT_LAYOUT_MODE = "layered"
 _VALID_DIRECTIONS = ("TB", "LR")
 
 
-def _c4_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing policy for the C4 notation.
+def _shape_scaling(library: str, registry: dict[str, Any]) -> ShapeScalingConfig:
+    """Text-driven sizing for *library*, as its registry declares it.
 
-    Node types are grouped so every shape in a category scales symmetrically:
-    people keep a fixed aspect ratio, while boxed shapes (system/container/
-    component) share width and a reduced height relative to their text.
+    Shapes with a ``text_sizing`` entry grow to fit their label, with the
+    library-wide ``text_sizing`` parameters; shapes sharing a ``group`` are
+    sized together. A library that marks no shape is not scaled (archimate3:
+    its default variants are roomy, and its compact variant is small on
+    purpose).
     """
-    shape_scale_groups: dict[str, str] = {
-        "c4.Person": "c4.person",
-        "c4.Person_Ext": "c4.person",
-        "c4.System": "c4.system",
-        "c4.System_Ext": "c4.system",
-        "c4.Container": "c4.container",
-        "c4.ContainerDb": "c4.container",
-        "c4.ContainerMicroservice": "c4.container",
-        "c4.ContainerQueue": "c4.container",
-        "c4.ContainerWebBrowser": "c4.container",
-        "c4.Component": "c4.component",
+    marked = [
+        (f"{library}.{shape['function']}", shape["text_sizing"])
+        for shape in registry.get("shapes", [])
+        if isinstance(shape.get("text_sizing"), dict)
+    ]
+    if not marked:
+        return ShapeScalingConfig()
+    grouped = [
+        (node_type, f"{library}.{sizing['group']}", sizing)
+        for node_type, sizing in marked
+        if "group" in sizing
+    ]
+    params: dict[str, Any] = {
+        key: tuple(value) if isinstance(value, list) else value
+        for key, value in registry.get("text_sizing", {}).items()
     }
-    rectangular_groups = ("c4.system", "c4.container", "c4.component")
-    return ShapeScalingConfig(
+    scaling = ShapeScalingConfig(
         enabled=True,
-        type_groups=shape_scale_groups,
-        aspect_ratio_groups={"c4.person": C4_SCALER_PERSON_ASPECT_RATIO},
-        height_scale_groups={
-            group_id: C4_SCALER_RECTANGULAR_HEIGHT_SCALE
-            for group_id in rectangular_groups
+        node_types={node_type for node_type, _ in marked},
+        type_groups={node_type: group for node_type, group, _ in grouped},
+        aspect_ratio_groups={
+            group: float(sizing["aspect_ratio"])
+            for _, group, sizing in grouped
+            if "aspect_ratio" in sizing
         },
-        leading_extra_text_keys=(C4_SCALER_SUBTITLE_KEY,),
-        extra_text_keys=(),
-        horizontal_padding=C4_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=C4_SCALER_VERTICAL_PADDING,
-        line_height=C4_SCALER_LINE_HEIGHT,
-        title_line_height=C4_SCALER_TITLE_LINE_HEIGHT,
-        fragment_gap=C4_SCALER_FRAGMENT_GAP,
-        extra_line_count=C4_SCALER_EXTRA_LINE_COUNT,
-        width_cushion=C4_SCALER_WIDTH_CUSHION,
-        max_width=C4_SCALER_MAX_WIDTH,
+        height_scale_groups={
+            group: float(sizing["height_scale"])
+            for _, group, sizing in grouped
+            if "height_scale" in sizing
+        },
     )
-
-
-# ERD vertex functions with no rows of their own (rows.allowed == []) --
-# Table/RowKey/Row/EntityTable are deliberately excluded: those already size
-# correctly from their row content via the childLayout=tableLayout/
-# stackLayout container path (_stack_children), so scaling them again here
-# would be redundant rather than wrong, but adds nothing.
-_ERD_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "erd.EntityRect",
-        "erd.EntityRounded",
-        "erd.WeakEntity",
-        "erd.Attribute",
-        "erd.KeyAttribute",
-        "erd.WeakKeyAttribute",
-        "erd.DerivedAttribute",
-        "erd.MultivalueAttribute",
-        "erd.AssociativeEntity",
-        "erd.Relationship",
-        "erd.IdentifyingRelationship",
-        "erd.Cloud",
-        "erd.Note",
-    }
-)
-
-
-def _erd_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for ERD's row-less shapes.
-
-    Every one of these has a small, fixed palette default (e.g. 100x40 for
-    EntityRect/EntityRounded) sized for a short single word, and no
-    mechanism grows it for a longer or multi-line label (e.g. "Employee\\n
-    (source system: SuccessFactors)") -- it silently overflows the box.
-    Padding/line-height are tuned down from C4's defaults: ERD entities are
-    small, tight boxes with plain (non-bold, ~12px) labels, not C4's bold
-    title-card style.
-    """
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_ERD_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# Plain (non-bold, ~12px label) small-box leaf shapes in the general-purpose
-# shape library. List/ListItem are deliberately excluded: List already has
-# childLayout=stackLayout, so ListItem already sizes correctly via the same
-# _stack_children path Table/RowKey use in ERD.
-_GENERAL_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "general.Rectangle",
-        "general.RoundedRectangle",
-        "general.Process",
-        "general.Parallelogram",
-        "general.Trapezoid",
-        "general.Text",
-    }
-)
-
-
-def _general_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for the general-purpose shape library's leaf boxes.
-
-    These carry arbitrary user text more often than any other notation --
-    Rectangle/RoundedRectangle/etc. are the generic building blocks reached
-    for when no specialized notation fits -- yet had the smallest, most
-    generic palette defaults (120x60) and no growth mechanism at all.
-    """
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_GENERAL_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# UML 2.5's leaf shapes most likely to carry a real (not structural-marker)
-# label. Ports, pseudostate nodes (InitialPseudoState, FinalState,
-# ShallowHistory, Junction, ...) are deliberately excluded: those are small
-# by design in the UML spec itself (unlabeled or a single glyph), not an
-# oversight -- growing them to fit a hypothetical long label would misrender
-# standard notation.
-_UML25_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "uml25.Comment",
-        "uml25.Instance",
-        "uml25.Property",
-    }
-)
-
-
-def _uml25_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for UML 2.5's free-text-bearing leaf shapes."""
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_UML25_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# The legacy "uml" library's leaf shapes with rows.allowed == [] and a real
-# label. Item/Title/Divider/Spacer/SelfCall/LollipopNotation are row-like or
-# structural helpers for other composite shapes, not directly-placed leaf
-# vertices, so they're excluded here.
-_UML_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "uml.Object",
-        "uml.Interface",
-        "uml.Module",
-        "uml.Package",
-    }
-)
-
-
-def _uml_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for the legacy UML library's leaf shapes."""
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_UML_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# BPMN2's free-text annotation. Every other small-boxed bpmn2 shape is either
-# a choreography-specific band meant to nest inside a composite activity
-# (Participant*, part=1) or a niche Conversation-family hexagon -- both
-# conventionally carry short labels and have no confirmed overflow bug, so
-# they're left alone rather than speculatively widened.
-_BPMN2_LEAF_SHAPE_TYPES = frozenset({"bpmn2.TextAnnotation"})
-
-
-def _bpmn2_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for BPMN2's free-text annotation shape."""
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_BPMN2_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# Notation → default shape-scaling factory. The engine is the only layer
-# allowed to bridge notation and layout (see the cross-package import rule in
-# the architecture tests), so notation-specific layout policy is wired here.
-# Adding scaling support for a new notation is a single declarative entry —
-# no new control flow.
-#
-# archimate3 is deliberately absent: every element's default (.v1) variant
-# already has a comfortable 150x75 palette size. Only the opt-in compact
-# icon variant (variant=2, ~60x35) is small, and that's the point of
-# choosing it -- growing it back up would defeat the denser look the author
-# asked for.
-_SHAPE_SCALING_BY_NOTATION: dict[str, Callable[[], ShapeScalingConfig]] = {
-    "c4": _c4_shape_scaling,
-    "erd": _erd_shape_scaling,
-    "general": _general_shape_scaling,
-    "uml25": _uml25_shape_scaling,
-    "uml": _uml_shape_scaling,
-    "bpmn2": _bpmn2_shape_scaling,
-}
-
-
-def _apply_default_shape_scaling(notation: str, config: Config) -> Config:
-    """Apply a notation's default scaler unless one is already configured."""
-    if config.shape_scaling.enabled:
-        return config
-    factory = _SHAPE_SCALING_BY_NOTATION.get(notation)
-    if factory is None:
-        return config
-    return replace(config, shape_scaling=factory())
-
-
-def _resolve_layout_config(notation: str) -> Config:
-    """Default layout parameters with the notation's shape scaling."""
-    return _apply_default_shape_scaling(notation, Config())
+    return replace(scaling, **params)
 
 
 def _normalize_direction(raw: str) -> str | None:
@@ -688,7 +486,10 @@ def _generate_multipage(
         # The parser records the page's frontmatter ``mode:``.
         layout_mode = page_doc.diagram.mode or _DEFAULT_LAYOUT_MODE
         notation = _detect_notation(page_source)
-        layout_config = _resolve_layout_config(notation)
+        layout_config = replace(
+            Config(),
+            shape_scaling=types.shape_scaling.get(notation, ShapeScalingConfig()),
+        )
         direction = _normalize_direction(page_doc.diagram.direction)
         if direction is not None:
             layout_config = replace(layout_config, direction=direction)
@@ -805,6 +606,8 @@ class _RegistryLayoutTypes:
 
     border_attached: frozenset[str] = frozenset()
     unranked: frozenset[str] = frozenset()
+    # Library -> its text-driven sizing (``text_sizing`` in the registry).
+    shape_scaling: dict[str, ShapeScalingConfig] = field(default_factory=dict)
 
 
 def _registry_layout_types(
@@ -820,6 +623,10 @@ def _registry_layout_types(
             t for t, shape in shapes if shape.get("attach") == "border"
         ),
         unranked=frozenset(t for t, shape in shapes if shape.get("ranked") is False),
+        shape_scaling={
+            library: _shape_scaling(library, registry)
+            for library, registry in registries.items()
+        },
     )
 
 

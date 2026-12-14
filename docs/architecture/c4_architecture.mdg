@@ -82,7 +82,7 @@ c4.System_Boundary(drawiogen_co, "mdg-drawio"):
 
   c4.Container_Boundary(contracts_co_boundary, "Contracts"):
       c4.Component(models_contract_co, "Models", "Shared dataclasses: Diagram, Node, Edge, Document, MultiPageDocument, GeometryPoint, Anchor, BoundaryPadding, ChildCell, NodeChildCell, GeometryChild, GeometryOverlay, EdgeAnchorOverlay, Patch. Zero project imports. Lives in contracts/models.py.", technology="Python (dataclasses)")
-      c4.Component(constants_contract_co, "Constants", "Shared values: DEFAULT_NODE_WIDTH, PAGE_CELL_ID, CANVAS_DX, ROOT_CELL_ID, layout defaults, C4 scaler defaults, DSL parser constants. Zero project imports. Lives in contracts/constants.py.", technology="Python")
+      c4.Component(constants_contract_co, "Constants", "Shared values: DEFAULT_NODE_WIDTH, PAGE_CELL_ID, CANVAS_DX, ROOT_CELL_ID, layout defaults, the Node.extra keys that cross packages, DSL parser constants. Zero project imports. Lives in contracts/constants.py.", technology="Python")
       c4.Component(style_contract_co, "Style Strings", "The one draw.io style-string parser and writer: parse_style, format_style, merge_style, remove_style_keys, style_value. Zero project imports. Lives in contracts/style.py.", technology="Python")
 
   c4.Container_Boundary(layout_co_boundary, "Layout Engine"):

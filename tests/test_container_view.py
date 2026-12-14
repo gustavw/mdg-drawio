@@ -343,7 +343,6 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     },
     "notation/c4/__init__.py": {
         "mdg_drawio.contracts": {
-            "C4_SCALER_SUBTITLE_KEY",
             "Diagram", "Document", "Edge", "MultiPageDocument", "Node",
             "derived_edge_id",
         },

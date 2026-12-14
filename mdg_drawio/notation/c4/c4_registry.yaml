@@ -17,6 +17,18 @@ grammar:
   notes:
   - 'System_Boundary and Container_Boundary contain child nodes (contains: ''*'').'
   - DiagramTitle and Legend shapes are annotations, not model elements.
+text_sizing:
+  horizontal_padding: 96
+  vertical_padding: 44
+  line_height: 15
+  title_line_height: 21
+  fragment_gap: 5
+  extra_line_count: 1
+  width_cushion: 1.08
+  max_width: 368.0
+  leading_extra_text_keys:
+  - c4Subtitle
+  extra_text_keys: []
 shapes:
 - id: c4.person.v1
   menu_index: 1
@@ -60,6 +72,9 @@ shapes:
     element: Person
     classification:
       external: 'false'
+  text_sizing:
+    group: person
+    aspect_ratio: 1.1111111111111112
 - id: c4.person_ext.v1
   menu_index: 2
   kind: vertex
@@ -102,6 +117,9 @@ shapes:
     element: Person
     classification:
       external: 'true'
+  text_sizing:
+    group: person
+    aspect_ratio: 1.1111111111111112
 - id: c4.system.v1
   menu_index: 3
   kind: vertex
@@ -144,6 +162,9 @@ shapes:
     element: SoftwareSystem
     classification:
       external: 'false'
+  text_sizing:
+    group: system
+    height_scale: 0.8
 - id: c4.system_ext.v1
   menu_index: 4
   kind: vertex
@@ -186,6 +207,9 @@ shapes:
     element: SoftwareSystem
     classification:
       external: 'true'
+  text_sizing:
+    group: system
+    height_scale: 0.8
 - id: c4.container.v1
   menu_index: 5
   kind: vertex
@@ -228,6 +252,9 @@ shapes:
     element: Container
     classification:
       external: 'false'
+  text_sizing:
+    group: container
+    height_scale: 0.8
 - id: c4.containerdb.v1
   menu_index: 6
   kind: vertex
@@ -270,6 +297,9 @@ shapes:
     element: Container
     classification:
       technology_hint: database
+  text_sizing:
+    group: container
+    height_scale: 0.8
 - id: c4.containermicroservice.v1
   menu_index: 7
   kind: vertex
@@ -312,6 +342,9 @@ shapes:
     element: Container
     classification:
       technology_hint: microservice
+  text_sizing:
+    group: container
+    height_scale: 0.8
 - id: c4.containerqueue.v1
   menu_index: 8
   kind: vertex
@@ -354,6 +387,9 @@ shapes:
     element: Container
     classification:
       technology_hint: message_broker
+  text_sizing:
+    group: container
+    height_scale: 0.8
 - id: c4.containerwebbrowser.v1
   menu_index: 9
   kind: vertex
@@ -396,6 +432,9 @@ shapes:
     element: Container
     classification:
       technology_hint: web_browser
+  text_sizing:
+    group: container
+    height_scale: 0.8
 - id: c4.component.v1
   menu_index: 10
   kind: vertex
@@ -436,6 +475,9 @@ shapes:
   metamodel:
     spec: c4
     element: Component
+  text_sizing:
+    group: component
+    height_scale: 0.8
 - id: c4.rel.v1
   menu_index: 11
   kind: edge

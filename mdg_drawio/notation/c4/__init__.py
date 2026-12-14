@@ -20,7 +20,6 @@ from __future__ import annotations
 import ast
 
 from mdg_drawio.contracts import (
-    C4_SCALER_SUBTITLE_KEY,
     Diagram,
     Document,
     Edge,
@@ -45,6 +44,9 @@ from .._core import (
 )
 
 _NAMESPACE = "c4"
+# Node.extra key for the "[Container: Technology]" subtitle; the registry's
+# text_sizing names it in leading_extra_text_keys so sizing makes room.
+_SUBTITLE_KEY = "c4Subtitle"
 _DIAGRAM_TITLE_CALLS = frozenset({
     "Context_DiagramTitle",
     "Container_DiagramTitle",
@@ -171,7 +173,7 @@ def _parse_node(
     # technology appears — is inherited from the palette by the generator, so
     # rendering stays 1:1 with the draw.io shape library.
     c4_type = _C4_TYPE_LABELS.get(function, function)
-    extra[C4_SCALER_SUBTITLE_KEY] = _subtitle(function, c4_type, technology)
+    extra[_SUBTITLE_KEY] = _subtitle(function, c4_type, technology)
     obj_attrs: dict[str, str | int | float | None] = {
         "c4Name": label,
         "c4Type": c4_type,

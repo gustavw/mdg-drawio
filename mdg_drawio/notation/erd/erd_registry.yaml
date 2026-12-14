@@ -65,6 +65,11 @@ row_types:
     required: false
     passing: positional
   summary: Anchor row; may nest child Anchor rows.
+text_sizing:
+  horizontal_padding: 24
+  vertical_padding: 20
+  title_font_size: 12
+  title_line_height: 16
 shapes:
 - id: erd.table.v1
   menu_index: 1
@@ -481,6 +486,7 @@ shapes:
   metamodel:
     spec: erd
     element: EntityRect
+  text_sizing: {}
 - id: erd.entityrounded.v1
   menu_index: 12
   kind: vertex
@@ -515,6 +521,7 @@ shapes:
   metamodel:
     spec: erd
     element: EntityRounded
+  text_sizing: {}
 - id: erd.weakentity.v1
   menu_index: 13
   kind: vertex
@@ -549,6 +556,7 @@ shapes:
   metamodel:
     spec: erd
     element: WeakEntity
+  text_sizing: {}
 - id: erd.attribute.v1
   menu_index: 14
   kind: vertex
@@ -583,6 +591,7 @@ shapes:
   metamodel:
     spec: erd
     element: Attribute
+  text_sizing: {}
 - id: erd.keyattribute.v1
   menu_index: 15
   kind: vertex
@@ -617,6 +626,7 @@ shapes:
   metamodel:
     spec: erd
     element: KeyAttribute
+  text_sizing: {}
 - id: erd.weakkeyattribute.v1
   menu_index: 16
   kind: vertex
@@ -651,6 +661,7 @@ shapes:
   metamodel:
     spec: erd
     element: WeakKeyAttribute
+  text_sizing: {}
 - id: erd.derivedattribute.v1
   menu_index: 17
   kind: vertex
@@ -685,6 +696,7 @@ shapes:
   metamodel:
     spec: erd
     element: DerivedAttribute
+  text_sizing: {}
 - id: erd.multivalueattribute.v1
   menu_index: 18
   kind: vertex
@@ -719,6 +731,7 @@ shapes:
   metamodel:
     spec: erd
     element: MultivalueAttribute
+  text_sizing: {}
 - id: erd.associativeentity.v1
   menu_index: 19
   kind: vertex
@@ -753,6 +766,7 @@ shapes:
   metamodel:
     spec: erd
     element: AssociativeEntity
+  text_sizing: {}
 - id: erd.relationship.v1
   menu_index: 20
   kind: vertex
@@ -787,6 +801,7 @@ shapes:
   metamodel:
     spec: erd
     element: Relationship
+  text_sizing: {}
 - id: erd.identifyingrelationship.v1
   menu_index: 21
   kind: vertex
@@ -821,6 +836,7 @@ shapes:
   metamodel:
     spec: erd
     element: IdentifyingRelationship
+  text_sizing: {}
 - id: erd.cloud.v1
   menu_index: 22
   kind: vertex
@@ -855,6 +871,7 @@ shapes:
   metamodel:
     spec: erd
     element: Cloud
+  text_sizing: {}
 - id: erd.hierarchy.v1
   menu_index: 23
   kind: vertex
@@ -926,6 +943,7 @@ shapes:
   metamodel:
     spec: erd
     element: Note
+  text_sizing: {}
 - id: erd.rel.v1
   menu_index: 25
   kind: edge

@@ -40,7 +40,7 @@ SHAPE_KEY_ORDER = ["id", "menu_index", "kind", "buildable", "function",
                    "aliases", "args", "rows", "contains", "containment",
                    "endpoints", "related", "example", "metamodel"]
 ROOT_KEY_ORDER = ["library", "version", "provenance", "grammar", "row_types",
-                  "shapes"]
+                  "text_sizing", "shapes"]
 
 
 class _RegistryDumper(yaml.SafeDumper):
