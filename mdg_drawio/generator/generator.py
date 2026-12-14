@@ -19,8 +19,11 @@ from mdg_drawio.contracts import (
     BORDER_ATTACHED_KEY,
     CANVAS_DX,
     CANVAS_DY,
+    CHILD_LAYOUT_FREE,
+    CHILD_LAYOUT_KEY,
     DEFAULT_NODE_HEIGHT,
     DEFAULT_NODE_WIDTH,
+    KEY_CELL_WIDTH_KEY,
     PAGE_CELL_ID,
     PALETTE_MODE,
     ROOT_CELL_ID,
@@ -373,7 +376,7 @@ def _build_node_cell_attrs(
         full_style = (
             full_style.rstrip(";") + ";" + overrides if full_style else overrides
         )
-    if node.extra.get("child_layout") == "free":
+    if node.extra.get(CHILD_LAYOUT_KEY) == CHILD_LAYOUT_FREE:
         # A stacking container laid out freely (a pool without lanes): drop
         # draw.io's own child layout so it does not re-stack the flow.
         full_style = merge_style(full_style, {"childLayout": None})
@@ -494,7 +497,7 @@ def _compound_row_override(
     # Fit the two cells to the row the layout sized (see
     # layout._container_layout.erd_key_cell_width): the palette template's
     # fixed widths would clip long keys ("PK,FK") and long row labels.
-    key_width = node.extra.get("key_cell_width")
+    key_width = node.extra.get(KEY_CELL_WIDTH_KEY)
     if key_width and node.width:
         key_geometry = {**key_geometry, "width": _geometry_number(key_width)}
         text_geometry = {

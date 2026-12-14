@@ -27,6 +27,7 @@ from mdg_drawio.contracts import (
     C4_SCALER_TITLE_LINE_HEIGHT,
     C4_SCALER_VERTICAL_PADDING,
     C4_SCALER_WIDTH_CUSHION,
+    PADDING_EXTRA_KEY_PREFIX,
     PALETTE_MODE,
     SMALL_BOX_SCALER_HORIZONTAL_PADDING,
     SMALL_BOX_SCALER_TITLE_FONT_SIZE,
@@ -769,7 +770,7 @@ def _annotate_type_padding(nodes: list[Node], styles: StyleProvider) -> None:
         for side, value in styles.type_padding(node.type).items():
             if value is None:
                 continue
-            node.extra.setdefault(f"padding_extra_{side}", float(value))
+            node.extra.setdefault(f"{PADDING_EXTRA_KEY_PREFIX}{side}", float(value))
 
 
 def _read_overlays(output_path: Path, force: bool) -> list[GeometryOverlay]:

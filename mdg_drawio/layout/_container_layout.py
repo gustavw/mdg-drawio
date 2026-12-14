@@ -14,6 +14,11 @@ from math import ceil
 
 from ._types import (
     BORDER_ATTACHED_KEY,
+    CHILD_LAYOUT_FREE,
+    CHILD_LAYOUT_KEY,
+    CHILD_LAYOUT_STACK,
+    KEY_CELL_WIDTH_KEY,
+    PADDING_EXTRA_KEY_PREFIX,
     Edge,
     Node,
     SizeResolver,
@@ -243,10 +248,11 @@ def _padding_values(
     # Additive per-side clearance on top of the resolved inset (e.g. to keep
     # inner shapes clear of a top header). See generator ``style_overrides.yaml``.
     for key in ("top", "right", "bottom", "left"):
-        add = node.extra.get(f"padding_extra_{key}")
+        extra_key = f"{PADDING_EXTRA_KEY_PREFIX}{key}"
+        add = node.extra.get(extra_key)
         if add is not None:
             base = _coerce_padding(padding.get(key, 0), node, key)
-            padding[key] = base + _coerce_padding(add, node, f"padding_extra_{key}")
+            padding[key] = base + _coerce_padding(add, node, extra_key)
 
     return (
         _coerce_padding(padding.get("top", 0), node, "top"),
@@ -578,7 +584,7 @@ def _grow_parent_to_fit_children(
     max_bottom = max((child.y + child.height for child in children), default=0.0)
     # A stacking shape laid out freely (a pool without lanes) has a palette
     # size meant for its bands, not its flow: fit the flow instead.
-    fit = parent.extra.get("child_layout") == "free"
+    fit = parent.extra.get(CHILD_LAYOUT_KEY) == CHILD_LAYOUT_FREE
     width = max(0.0 if fit else parent.width, max_right + right_pad)
     height = max(0.0 if fit else parent.height, max_bottom + bottom_pad)
 
@@ -656,7 +662,7 @@ def _regrow_one_container(
 ) -> None:
     if not parent.extra.get(_RELATIVE_CHILDREN_KEY):
         return
-    if parent.extra.get("child_layout") == "stack":
+    if parent.extra.get(CHILD_LAYOUT_KEY) == CHILD_LAYOUT_STACK:
         right_pad, bottom_pad = 0.0, 0.0
     else:
         _, right_pad, bottom_pad, _ = _padding_values(parent, default_padding)
@@ -747,7 +753,7 @@ def _stack_children(parent: Node, children: list[Node]) -> None:
         row = estimate_text_width(child.label, bold=bold) * _STACK_WIDTH_CUSHION
         if child.type in ERD_ROW_TYPES:
             row += key_width
-            child.extra["key_cell_width"] = key_width
+            child.extra[KEY_CELL_WIDTH_KEY] = key_width
         needed_width = max(needed_width, row + _STACK_TEXT_PADDING, child.width)
     parent.width = needed_width + offset_x
     _separate_erd_key_block(children)
@@ -810,7 +816,7 @@ def _layout_container_children(
         )
         return
 
-    if parent.extra.get("child_layout") == "stack":
+    if parent.extra.get(CHILD_LAYOUT_KEY) == CHILD_LAYOUT_STACK:
         _stack_children(parent, children)
         return
 

@@ -16,7 +16,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from mdg_drawio.contracts import ROTATED_LABEL_PADDING, Anchor, parse_style
+from mdg_drawio.contracts import (
+    CHILD_LAYOUT_FREE,
+    CHILD_LAYOUT_KEY,
+    CHILD_LAYOUT_STACK,
+    ROTATED_LABEL_PADDING,
+    Anchor,
+    parse_style,
+)
 
 from ._container_layout import (
     absolute_node_boxes,
@@ -106,7 +113,9 @@ def _annotate_stack_containers(
         free = band_left and _holds_free_children(
             children_of.get(node.id, []), style_of
         )
-        node.extra.setdefault("child_layout", "free" if free else "stack")
+        node.extra.setdefault(
+            CHILD_LAYOUT_KEY, CHILD_LAYOUT_FREE if free else CHILD_LAYOUT_STACK
+        )
         if "start_size" not in node.extra:
             node.extra["start_size"] = float(tokens.get("startSize") or 0)
 

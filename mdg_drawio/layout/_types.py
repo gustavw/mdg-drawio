@@ -12,6 +12,11 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from mdg_drawio.contracts import BORDER_ATTACHED_KEY as BORDER_ATTACHED_KEY
+from mdg_drawio.contracts import CHILD_LAYOUT_FREE as CHILD_LAYOUT_FREE
+from mdg_drawio.contracts import CHILD_LAYOUT_KEY as CHILD_LAYOUT_KEY
+from mdg_drawio.contracts import CHILD_LAYOUT_STACK as CHILD_LAYOUT_STACK
+from mdg_drawio.contracts import KEY_CELL_WIDTH_KEY as KEY_CELL_WIDTH_KEY
+from mdg_drawio.contracts import PADDING_EXTRA_KEY_PREFIX as PADDING_EXTRA_KEY_PREFIX
 from mdg_drawio.contracts import Edge, GeometryPoint, Node
 
 if TYPE_CHECKING:

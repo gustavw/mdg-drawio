@@ -45,6 +45,25 @@ DEFAULT_BOUNDARY_PADDING = 20.0
 # label and is never grown around it.
 BORDER_ATTACHED_KEY = "attach_border"
 
+# Node.extra key set by layout on a container whose shape stacks its
+# children (draw.io childLayout=stackLayout/tableLayout): CHILD_LAYOUT_STACK
+# when it stacks them, CHILD_LAYOUT_FREE when it holds a free flow instead
+# (a BPMN pool without lanes) -- the generator then drops the shape's own
+# childLayout so draw.io does not re-stack the flow on the first edit.
+CHILD_LAYOUT_KEY = "child_layout"
+CHILD_LAYOUT_STACK = "stack"
+CHILD_LAYOUT_FREE = "free"
+
+# Node.extra key set by layout on a compound table row: the width of its key
+# cell (e.g. an erd "PK,FK" cell), shared by every row of one table so the
+# columns line up. The generator emits the row's cells with it.
+KEY_CELL_WIDTH_KEY = "key_cell_width"
+
+# Node.extra key prefix (+ "top"/"right"/"bottom"/"left") for extra inner
+# padding on one side of a container, added to the resolved inset by layout.
+# The engine sets it from the generator's per-type style overrides.
+PADDING_EXTRA_KEY_PREFIX = "padding_extra_"
+
 # ---------------------------------------------------------------------------
 # Layout config defaults (dataclass field defaults in LayoutConfig)
 # ---------------------------------------------------------------------------

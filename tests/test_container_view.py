@@ -265,6 +265,7 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     "generator/generator.py": {
         "mdg_drawio.contracts": {
             "BORDER_ATTACHED_KEY", "CANVAS_DX", "CANVAS_DY",
+            "CHILD_LAYOUT_FREE", "CHILD_LAYOUT_KEY", "KEY_CELL_WIDTH_KEY",
             "DEFAULT_NODE_HEIGHT", "DEFAULT_NODE_WIDTH",
             "PAGE_CELL_ID", "PALETTE_MODE", "ROOT_CELL_ID",
             "Anchor", "ChildCell", "Document", "Edge", "GeometryChild", "Node",
@@ -288,10 +289,15 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     "layout/_types.py": {
         "mdg_drawio.contracts": {
             "BORDER_ATTACHED_KEY", "Edge", "GeometryPoint", "Node",
+            "CHILD_LAYOUT_FREE", "CHILD_LAYOUT_KEY", "CHILD_LAYOUT_STACK",
+            "KEY_CELL_WIDTH_KEY", "PADDING_EXTRA_KEY_PREFIX",
         },
     },
     "layout/hints.py": {
-        "mdg_drawio.contracts": {"ROTATED_LABEL_PADDING", "Anchor", "parse_style"},
+        "mdg_drawio.contracts": {
+            "ROTATED_LABEL_PADDING", "Anchor", "parse_style",
+            "CHILD_LAYOUT_FREE", "CHILD_LAYOUT_KEY", "CHILD_LAYOUT_STACK",
+        },
     },
     "layout/config.py": {
         "mdg_drawio.contracts": {
