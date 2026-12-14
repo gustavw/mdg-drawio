@@ -116,7 +116,6 @@ SKIP_FILES: set[str] = {
     "__init__.py",
     "__main__.py",
     "layout/layout.py",  # re-export shim for _types
-    "generator/style_overrides.yaml",  # generation-time style config (not a module)
     "reverse/__main__.py",  # POC standalone `derive` CLI entry point, not modeled
 }
 

@@ -628,6 +628,14 @@ shapes:
     - NamedElement
     - Namespace
   text_sizing: {}
+  corrections:
+    reason: 'Pin the folder label top-left (the conventional package look) instead of the palette''s centred
+      one, and clear inner shapes of the header: folder tab (tabHeight 14) plus label spacing (~10).'
+    style:
+      align: left
+      verticalAlign: top
+    padding:
+      top: 24
 - id: uml.object.v2
   menu_index: 15
   kind: vertex

@@ -23,7 +23,6 @@ from .generator import (
     StyleProvider,
     create_style_provider,
     generate,
-    load_style_overrides,
 )
 from .overlay import read_overlay, read_overlay_xml
 from .xml_utils import to_string
@@ -42,7 +41,6 @@ __all__ = [
     "StyleProvider",
     "create_style_provider",
     "generate",
-    "load_style_overrides",
     "read_overlay",
     "read_overlay_xml",
     "to_string",

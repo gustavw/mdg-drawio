@@ -559,11 +559,11 @@ def _normalize_pages(
 
 
 def _annotate_type_padding(nodes: list[Node], styles: StyleProvider) -> None:
-    """Inject per-type extra inner padding from the override config.
+    """Inject per-type extra inner padding from the registry corrections.
 
-    A shape whose type declares a ``padding`` block (see generator
-    ``style_overrides.yaml``) gets that clearance added to its children's inset,
-    e.g. so inner shapes clear a top header. Notation-agnostic.
+    A shape whose registry entry declares ``corrections.padding`` gets that
+    clearance added to its children's inset, e.g. so inner shapes clear a top
+    header. Notation-agnostic.
     """
     for node in nodes:
         for side, value in styles.type_padding(node.type).items():

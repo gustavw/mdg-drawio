@@ -1686,6 +1686,12 @@ shapes:
     classification:
       group: connector
   ranked: false
+  corrections:
+    reason: BPMN 2.0 draws a message flow with an open arrowhead; the palette fills it, which reads as
+      a sequence flow. Message flows run between stacked pools, so draw.io routes them orthogonally.
+    style:
+      endFill: 0
+      edgeStyle: orthogonalEdgeStyle
 - id: bpmn2.initiatingmessageflowwithdecorator.v1
   menu_index: 38
   kind: edge

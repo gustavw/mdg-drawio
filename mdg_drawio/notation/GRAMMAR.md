@@ -215,6 +215,10 @@ package other than `notation/` treats all notations alike:
   `aspect_ratio` or `height_scale`. The library-level `text_sizing` block
   sets the paddings, line heights and maximum width.
 - **`ranked: false`** (per shape): see Nesting above.
+- **`corrections`** (per shape): where the raw palette rendering reads
+  wrong, a `style` block (draw.io tokens merged onto the palette style,
+  `null` deletes one) and a `padding` block (extra inner inset, e.g. to
+  clear a header), with the `reason`. A node's own style still wins.
 - **`semantic_color: true`** (library): colour carries meaning (C4, UML,
   ArchiMate), so a colour edited by hand in draw.io is not kept on
   regenerate. Otherwise colour is decorative and survives.

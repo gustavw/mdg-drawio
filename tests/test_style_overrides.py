@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import re
 
-import pytest
-
 import mdg_drawio.generator.generator as gen
 import mdg_drawio.layout._container_layout as clayout
 from mdg_drawio.contracts import (
@@ -24,6 +22,7 @@ from mdg_drawio.contracts import (
 )
 from mdg_drawio.engine.convert import _annotate_type_padding
 from mdg_drawio.generator import create_style_provider, generate
+from mdg_drawio.notation import load_registry
 
 
 def _provider(overrides: dict) -> gen.PaletteStyleProvider:
@@ -41,9 +40,11 @@ def _tokens(style: str) -> dict[str, str | None]:
     return out
 
 
-def test_committed_config_pins_uml_package_top_left() -> None:
-    """The seeded config aligns the UML Package header to the top-left."""
-    provider = create_style_provider(registries={}, styles={})  # committed config
+def test_uml_package_correction_pins_its_label_top_left() -> None:
+    """The uml registry's correction aligns the Package header top-left."""
+    provider = create_style_provider(
+        registries={"uml": load_registry("uml")}, styles={}
+    )
 
     assert provider.style_corrections("uml.Package") == {
         "align": "left",
@@ -56,9 +57,11 @@ def test_committed_config_pins_uml_package_top_left() -> None:
     assert result["verticalAlign"] == "top"
 
 
-def test_committed_config_gives_uml_package_top_clearance() -> None:
-    """The seeded config adds top padding so inner shapes clear the header."""
-    provider = create_style_provider(registries={}, styles={})
+def test_uml_package_correction_gives_top_clearance() -> None:
+    """The correction adds top padding so inner shapes clear the header."""
+    provider = create_style_provider(
+        registries={"uml": load_registry("uml")}, styles={}
+    )
 
     assert provider.type_padding("uml.Package").get("top") == 24
     assert provider.type_padding("uml.Class") == {}  # untargeted type
@@ -198,52 +201,18 @@ def test_layout_adds_extra_padding_on_top_of_the_default() -> None:
     assert (right, bottom, left) == (20.0, 20.0, 20.0)
 
 
-def test_committed_config_validates_clean() -> None:
-    gen._validate_overrides(
-        {"overrides": {"uml.Package": {"style": {"align": "left"},
-                                       "padding": {"top": 24}}}}
+def test_registry_corrections_reach_the_style_provider() -> None:
+    """Rendering corrections are declared on registry shapes and become the
+    provider's per-type style and padding."""
+    provider = gen.create_style_provider(
+        {lib: load_registry(lib) for lib in ("uml", "bpmn2")}, {}
     )
-
-
-def _pkg(entry: object) -> dict[str, object]:
-    return {"overrides": {"uml.Package": entry}}
-
-
-@pytest.mark.parametrize(
-    ("bad", "message"),
-    [
-        ("not a mapping", "top level must be a mapping"),
-        ({"overides": {}}, "unknown top-level key"),
-        ({"overrides": ["uml.Package"]}, "'overrides' must be a mapping"),
-        (_pkg("not a mapping"), "must be a mapping of sections"),
-        (_pkg({"stlye": {"align": "left"}}), "unknown section"),
-        (_pkg({"style": "align=left"}), "style must be a mapping"),
-        (_pkg({"padding": "top=5"}), "padding must be a mapping"),
-        (_pkg({"padding": {"topp": 5}}), "unknown side"),
-        (_pkg({"padding": {"top": "big"}}), "must be a number"),
-        (_pkg({"padding": {"top": True}}), "must be a number"),
-    ],
-)
-def test_malformed_config_is_rejected(bad: object, message: str) -> None:
-    with pytest.raises(ValueError, match=message):
-        gen._validate_overrides(bad)
-
-
-def test_style_only_entry_without_padding_validates() -> None:
-    """An entry with a style block but no padding is valid (padding optional)."""
-    gen._validate_overrides(
-        {"overrides": {"uml.Package": {"style": {"align": "left"}}}}
-    )
-
-
-def test_load_style_overrides_reads_committed_config() -> None:
-    """The committed override config loads + validates via the real file path."""
-    gen.load_style_overrides.cache_clear()  # force the read path, not a cache hit
-    loaded = gen.load_style_overrides()
-    assert isinstance(loaded, dict)
-    # Each entry maps sections to attr dicts (the shape the factory consumes).
-    for entry in loaded.values():
-        assert all(isinstance(attrs, dict) for attrs in entry.values())
+    assert provider.style_corrections("uml.Package") == {
+        "align": "left", "verticalAlign": "top",
+    }
+    assert provider.type_padding("uml.Package") == {"top": 24}
+    assert provider.style_corrections("bpmn2.MessageFlow")["endFill"] == 0
+    assert provider.type_padding("bpmn2.MessageFlow") == {}
 
 
 def test_coerce_variant_falls_back_on_non_numeric() -> None:

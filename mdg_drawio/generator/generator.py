@@ -8,12 +8,8 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from functools import cache
 from html import escape
-from pathlib import Path
 from typing import Any, Protocol
-
-import yaml
 
 from mdg_drawio.contracts import (
     BORDER_ATTACHED_KEY,
@@ -57,79 +53,23 @@ DEFAULT_EDGE_STYLE = "rounded=0;orthogonalLoop=1;jettySize=auto;html=1;"
 _StyleValue = str | int | float | None
 
 
-# Per-type rendering overrides, keyed by node type. Each entry may carry a
-# ``style`` block (draw.io tokens) and a ``padding`` block (extra inner insets
-# consumed by the layout). Loaded once from the committed config file and passed
-# into a ``StyleProvider`` — the generator holds no module-global state.
-_STYLE_OVERRIDES_PATH = Path(__file__).parent / "style_overrides.yaml"
+# Per-type rendering corrections, keyed by node type: a ``style`` block
+# (draw.io tokens) and a ``padding`` block (extra inner insets consumed by the
+# layout). Declared as ``corrections`` on registry shapes.
 _TypeOverrides = dict[str, dict[str, dict[str, _StyleValue]]]
 
-_OVERRIDE_SECTIONS = ("style", "padding")
-_PADDING_SIDES = ("top", "right", "bottom", "left")
 
-
-def _validate_overrides(raw: Any) -> None:
-    """Validate the parsed override config, raising ValueError on any problem.
-
-    The config is developer-authored and committed, so a typo (an unknown
-    section, a misspelled padding side, a non-numeric inset) should fail loudly
-    at load time rather than silently no-op during generation.
-    """
-    name = _STYLE_OVERRIDES_PATH.name
-    if not isinstance(raw, dict):
-        raise ValueError(f"{name}: top level must be a mapping")
-    unknown_top = set(raw) - {"overrides"}
-    if unknown_top:
-        raise ValueError(f"{name}: unknown top-level key(s): {sorted(unknown_top)}")
-    overrides = raw.get("overrides") or {}
-    if not isinstance(overrides, dict):
-        raise ValueError(f"{name}: 'overrides' must be a mapping")
-
-    for node_type, entry in overrides.items():
-        where = f"{name}: overrides.{node_type}"
-        if not isinstance(entry, dict):
-            raise ValueError(f"{where} must be a mapping of sections")
-        unknown = set(entry) - set(_OVERRIDE_SECTIONS)
-        if unknown:
-            raise ValueError(
-                f"{where}: unknown section(s) {sorted(unknown)}; "
-                f"allowed: {list(_OVERRIDE_SECTIONS)}"
-            )
-        style = entry.get("style")
-        if style is not None and not isinstance(style, dict):
-            raise ValueError(f"{where}.style must be a mapping")
-        _validate_padding(entry.get("padding"), f"{where}.padding")
-
-
-def _validate_padding(padding: Any, where: str) -> None:
-    if padding is None:
-        return
-    if not isinstance(padding, dict):
-        raise ValueError(f"{where} must be a mapping")
-    bad_sides = set(padding) - set(_PADDING_SIDES)
-    if bad_sides:
-        raise ValueError(
-            f"{where}: unknown side(s) {sorted(bad_sides)}; "
-            f"allowed: {list(_PADDING_SIDES)}"
-        )
-    for side, value in padding.items():
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{where}.{side} must be a number, got {value!r}")
-
-
-@cache
-def load_style_overrides() -> _TypeOverrides:
-    """Read + validate the committed override config (used by the factory; cached)."""
-    if not _STYLE_OVERRIDES_PATH.exists():
-        return {}
-    raw = yaml.safe_load(_STYLE_OVERRIDES_PATH.read_text(encoding="utf-8")) or {}
-    _validate_overrides(raw)
-    overrides = raw.get("overrides") or {}
+def _registry_corrections(registries: dict[str, dict]) -> _TypeOverrides:
+    """Every registry shape's ``corrections``, keyed by ``<library>.<function>``."""
     return {
-        str(node_type): {
-            section: dict(attrs) for section, attrs in entry.items()
+        f"{library}.{shape['function']}": {
+            section: dict(shape["corrections"][section])
+            for section in ("style", "padding")
+            if section in shape["corrections"]
         }
-        for node_type, entry in overrides.items()
+        for library, registry in registries.items()
+        for shape in registry.get("shapes", [])
+        if shape.get("corrections")
     }
 
 
@@ -296,7 +236,7 @@ def create_style_provider(
     """Build a ``StyleProvider`` from preloaded data (composition-root factory).
 
     *registries* is the raw ``{library: parsed_yaml_doc}`` (indexed by function
-    here). *overrides* defaults to the committed config.
+    here). *overrides* defaults to the registries' ``corrections``.
     """
     return PaletteStyleProvider(
         registries={
@@ -304,7 +244,11 @@ def create_style_provider(
             for lib, reg in registries.items()
         },
         styles=dict(styles),
-        overrides=dict(overrides) if overrides is not None else load_style_overrides(),
+        overrides=(
+            dict(overrides)
+            if overrides is not None
+            else _registry_corrections(registries)
+        ),
     )
 
 

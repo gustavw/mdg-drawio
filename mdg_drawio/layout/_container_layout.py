@@ -248,7 +248,7 @@ def _padding_values(
 ) -> tuple[float, float, float, float]:
     padding = dict(default_padding)
     # Additive per-side clearance on top of the resolved inset (e.g. to keep
-    # inner shapes clear of a top header). See generator ``style_overrides.yaml``.
+    # inner shapes clear of a top header). See the registry shapes' ``corrections``.
     for key in ("top", "right", "bottom", "left"):
         extra_key = f"{PADDING_EXTRA_KEY_PREFIX}{key}"
         add = node.extra.get(extra_key)

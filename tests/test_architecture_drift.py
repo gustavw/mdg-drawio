@@ -87,6 +87,27 @@ def test_only_notation_names_notations() -> None:
     )
 
 
+_DATA_SUFFIXES = frozenset({".yaml", ".yml", ".json", ".toml"})
+
+
+def test_notation_data_files_live_in_notation() -> None:
+    """Per-notation data (registries, corrections, sizing) lives under
+    notation/ -- a config file elsewhere that names shapes, as
+    generator/style_overrides.yaml once did, is notation policy outside the
+    registry. generated_data/ is the build output of notation's palettes."""
+    misplaced = sorted(
+        path.relative_to(PACKAGE_DIR).as_posix()
+        for path in PACKAGE_DIR.rglob("*")
+        if path.suffix in _DATA_SUFFIXES
+        and path.relative_to(PACKAGE_DIR).parts[0]
+        not in {"notation", "generated_data"}
+    )
+    assert not misplaced, (
+        "data files outside notation/ -- declare it in the registry: "
+        f"{misplaced}"
+    )
+
+
 # ---------------------------------------------------------------------------
 # One style tokeniser
 # ---------------------------------------------------------------------------
@@ -251,7 +272,7 @@ _MAX_MODULE_LINES = 800
 # Modules already over the limit, at their current size. They may shrink,
 # not grow; lower the number when one shrinks, drop it when it fits.
 _OVERSIZED_MODULES = {
-    "generator/generator.py": 1111,
+    "generator/generator.py": 1055,
     "layout/_container_layout.py": 1343,
     "layout/layered.py": 802,
     "notation/_core/dsl_engine.py": 1522,

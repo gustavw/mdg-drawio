@@ -232,6 +232,31 @@
           "enum": ["border"],
           "description": "How this vertex sits in its parent when nested under one. border: on the parent's edge (half outside), like a BPMN boundary event on its activity -- it is kept out of the parent's content layout and placed on the parent's bottom edge afterwards."
         },
+        "corrections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason"],
+          "description": "Where the raw palette rendering reads wrong, how to draw it instead. Applied to every node of this function; a node's own style still wins.",
+          "properties": {
+            "reason": { "type": "string", "description": "Why the palette rendering is corrected." },
+            "style": {
+              "type": "object",
+              "description": "draw.io style tokens merged onto the palette style (null deletes a token).",
+              "additionalProperties": { "type": ["string", "number", "null"] }
+            },
+            "padding": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Extra inner inset (px) on top of the layout default, e.g. to clear a header.",
+              "properties": {
+                "top": { "type": "number" },
+                "right": { "type": "number" },
+                "bottom": { "type": "number" },
+                "left": { "type": "number" }
+              }
+            }
+          }
+        },
         "text_sizing": {
           "type": "object",
           "additionalProperties": false,
