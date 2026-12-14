@@ -41,6 +41,8 @@ uml.Package(layout, "Layout Engine"):
         uml.Class(layout_config, "config")
     uml.Package(container_co, "Container Layout"):
         uml.Class(layout__container_layout, "_container_layout")
+    uml.Package(hints_co, "Layout Hints"):
+        uml.Class(layout_hints, "hints")
     uml.Package(layered_co, "LayeredLayout"):
         uml.Class(layout_layered, "layered")
     uml.Package(palettelayout_co, "PaletteLayout"):
@@ -118,6 +120,11 @@ uml.Dependency(layout__container_layout, layout__types)
 uml.Dependency(layout__types, contracts)
 uml.Dependency(layout__types, layout_config)
 uml.Dependency(layout_config, contracts)
+uml.Dependency(layout_hints, contracts)
+uml.Dependency(layout_hints, layout__container_layout)
+uml.Dependency(layout_hints, layout__types)
+uml.Dependency(layout_hints, layout_config)
+uml.Dependency(layout_hints, layout_layered)
 uml.Dependency(layout_layered, contracts)
 uml.Dependency(layout_layered, layout__container_layout)
 uml.Dependency(layout_layered, layout__types)

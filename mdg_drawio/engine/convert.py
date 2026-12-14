@@ -28,15 +28,12 @@ from mdg_drawio.contracts import (
     C4_SCALER_VERTICAL_PADDING,
     C4_SCALER_WIDTH_CUSHION,
     PALETTE_MODE,
-    ROTATED_LABEL_PADDING,
     SMALL_BOX_SCALER_HORIZONTAL_PADDING,
     SMALL_BOX_SCALER_TITLE_FONT_SIZE,
     SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
     SMALL_BOX_SCALER_VERTICAL_PADDING,
-    Anchor,
     PageLink,
     page_diagram_id,
-    parse_style,
 )
 from mdg_drawio.generator import (
     Document,
@@ -56,17 +53,14 @@ from mdg_drawio.layout import (
     Config,
     ShapeScalingConfig,
     SizeResolver,
-    absolute_node_boxes,
+    annotate_style_hints,
     build_parent_map,
     create_size_resolver,
     create_style_resolver,
     detach_border_children,
     dispatch_layout,
-    estimate_text_width,
-    padding_dict,
+    finish_page_layout,
     reattach_border_children,
-    regrow_containers_to_fit_children,
-    resolve_page_size,
     scale_node_sizes,
 )
 from mdg_drawio.notation import (
@@ -653,53 +647,6 @@ def _inject_edge_overlay(
                 ]
 
 
-def _content_size_for_page(
-    nodes: list[Node],
-    edges: list[Edge],
-) -> tuple[float, float]:
-    """Return final absolute content width/height after layout mutations."""
-    xs: list[float] = []
-    ys: list[float] = []
-    rights: list[float] = []
-    bottoms: list[float] = []
-
-    for x, y, width, height in absolute_node_boxes(nodes).values():
-        xs.append(x)
-        ys.append(y)
-        rights.append(x + width)
-        bottoms.append(y + height)
-
-    for edge in edges:
-        for waypoint in edge.waypoints:
-            xs.append(waypoint.x)
-            ys.append(waypoint.y)
-            rights.append(waypoint.x)
-            bottoms.append(waypoint.y)
-
-    if not xs:
-        return 0.0, 0.0
-
-    return max(rights) - min(xs), max(bottoms) - min(ys)
-
-
-def _resolve_page_size_for_final_content(
-    nodes: list[Node],
-    edges: list[Edge],
-    *,
-    config: Config | None = None,
-) -> tuple[int, int]:
-    """Resolve page size from the final (post-layout) content bounds."""
-    cfg = config or Config()
-    content_width, content_height = _content_size_for_page(nodes, edges)
-    return resolve_page_size(
-        content_width=content_width,
-        content_height=content_height,
-        margin_x=cfg.margin_x,
-        margin_y=cfg.margin_y,
-        aspect_ratio=cfg.aspect_ratio,
-    )
-
-
 def _apply_layout_to_document(
     page: Document,
     size_of: SizeResolver,
@@ -747,15 +694,8 @@ def _apply_layout_to_document(
     # positions layout grew the container to fit -- re-fit every container
     # to its children's now-final geometry so a manually-repositioned child
     # doesn't overflow (or leave dead space in) a stale-sized parent.
-    regrow_containers_to_fit_children(page.nodes, padding_dict(config or Config()))
-    _align_stacked_bands(page.nodes)
-    _anchor_cross_container_flows(
-        page.nodes, page.edges, (config or Config()).rank_exclude_edge_types
-    )
-
-    page_width, page_height = _resolve_page_size_for_final_content(
-        page.nodes, page.edges,
-        config=config,
+    page_width, page_height = finish_page_layout(
+        page.nodes, page.edges, config or Config()
     )
     page.diagram = replace(page.diagram, page_width=page_width, page_height=page_height)
     _inject_edge_overlay(page.edges, overlay)
@@ -877,170 +817,6 @@ def _normalize_pages(
 # ---------------------------------------------------------------------------
 
 
-_STACKING_CHILD_LAYOUTS = frozenset({"stackLayout", "tableLayout"})
-
-
-def _is_swimlane(tokens: dict[str, str | None]) -> bool:
-    """Whether a parsed style draws draw.io's swimlane shape (the bare
-    ``swimlane`` shorthand or ``shape=swimlane``)."""
-    return "swimlane" in tokens or tokens.get("shape") == "swimlane"
-
-
-def _annotate_stack_containers(
-    nodes: list[Node], style_of: Callable[[str, int], str]
-) -> None:
-    """Flag nodes whose palette shape stacks its children tightly.
-
-    draw.io has two child-layout primitives that both mean "children are
-    fixed-size rows/bands stacked with no gap, starting right after the
-    title band": ``childLayout=stackLayout`` (BPMN pools, UML classifier
-    members) and ``childLayout=tableLayout`` (ERD tables and their RowKey/Row
-    entries, the BPMN cross-functional flowchart, the C4 legend, the UML
-    activity partition). Without this, such a container's rows fall through
-    to the generic ranked-graph layout, which inserts a full
-    ``column_gap``/``row_gap`` between "siblings" that have no edges between
-    them -- rows that should be flush end up floating apart with dead space,
-    and their own border-line decorations (drawn flush against the row's own
-    edges) visibly stop short of the next row instead of meeting it.
-
-    Records ``extra['child_layout']='stack'`` and the title-band ``start_size``
-    so the container layout stacks their children tightly (matching draw.io)
-    instead of laying them out as free graph nodes. ``childLayout``/``startSize``
-    are generic draw.io style primitives, so this stays notation-agnostic.
-    """
-    children_of: dict[str, list[Node]] = {}
-    for node in nodes:
-        if node.parent_id is not None:
-            children_of.setdefault(node.parent_id, []).append(node)
-    for node in nodes:
-        tokens = parse_style(style_of(node.type, node.variant))
-        if tokens.get("childLayout") not in _STACKING_CHILD_LAYOUTS:
-            continue
-        band_left = (
-            tokens.get("horizontal") == "0" and tokens.get("horizontalStack") != "1"
-        )
-        if band_left:
-            # Title band down the left side (a BPMN pool's usual layout).
-            node.extra.setdefault("start_side", "left")
-        free = band_left and _holds_free_children(
-            children_of.get(node.id, []), style_of
-        )
-        node.extra.setdefault("child_layout", "free" if free else "stack")
-        if "start_size" not in node.extra:
-            node.extra["start_size"] = float(tokens.get("startSize") or 0)
-
-
-def _holds_free_children(
-    children: list[Node], style_of: Callable[[str, int], str]
-) -> bool:
-    """Whether a left-banded stacking container holds anything but bands.
-
-    A pool stacks its lanes, but a pool WITHOUT lanes holds the process
-    itself -- tasks, events, gateways -- which must be laid out as a flow
-    beside the title band, not stacked into full-width rows. The generator
-    then drops the shape's ``childLayout`` so draw.io does not re-stack them
-    on the first edit.
-    """
-    return any(
-        not _is_swimlane(parse_style(style_of(c.type, c.variant))) for c in children
-    )
-
-
-def _align_stacked_bands(nodes: list[Node]) -> None:
-    """Give top-level left-banded containers stacked in one column one width.
-
-    BPMN draws the pools of a collaboration as equally wide bands; process
-    layout stacks them but sizes each to its own content.
-    """
-    columns: dict[float, list[Node]] = {}
-    for node in nodes:
-        if node.parent_id is None and node.extra.get("start_side") == "left":
-            columns.setdefault(node.x, []).append(node)
-    for column in columns.values():
-        if len(column) < 2:
-            continue
-        width = max(node.width for node in column)
-        for node in column:
-            node.width = width
-
-
-def _anchor_cross_container_flows(
-    nodes: list[Node], edges: list[Edge], edge_types: frozenset[str]
-) -> None:
-    """Run unranked flows between stacked containers straight up or down.
-
-    Such a flow (a BPMN message flow between pools) is left to draw.io's
-    router, which otherwise picks whichever sides it likes -- often a side
-    edge, running along the sequence flow. Leaving the bottom of the upper
-    shape and entering the top of the lower one keeps it vertical. An anchor
-    the source already set wins.
-    """
-    if not edge_types:
-        return
-    boxes = absolute_node_boxes(nodes)
-    for edge in edges:
-        if edge.type not in edge_types or edge.source_anchor or edge.target_anchor:
-            continue
-        source, target = boxes.get(edge.source_id), boxes.get(edge.target_id)
-        if source is None or target is None:
-            continue
-        if target[1] >= source[1] + source[3]:
-            edge.source_anchor, edge.target_anchor = Anchor(0.5, 1), Anchor(0.5, 0)
-        elif source[1] >= target[1] + target[3]:
-            edge.source_anchor, edge.target_anchor = Anchor(0.5, 0), Anchor(0.5, 1)
-
-
-def _annotate_rotated_label_sizing(
-    nodes: list[Node], style_of: Callable[[str, int], str]
-) -> None:
-    """Ensure a swimlane/pool container is long enough to fit its OWN title
-    on one line.
-
-    draw.io's ``swimlane`` shape draws its title in a narrow ``startSize``
-    band; when the container is too short along the title's reading axis,
-    ``whiteSpace=wrap`` breaks it into sub-lines that don't fit the band's
-    thickness and render as overlapping text. Setting a ``min_width``/
-    ``min_height`` hint (consumed by ``_grow_parent_to_fit_children``) keeps
-    the container at least as long as its own label needs, independent of
-    how much room its children require. ``horizontal=0`` rotates the title
-    onto the left edge (reading along the container's height); otherwise it
-    reads normally along the width. Notation-agnostic: any library's
-    swimlane-shaped container benefits identically.
-    """
-    for node in nodes:
-        if not node.label:
-            continue
-        tokens = parse_style(style_of(node.type, node.variant))
-        if not _is_swimlane(tokens):
-            continue
-        required = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
-        axis = "min_height" if tokens.get("horizontal") == "0" else "min_width"
-        node.extra.setdefault(axis, required)
-
-
-def _annotate_outside_labels(
-    nodes: list[Node], style_of: Callable[[str, int], str]
-) -> None:
-    """Record how much width a label drawn outside its shape takes up.
-
-    A ``labelPosition=right`` shape (e.g. a BPMN text annotation's bracket,
-    its text to the right) reaches past its geometry by the text's width
-    (``extra['outside_label_width']``); a ``verticalLabelPosition=bottom``
-    shape (a data object, an event) is as wide as the wider of itself and
-    its caption (``extra['label_width']``). Layout uses both to keep a
-    neighbour off the text. Notation-agnostic: keyed on the style tokens.
-    """
-    for node in nodes:
-        if not node.label:
-            continue
-        tokens = parse_style(style_of(node.type, node.variant))
-        text = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
-        if tokens.get("labelPosition") == "right":
-            node.extra.setdefault("outside_label_width", text)
-        elif tokens.get("verticalLabelPosition") == "bottom":
-            node.extra.setdefault("label_width", text)
-
-
 def _annotate_type_padding(nodes: list[Node], styles: StyleProvider) -> None:
     """Inject per-type extra inner padding from the override config.
 
@@ -1134,9 +910,7 @@ def convert(
     style_of = create_style_resolver(styles=styles, registries=registries)
     style_provider = create_style_provider(registries, styles)
     for page_doc, _page_src in pages:
-        _annotate_stack_containers(page_doc.nodes, style_of)
-        _annotate_rotated_label_sizing(page_doc.nodes, style_of)
-        _annotate_outside_labels(page_doc.nodes, style_of)
+        annotate_style_hints(page_doc.nodes, style_of)
         # Palette/golden pages render verbatim — no type-level padding overrides.
         if page_doc.diagram.mode != PALETTE_MODE:
             _annotate_type_padding(page_doc.nodes, style_provider)

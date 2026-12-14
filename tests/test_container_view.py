@@ -290,6 +290,9 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
             "BORDER_ATTACHED_KEY", "Edge", "GeometryPoint", "Node",
         },
     },
+    "layout/hints.py": {
+        "mdg_drawio.contracts": {"ROTATED_LABEL_PADDING", "Anchor", "parse_style"},
+    },
     "layout/config.py": {
         "mdg_drawio.contracts": {
             "DEFAULT_MARGIN_X", "DEFAULT_MARGIN_Y",

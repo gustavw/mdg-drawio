@@ -25,6 +25,7 @@ Verification traceability is coverage-derived via `make verification`.
 | Layout Engine | Config | `layout/config.py` |
 | Layout Engine | Container Layout | `layout/_container_layout.py` |
 | Layout Engine | LayeredLayout | `layout/layered.py` |
+| Layout Engine | Layout Hints | `layout/hints.py` |
 | Layout Engine | PaletteLayout | `layout/palette.py` |
 | Layout Engine | ProcessLayout | `layout/process.py` |
 | Layout Engine | SequenceLayout | `layout/sequence.py` |

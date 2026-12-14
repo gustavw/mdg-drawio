@@ -29,6 +29,7 @@ from ._types import (
     Waypoint,
 )
 from .config import Config, ShapeScalingConfig, resolve_page_size
+from .hints import annotate_style_hints, finish_page_layout
 from .layered import padding_dict
 from .size_resolver import create_size_resolver, create_style_resolver, scale_node_sizes
 
@@ -68,12 +69,14 @@ __all__ = [
     "SizeResolver",
     "Waypoint",
     "absolute_node_boxes",
+    "annotate_style_hints",
     "build_parent_map",
     "create_size_resolver",
     "create_style_resolver",
     "detach_border_children",
     "dispatch_layout",
     "estimate_text_width",
+    "finish_page_layout",
     "modes",
     "padding_dict",
     "reattach_border_children",
