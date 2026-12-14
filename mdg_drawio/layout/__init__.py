@@ -11,15 +11,17 @@ consumers import from here, never from submodules.
 from __future__ import annotations
 
 from . import layered, palette, process, sequence
-from ._container_layout import (
+from ._border import (
     BorderDetachment,
+    detach_border_children,
+    reattach_border_children,
+)
+from ._container_layout import (
     absolute_node_boxes,
     build_parent_map,
-    detach_border_children,
-    estimate_text_width,
-    reattach_border_children,
     regrow_containers_to_fit_children,
 )
+from ._text_metrics import estimate_text_width
 from ._types import (
     BaseLayout,
     Edge,

@@ -89,7 +89,11 @@ c4.System_Boundary(drawiogen_co, "mdg-drawio"):
       c4.Component(types_co, "Types & BaseLayout", "Abstract base and shared dataclasses. BaseLayout ABC, Result, SizeResolver protocol, Waypoint alias (= GeometryPoint). Node and Edge imported from contracts.", technology="Python (ABC)")
       c4.Component(config_co, "Config", "Notation-adjustable layout parameters. Config dataclass carries margins, gaps, direction, aspect ratio. resolve_page_size() turns content extents into page dimensions.", technology="Python (dataclasses)")
       c4.Component(size_resolver_co, "Size Resolver", "Concrete SizeResolver: create_size_resolver() maps node type strings to (width, height) via pre-loaded registry/style data with defaults fallback.", technology="Python (Protocol)")
-      c4.Component(container_co, "Container Layout", "Parent/child boundary resolution via parent_id. apply_container_layout() lays out container interiors. absolute_node_boxes() maps page-frame positions. estimate_text_width() for label sizing.", technology="Python")
+      c4.Component(container_co, "Container Layout", "Parent/child boundary resolution via parent_id. apply_container_layout() lays out container interiors. absolute_node_boxes() maps page-frame positions.", technology="Python")
+      c4.Component(ranking_co, "Sibling Ranking", "Orders a container's children along the flow: cycle breaking, topological ranks, one rank scale shared by sibling containers.", technology="Python")
+      c4.Component(stack_co, "Stack Rows", "Stacked children as draw.io's stackLayout draws them: rows fill the parent's width below its title band.", technology="Python")
+      c4.Component(border_co, "Border Children", "Children on their parent's border (BPMN boundary events): out of the layout run, then placed on the host's edge.", technology="Python")
+      c4.Component(text_metrics_co, "Text Metrics", "estimate_text_width(): label widths from per-character Helvetica metrics, for every text-driven size.", technology="Python")
       c4.Component(hints_co, "Layout Hints", "Style-derived layout hints before layout (stacking containers, swimlane titles, outside labels) and the page's final fit after it (container re-fit, stacked-band widths, cross-container flow anchors, page size). Keys on draw.io style tokens only.", technology="Python")
       c4.Component(layered_co, "LayeredLayout", "Sugiyama-style layered graph layout. Longest-path ranking, barycenter sweep, orthogonal 3-segment edge routing.", technology="Python (Sugiyama)")
       c4.Component(process_co, "ProcessLayout", "Left-to-right process flow layout. Wraps LayeredLayout with direction=LR. Supports rank-excluded nodes.", technology="Python")
@@ -157,7 +161,7 @@ c4.Rel(types_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(container_co, types_co, "Uses layout types", description="")
 c4.Rel(size_resolver_co, types_co, "Uses layout types", description="")
 c4.Rel(size_resolver_co, config_co, "Uses layout config", description="")
-c4.Rel(size_resolver_co, container_co, "Reuses text sizing", description="")
+c4.Rel(size_resolver_co, text_metrics_co, "Reuses text sizing", description="")
 c4.Rel(size_resolver_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(layered_co, types_co, "Implements BaseLayout", description="")
 c4.Rel(layered_co, config_co, "Uses layout config", description="")
@@ -238,6 +242,10 @@ trace config_co -> code.layout_config : realized-by
 trace hints_co -> code.layout_hints : realized-by
 trace constants_contract_co -> code.contracts_constants : realized-by
 trace container_co -> code.layout__container_layout : realized-by
+trace ranking_co -> code.layout__ranking : realized-by
+trace stack_co -> code.layout__stack : realized-by
+trace border_co -> code.layout__border : realized-by
+trace text_metrics_co -> code.layout__text_metrics : realized-by
 trace dsl_engine_co -> code.notation__core_dsl_engine : realized-by
 trace engine_convert_co -> code.engine_convert : realized-by
 trace engine_derive_co -> code.engine_derive : realized-by

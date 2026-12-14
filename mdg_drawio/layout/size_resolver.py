@@ -22,7 +22,7 @@ from mdg_drawio.contracts import (
     page_links_count_text,
 )
 
-from ._container_layout import estimate_text_width
+from ._text_metrics import estimate_text_width
 from ._types import Node, SizeResolver
 from .config import Config, ShapeScalingConfig
 

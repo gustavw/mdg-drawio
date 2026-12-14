@@ -94,7 +94,7 @@ ROTATED_LABEL_PADDING = 16.0
 # `text_sizing` (library parameters) and per-shape `text_sizing` entries.
 
 # Character-width estimates deliberately do NOT live here: they are read by
-# ``layout/_container_layout.estimate_text_width`` and nothing else, so they
+# ``layout/_text_metrics.estimate_text_width`` and nothing else, so they
 # stay named next to that algorithm. Duplicating them here once produced two
 # sets of values that disagreed (the copies here were also misnamed -- 6.5 is
 # the AVERAGE character width, not the narrow one) with nothing importing

@@ -87,6 +87,17 @@ def fill_missing_sizes(nodes: list[Node], size_of: SizeResolver) -> None:
             node.height = height
 
 
+@dataclass(frozen=True)
+class ContainerLayoutOptions:
+    """Shared settings for parent-relative container layout."""
+
+    direction: str
+    rank_gap: float
+    column_gap: float
+    default_padding: dict[str, float]
+    grid: bool = False
+
+
 class BaseLayout(ABC):
     """Canonical base for every layout mode.
 

@@ -16,11 +16,8 @@ from dataclasses import replace
 
 from mdg_drawio.contracts import DEFAULT_PAGE_HEIGHT, DEFAULT_PAGE_WIDTH, Anchor
 
-from ._container_layout import (
-    absolute_node_boxes,
-    apply_container_layout,
-    break_cycles,
-)
+from ._container_layout import absolute_node_boxes, apply_container_layout
+from ._ranking import break_cycles
 from ._types import (
     BaseLayout,
     Edge,

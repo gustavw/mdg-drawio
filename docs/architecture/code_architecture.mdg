@@ -39,6 +39,8 @@ uml.Package(generator, "Generator"):
     uml.Package(xml_utils_co, "XML Utils"):
         uml.Class(generator_xml_utils, "xml_utils")
 uml.Package(layout, "Layout Engine"):
+    uml.Package(border_co, "Border Children"):
+        uml.Class(layout__border, "_border")
     uml.Package(config_co, "Config"):
         uml.Class(layout_config, "config")
     uml.Package(container_co, "Container Layout"):
@@ -51,10 +53,16 @@ uml.Package(layout, "Layout Engine"):
         uml.Class(layout_palette, "palette")
     uml.Package(process_co, "ProcessLayout"):
         uml.Class(layout_process, "process")
+    uml.Package(ranking_co, "Sibling Ranking"):
+        uml.Class(layout__ranking, "_ranking")
     uml.Package(sequence_co, "SequenceLayout"):
         uml.Class(layout_sequence, "sequence")
     uml.Package(size_resolver_co, "Size Resolver"):
         uml.Class(layout_size_resolver, "size_resolver")
+    uml.Package(stack_co, "Stack Rows"):
+        uml.Class(layout__stack, "_stack")
+    uml.Package(text_metrics_co, "Text Metrics"):
+        uml.Class(layout__text_metrics, "_text_metrics")
     uml.Package(types_co, "Types & BaseLayout"):
         uml.Class(layout__types, "_types")
         uml.Class(layout_layout, "layout")
@@ -120,17 +128,26 @@ uml.Dependency(generator_generator, generator_style_provider)
 uml.Dependency(generator_generator, generator_xml_utils)
 uml.Dependency(generator_overlay, contracts)
 uml.Dependency(generator_style_provider, contracts)
+uml.Dependency(layout__border, layout__container_layout)
+uml.Dependency(layout__border, layout__types)
+uml.Dependency(layout__container_layout, layout__ranking)
+uml.Dependency(layout__container_layout, layout__stack)
 uml.Dependency(layout__container_layout, layout__types)
+uml.Dependency(layout__ranking, layout__types)
+uml.Dependency(layout__stack, layout__text_metrics)
+uml.Dependency(layout__stack, layout__types)
 uml.Dependency(layout__types, contracts)
 uml.Dependency(layout__types, layout_config)
 uml.Dependency(layout_config, contracts)
 uml.Dependency(layout_hints, contracts)
 uml.Dependency(layout_hints, layout__container_layout)
+uml.Dependency(layout_hints, layout__text_metrics)
 uml.Dependency(layout_hints, layout__types)
 uml.Dependency(layout_hints, layout_config)
 uml.Dependency(layout_hints, layout_layered)
 uml.Dependency(layout_layered, contracts)
 uml.Dependency(layout_layered, layout__container_layout)
+uml.Dependency(layout_layered, layout__ranking)
 uml.Dependency(layout_layered, layout__types)
 uml.Dependency(layout_layered, layout_config)
 uml.Dependency(layout_layout, layout__types)
@@ -145,7 +162,7 @@ uml.Dependency(layout_sequence, contracts)
 uml.Dependency(layout_sequence, layout__types)
 uml.Dependency(layout_sequence, layout_config)
 uml.Dependency(layout_size_resolver, contracts)
-uml.Dependency(layout_size_resolver, layout__container_layout)
+uml.Dependency(layout_size_resolver, layout__text_metrics)
 uml.Dependency(layout_size_resolver, layout__types)
 uml.Dependency(layout_size_resolver, layout_config)
 uml.Dependency(markup__to_html, markup__inline)

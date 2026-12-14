@@ -67,6 +67,10 @@ MODULE_TO_LABEL: dict[str, str] = {
     "contracts/constants.py": "Constants",
     "contracts/style.py": "Style Strings",
     "layout/hints.py": "Layout Hints",
+    "layout/_ranking.py": "Sibling Ranking",
+    "layout/_stack.py": "Stack Rows",
+    "layout/_border.py": "Border Children",
+    "layout/_text_metrics.py": "Text Metrics",
     "generator/generator.py": "generate()",
     "generator/style_provider.py": "Style Provider",
     "generator/overlay.py": "Overlay",
@@ -176,7 +180,10 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # layered.
     # +2: generator_style_provider -> contracts; generator_generator ->
     # generator_style_provider.
-    "Code": 86,
+    # +9: _container_layout's split (ranking, stack, border, text metrics):
+    # their own imports of _types/_text_metrics/_container_layout plus the
+    # importers now pointing at them.
+    "Code": 95,
 }
 
 CONTEXT_RELATION_TYPES: set[str] = {

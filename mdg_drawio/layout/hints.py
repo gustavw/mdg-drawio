@@ -29,9 +29,9 @@ from mdg_drawio.contracts import (
 
 from ._container_layout import (
     absolute_node_boxes,
-    estimate_text_width,
     regrow_containers_to_fit_children,
 )
+from ._text_metrics import estimate_text_width
 from ._types import COMPOUND_ROW_KEY, CompoundRow, Edge, Node
 from .config import Config, resolve_page_size
 from .layered import padding_dict

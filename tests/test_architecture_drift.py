@@ -273,8 +273,6 @@ _MAX_MODULE_LINES = 800
 # not grow; lower the number when one shrinks, drop it when it fits.
 _OVERSIZED_MODULES = {
     "generator/generator.py": 882,
-    "layout/_container_layout.py": 1343,
-    "layout/layered.py": 802,
     "notation/_core/dsl_engine.py": 1522,
     "reverse/merge.py": 1600,
 }

@@ -23,6 +23,7 @@ Verification traceability is coverage-derived via `make verification`.
 | Generator | Style Provider | `generator/style_provider.py` |
 | Generator | XML Utils | `generator/xml_utils.py` |
 | Generator | generate() | `generator/generator.py` |
+| Layout Engine | Border Children | `layout/_border.py` |
 | Layout Engine | Config | `layout/config.py` |
 | Layout Engine | Container Layout | `layout/_container_layout.py` |
 | Layout Engine | LayeredLayout | `layout/layered.py` |
@@ -30,7 +31,10 @@ Verification traceability is coverage-derived via `make verification`.
 | Layout Engine | PaletteLayout | `layout/palette.py` |
 | Layout Engine | ProcessLayout | `layout/process.py` |
 | Layout Engine | SequenceLayout | `layout/sequence.py` |
+| Layout Engine | Sibling Ranking | `layout/_ranking.py` |
 | Layout Engine | Size Resolver | `layout/size_resolver.py` |
+| Layout Engine | Stack Rows | `layout/_stack.py` |
+| Layout Engine | Text Metrics | `layout/_text_metrics.py` |
 | Layout Engine | Types & BaseLayout | `layout/_types.py`<br>`layout/layout.py` |
 | Markup Conversion | HTML to Markdown | `markup/_to_markdown.py` |
 | Markup Conversion | Inline Conversion | `markup/_inline.py` |
