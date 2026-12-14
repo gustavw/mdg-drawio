@@ -272,12 +272,15 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
             "derived_edge_id",
             "index_shapes_by_function",
             "page_links_html",
+            "StyleValue", "format_style", "merge_style", "parse_style",
+            "remove_style_keys", "style_value",
         },
     },
     "generator/overlay.py": {
         "mdg_drawio.contracts": {
             "PAGE_CELL_ID", "ROOT_CELL_ID",
             "EdgeAnchorOverlay", "GeometryOverlay",
+            "parse_style",
         },
     },
 

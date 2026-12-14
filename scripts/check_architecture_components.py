@@ -65,6 +65,7 @@ MODULE_TO_LABEL: dict[str, str] = {
     "engine/validate.py": "XML Validation",
     "contracts/models.py": "Models",
     "contracts/constants.py": "Constants",
+    "contracts/style.py": "Style Strings",
     "generator/generator.py": "generate()",
     "generator/overlay.py": "Overlay",
     "generator/xml_utils.py": "XML Utils",
@@ -161,10 +162,13 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # reverse_derive_co -> contracts_co_boundary.
     # +2: the BPMN Rules component (notation/bpmn2/rules.py) reads the
     # registry and uses contracts.
-    "Component": 84,
+    # +2: reverse/scoring.py and reverse/fixtures.py tokenise styles with
+    # the shared contracts style helpers.
+    "Component": 86,
     # +1: the same import on the Code page.
     # +2: notation_bpmn2_rules -> contracts / notation__core_registry.
-    "Code": 77,
+    # +2: reverse_scoring / reverse_fixtures -> contracts.
+    "Code": 79,
 }
 
 CONTEXT_RELATION_TYPES: set[str] = {

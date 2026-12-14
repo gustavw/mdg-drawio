@@ -14,6 +14,7 @@ from mdg_drawio.contracts import (
     ROOT_CELL_ID,
     EdgeAnchorOverlay,
     GeometryOverlay,
+    parse_style,
 )
 
 _ANCHOR_STYLE_KEYS = frozenset({"exitX", "exitY", "entryX", "entryY"})
@@ -63,16 +64,11 @@ def _read_cell_geometry(
 
 def _read_cell_style_overrides(cell: ET.Element) -> dict[str, str]:
     """Read the preserved-key subset of a vertex cell's style string."""
-    style = cell.get("style", "")
-    overrides: dict[str, str] = {}
-    for token in style.split(";"):
-        token = token.strip()
-        if not token or "=" not in token:
-            continue
-        key, _, value = token.partition("=")
-        if key in _PRESERVED_NODE_STYLE_KEYS:
-            overrides[key] = value
-    return overrides
+    return {
+        key: value
+        for key, value in parse_style(cell.get("style", "")).items()
+        if key in _PRESERVED_NODE_STYLE_KEYS and value is not None
+    }
 
 
 def _read_edge_waypoints(cell: ET.Element) -> list[tuple[float, float]]:
@@ -105,15 +101,11 @@ def _read_edge_anchors(
     """
     if cell.get("edge") != "1":
         return None
-    style = cell.get("style", "")
-    anchors: dict[str, str] = {}
-    for token in style.split(";"):
-        token = token.strip()
-        if not token or "=" not in token:
-            continue
-        key, _, value = token.partition("=")
-        if key in _ANCHOR_STYLE_KEYS:
-            anchors[key] = value
+    anchors = {
+        key: value
+        for key, value in parse_style(cell.get("style", "")).items()
+        if key in _ANCHOR_STYLE_KEYS and value is not None
+    }
 
     waypoints = _read_edge_waypoints(cell)
     source = cell.get("source", "")

@@ -36,6 +36,7 @@ from mdg_drawio.contracts import (
     Anchor,
     PageLink,
     page_diagram_id,
+    parse_style,
 )
 from mdg_drawio.generator import (
     Document,
@@ -876,10 +877,13 @@ def _normalize_pages(
 # ---------------------------------------------------------------------------
 
 
-_START_SIZE_RE = re.compile(r"startSize=(\d+)")
+_STACKING_CHILD_LAYOUTS = frozenset({"stackLayout", "tableLayout"})
 
 
-_STACKING_CHILD_LAYOUTS = ("childLayout=stackLayout", "childLayout=tableLayout")
+def _is_swimlane(tokens: dict[str, str | None]) -> bool:
+    """Whether a parsed style draws draw.io's swimlane shape (the bare
+    ``swimlane`` shorthand or ``shape=swimlane``)."""
+    return "swimlane" in tokens or tokens.get("shape") == "swimlane"
 
 
 def _annotate_stack_containers(
@@ -909,12 +913,9 @@ def _annotate_stack_containers(
         if node.parent_id is not None:
             children_of.setdefault(node.parent_id, []).append(node)
     for node in nodes:
-        style = style_of(node.type, node.variant)
-        if not any(marker in style for marker in _STACKING_CHILD_LAYOUTS):
+        tokens = parse_style(style_of(node.type, node.variant))
+        if tokens.get("childLayout") not in _STACKING_CHILD_LAYOUTS:
             continue
-        tokens = dict(
-            part.split("=", 1) for part in style.split(";") if "=" in part
-        )
         band_left = (
             tokens.get("horizontal") == "0" and tokens.get("horizontalStack") != "1"
         )
@@ -926,8 +927,7 @@ def _annotate_stack_containers(
         )
         node.extra.setdefault("child_layout", "free" if free else "stack")
         if "start_size" not in node.extra:
-            match = _START_SIZE_RE.search(style)
-            node.extra["start_size"] = float(match.group(1)) if match else 0.0
+            node.extra["start_size"] = float(tokens.get("startSize") or 0)
 
 
 def _holds_free_children(
@@ -941,7 +941,9 @@ def _holds_free_children(
     then drops the shape's ``childLayout`` so draw.io does not re-stack them
     on the first edit.
     """
-    return any("swimlane" not in style_of(c.type, c.variant) for c in children)
+    return any(
+        not _is_swimlane(parse_style(style_of(c.type, c.variant))) for c in children
+    )
 
 
 def _align_stacked_bands(nodes: list[Node]) -> None:
@@ -1008,11 +1010,11 @@ def _annotate_rotated_label_sizing(
     for node in nodes:
         if not node.label:
             continue
-        style = style_of(node.type, node.variant)
-        if "swimlane" not in style:
+        tokens = parse_style(style_of(node.type, node.variant))
+        if not _is_swimlane(tokens):
             continue
         required = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
-        axis = "min_height" if "horizontal=0" in style else "min_width"
+        axis = "min_height" if tokens.get("horizontal") == "0" else "min_width"
         node.extra.setdefault(axis, required)
 
 
@@ -1031,11 +1033,11 @@ def _annotate_outside_labels(
     for node in nodes:
         if not node.label:
             continue
-        style = style_of(node.type, node.variant)
+        tokens = parse_style(style_of(node.type, node.variant))
         text = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
-        if "labelPosition=right" in style:
+        if tokens.get("labelPosition") == "right":
             node.extra.setdefault("outside_label_width", text)
-        elif "verticalLabelPosition=bottom" in style:
+        elif tokens.get("verticalLabelPosition") == "bottom":
             node.extra.setdefault("label_width", text)
 
 

@@ -83,6 +83,7 @@ c4.System_Boundary(drawiogen_co, "mdg-drawio"):
   c4.Container_Boundary(contracts_co_boundary, "Contracts"):
       c4.Component(models_contract_co, "Models", "Shared dataclasses: Diagram, Node, Edge, Document, MultiPageDocument, GeometryPoint, Anchor, BoundaryPadding, ChildCell, NodeChildCell, GeometryChild, GeometryOverlay, EdgeAnchorOverlay, Patch. Zero project imports. Lives in contracts/models.py.", technology="Python (dataclasses)")
       c4.Component(constants_contract_co, "Constants", "Shared values: DEFAULT_NODE_WIDTH, PAGE_CELL_ID, CANVAS_DX, ROOT_CELL_ID, layout defaults, C4 scaler defaults, DSL parser constants. Zero project imports. Lives in contracts/constants.py.", technology="Python")
+      c4.Component(style_contract_co, "Style Strings", "The one draw.io style-string parser and writer: parse_style, format_style, merge_style, remove_style_keys, style_value. Zero project imports. Lives in contracts/style.py.", technology="Python")
 
   c4.Container_Boundary(layout_co_boundary, "Layout Engine"):
       c4.Component(types_co, "Types & BaseLayout", "Abstract base and shared dataclasses. BaseLayout ABC, Result, SizeResolver protocol, Waypoint alias (= GeometryPoint). Node and Edge imported from contracts.", technology="Python (ABC)")
@@ -213,6 +214,8 @@ c4.Rel(reverse_sync_cli_co, reverse_naming_co, "Assigns semantic node ids", desc
 c4.Rel(reverse_sync_cli_co, reverse_style_index_co, "Loads the style index", description="")
 c4.Rel(reverse_fixtures_co, reverse_derive_co, "Feeds synthesized cells through derive()", description="")
 c4.Rel(reverse_fixtures_co, reverse_style_index_co, "Draws shapes from the style index", description="")
+c4.Rel(reverse_fixtures_co, contracts_co_boundary, "Perturbs styles with merge_style", description="")
+c4.Rel(reverse_scoring_co, contracts_co_boundary, "Tokenises styles with parse_style", description="")
 c4.Rel(markup_to_html_co, markup_inline_co, "Converts inline spans within each block", description="")
 c4.Rel(markup_to_markdown_co, markup_inline_co, "Converts inline markup within each block", description="")
 
@@ -240,6 +243,7 @@ trace engine_validate_co -> code.engine_validate : realized-by
 trace generate_co -> code.generator_generator : realized-by
 trace layered_co -> code.layout_layered : realized-by
 trace models_contract_co -> code.contracts_models : realized-by
+trace style_contract_co -> code.contracts_style : realized-by
 trace normalize_co -> code.notation__core_normalize : realized-by
 trace overlay_co -> code.generator_overlay : realized-by
 trace palette_co -> code.notation__core_palette : realized-by

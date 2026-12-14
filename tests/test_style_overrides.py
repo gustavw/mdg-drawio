@@ -14,7 +14,14 @@ import pytest
 
 import mdg_drawio.generator.generator as gen
 import mdg_drawio.layout._container_layout as clayout
-from mdg_drawio.contracts import PALETTE_MODE, Diagram, Document, Edge, Node
+from mdg_drawio.contracts import (
+    PALETTE_MODE,
+    Diagram,
+    Document,
+    Edge,
+    Node,
+    merge_style,
+)
 from mdg_drawio.engine.convert import _annotate_type_padding
 from mdg_drawio.generator import create_style_provider, generate
 
@@ -44,7 +51,7 @@ def test_committed_config_pins_uml_package_top_left() -> None:
     }
     base = "shape=folder;fontStyle=1;tabPosition=left;html=1;whiteSpace=wrap;"
     corrections = provider.style_corrections("uml.Package")
-    result = _tokens(gen._apply_corrections(base, corrections))
+    result = _tokens(merge_style(base, corrections))
     assert result["align"] == "left"
     assert result["verticalAlign"] == "top"
 
@@ -61,7 +68,7 @@ def test_override_replaces_an_existing_token() -> None:
     """An override for an attribute already in the base replaces it cleanly."""
     provider = _provider({"uml.Class": {"style": {"align": "left"}}})
     corrections = provider.style_corrections("uml.Class")
-    result = gen._apply_corrections(
+    result = merge_style(
         "swimlane;align=center;verticalAlign=top;", corrections
     )
 
@@ -74,7 +81,7 @@ def test_null_value_deletes_a_token() -> None:
     """A ``null`` override value removes the attribute from the base style."""
     provider = _provider({"x.Widget": {"style": {"collapsible": None}}})
     corrections = provider.style_corrections("x.Widget")
-    result = gen._apply_corrections("swimlane;collapsible=1;html=1;", corrections)
+    result = merge_style("swimlane;collapsible=1;html=1;", corrections)
 
     assert "collapsible" not in result
     assert "swimlane" in result and "html=1" in result
@@ -84,7 +91,7 @@ def test_untargeted_type_is_unchanged() -> None:
     provider = _provider({"uml.Package": {"style": {"align": "left"}}})
     base = "swimlane;align=center;verticalAlign=top;"
 
-    assert gen._apply_corrections(base, provider.style_corrections("uml.Class")) == base
+    assert merge_style(base, provider.style_corrections("uml.Class")) == base
 
 
 def test_mechanism_is_notation_agnostic() -> None:
@@ -92,7 +99,7 @@ def test_mechanism_is_notation_agnostic() -> None:
     provider = _provider(
         {"c4.Container": {"style": {"align": "left"}, "padding": {"top": 12}}}
     )
-    result = gen._apply_corrections(
+    result = merge_style(
         "rounded=1;align=center;", provider.style_corrections("c4.Container")
     )
 
@@ -121,11 +128,13 @@ def test_non_palette_mode_applies_style_overrides() -> None:
     assert "align=left" in generate(doc, provider)
 
 
-def test_has_alignment_tokens_detects_align_or_vertical_align() -> None:
-    assert gen._has_alignment_tokens("align=left;verticalAlign=top;")
-    assert gen._has_alignment_tokens("rounded=1;align=center;")
-    assert gen._has_alignment_tokens("rounded=1;verticalAlign=bottom;")
-    assert not gen._has_alignment_tokens("rounded=1;whiteSpace=wrap;")
+def test_container_label_position_keeps_a_style_that_aligns_itself() -> None:
+    for style in (
+        "align=left;verticalAlign=top;",
+        "rounded=1;align=center;",
+        "rounded=1;verticalAlign=bottom;",
+    ):
+        assert gen._apply_container_label_position(style) == style
 
 
 def test_apply_container_label_position_appends_top_left_tokens() -> None:

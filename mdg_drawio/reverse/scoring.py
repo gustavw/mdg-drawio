@@ -28,6 +28,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from mdg_drawio.contracts import parse_style as parse_style_tokens
+
 # Tokens whose *key* is inherently shape-defining even though it takes a value.
 # ``startArrow``/``endArrow`` are here, not in the generic structural bucket,
 # because for edge shapes they play ``shape=``'s role: the same style is
@@ -126,21 +128,15 @@ def parse_style(style: str) -> dict[str, object]:
     form and keep the literal ``shape`` key.
     """
     tokens: dict[str, object] = {}
-    for raw in style.split(";"):
-        tok = raw.strip()
-        if not tok:
+    for key, value in parse_style_tokens(style).items():
+        if value is None:
+            tokens[key] = BARE
+        elif key in IGNORED_KEYS:
             continue
-        if "=" in tok:
-            key, value = tok.split("=", 1)
-            key, value = key.strip(), value.strip()
-            if key in IGNORED_KEYS:
-                continue
-            if key == "shape" and "." not in value:
-                tokens[value] = BARE
-            else:
-                tokens[key] = value
+        elif key == "shape" and "." not in value:
+            tokens[value] = BARE
         else:
-            tokens[tok] = BARE
+            tokens[key] = value
     return tokens
 
 

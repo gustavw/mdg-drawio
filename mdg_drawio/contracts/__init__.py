@@ -71,6 +71,14 @@ from .models import (
     page_links_html,
     strip_page_links_html,
 )
+from .style import (
+    StyleValue,
+    format_style,
+    merge_style,
+    parse_style,
+    remove_style_keys,
+    style_value,
+)
 
 __all__ = [
     "A4_LANDSCAPE_HEIGHT",
@@ -127,11 +135,17 @@ __all__ = [
     "Node",
     "NodeChildCell",
     "PageLink",
+    "StyleValue",
     "derived_edge_id",
+    "format_style",
     "index_shapes_by_function",
+    "merge_style",
     "page_cell_link",
     "page_diagram_id",
     "page_links_count_text",
     "page_links_html",
+    "parse_style",
+    "remove_style_keys",
     "strip_page_links_html",
+    "style_value",
 ]

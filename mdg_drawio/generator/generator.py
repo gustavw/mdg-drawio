@@ -31,9 +31,15 @@ from mdg_drawio.contracts import (
     GeometryChild,
     Node,
     NodeChildCell,
+    StyleValue,
     derived_edge_id,
+    format_style,
     index_shapes_by_function,
+    merge_style,
     page_links_html,
+    parse_style,
+    remove_style_keys,
+    style_value,
 )
 
 from .xml_utils import to_string
@@ -122,39 +128,6 @@ def load_style_overrides() -> _TypeOverrides:
     }
 
 
-def _strip_style_tokens(style: str, tokens: set[str]) -> str:
-    """Remove style tokens matching *tokens* from the style string."""
-    parts = style.split(";")
-    kept = [p for p in parts if p.split("=", 1)[0] not in tokens]
-    return ";".join(kept)
-
-
-def _apply_corrections(style: str, corrections: dict[str, _StyleValue]) -> str:
-    """Merge type-level style overrides onto *style*.
-
-    Any attribute in *corrections* replaces its palette value (a ``null`` value
-    deletes it). Overridden tokens are stripped first so the result stays clean
-    rather than relying on draw.io's last-wins parsing.
-    """
-    if not corrections:
-        return style
-    stripped = _strip_style_tokens(style, set(corrections)).rstrip(";")
-    tokens = [f"{k}={v}" for k, v in corrections.items() if v is not None]
-    parts = [p for p in (stripped, *tokens) if p]
-    return ";".join(parts) + ";" if parts else ""
-
-
-def _has_alignment_tokens(style: str) -> bool:
-    """Whether *style* already sets its own ``align``/``verticalAlign``.
-
-    Checked against the fully-resolved style so a shape whose own palette
-    style already bakes in label positioning (e.g. ``c4.System_Boundary``'s
-    ``align=left;verticalAlign=bottom;``) is never double-styled.
-    """
-    tokens = {part.split("=", 1)[0] for part in style.split(";") if part}
-    return "align" in tokens or "verticalAlign" in tokens
-
-
 def _apply_container_label_position(style: str) -> str:
     """Pin a genuine container's label top-left, matching ArchiMate/draw.io's
     own nesting convention (a container's title sits top-left of its box).
@@ -163,10 +136,14 @@ def _apply_container_label_position(style: str) -> str:
     BPMN pool or lane) keeps draw.io's centred title: the text is rotated,
     so "top-left" would push it to the bottom of the band.
     """
-    if _has_alignment_tokens(style):
+    tokens = parse_style(style)
+    # Checked against the fully-resolved style so a shape whose own palette
+    # style already bakes in label positioning (e.g. ``c4.System_Boundary``'s
+    # ``align=left;verticalAlign=bottom;``) is never double-styled.
+    if "align" in tokens or "verticalAlign" in tokens:
         return style
-    tokens = dict(part.split("=", 1) for part in style.split(";") if "=" in part)
-    if tokens.get("horizontal") == "0" and "swimlane" in style:
+    swimlane = "swimlane" in tokens or tokens.get("shape") == "swimlane"
+    if tokens.get("horizontal") == "0" and swimlane:
         return style
     return (
         style.rstrip(";")
@@ -373,30 +350,6 @@ def _node_geometry(node: Node) -> tuple[float, float, float, float]:
     h = node.height or DEFAULT_NODE_HEIGHT
     return node.x or 0.0, node.y or 0.0, w, h
 
-def _style_tokens(overrides: dict[str, _StyleValue]) -> list[str]:
-    """Render a style-override mapping as draw.io style tokens.
-
-    A ``None`` value means a bare flag token (``rounded``) rather than a
-    ``key=value`` pair. The single source for this rendering — node styles,
-    edge styles and child-cell styles all went through their own copy of this
-    loop before, which is how they drifted apart on the empty-input case.
-    """
-    return [
-        key if value is None else f"{key}={value}"
-        for key, value in overrides.items()
-    ]
-
-
-def _tokens_to_style(tokens: list[str]) -> str:
-    """Join style tokens into a trailing-semicolon style string ("" if empty)."""
-    return ";".join(tokens) + ";" if tokens else ""
-
-
-def _style_token_set(style: str) -> set[str]:
-    """The ``key=value`` tokens of *style*, for an exact token test."""
-    return {token.strip() for token in style.split(";") if token.strip()}
-
-
 def _build_node_cell_attrs(
     node: Node,
     node_id: str,
@@ -414,27 +367,27 @@ def _build_node_cell_attrs(
     if node.style_overrides:
         # Strip any token the override also sets (e.g. a palette shape's own
         # align=) first, rather than relying on draw.io's last-wins parsing
-        # of a duplicated key -- same discipline as _apply_corrections.
-        full_style = _strip_style_tokens(full_style, set(node.style_overrides))
-        overrides = _tokens_to_style(_style_tokens(node.style_overrides))
+        # of a duplicated key -- same discipline as merge_style.
+        full_style = remove_style_keys(full_style, set(node.style_overrides))
+        overrides = format_style(node.style_overrides)
         full_style = (
             full_style.rstrip(";") + ";" + overrides if full_style else overrides
         )
     if node.extra.get("child_layout") == "free":
         # A stacking container laid out freely (a pool without lanes): drop
         # draw.io's own child layout so it does not re-stack the flow.
-        full_style = _apply_corrections(full_style, {"childLayout": None})
+        full_style = merge_style(full_style, {"childLayout": None})
     if isinstance(node.extra.get("dashed"), bool):
-        full_style = _apply_corrections(
+        full_style = merge_style(
             full_style, {"dashed": 1 if node.extra["dashed"] else None}
         )
     value = node.label if label is None else label
     if node.page_links:
         # The links are HTML in the label, which draw.io only reads as HTML
         # with html=1. A label that was plain text must then stay plain text.
-        if "html=1" not in _style_token_set(full_style):
+        if style_value(full_style, "html") != "1":
             value = escape(value).replace("\n", "<br>")
-            full_style = _apply_corrections(full_style, {"html": 1})
+            full_style = merge_style(full_style, {"html": 1})
         value += page_links_html(node.page_links)
 
     attrs: dict[str, str] = {
@@ -478,16 +431,9 @@ def _build_node_geometry(
         ET.SubElement(geometry, tag, child_attrs)
 
 
-def _style_string_to_overrides(style: str) -> dict[str, str | int | float | None]:
-    """Parse a raw draw.io style string into a style_overrides-shaped dict."""
-    overrides: dict[str, str | int | float | None] = {}
-    for token in style.split(";"):
-        token = token.strip()
-        if not token:
-            continue
-        key, sep, value = token.partition("=")
-        overrides[key] = value if sep else None
-    return overrides
+def _overrides_of(style: str) -> dict[str, StyleValue]:
+    """A raw style string as a ``style_overrides`` mapping."""
+    return dict(parse_style(style))
 
 
 def _child_geometry(
@@ -561,13 +507,13 @@ def _compound_row_override(
             label=str(node.extra.get("key", "")),
             geometry_attributes=key_geometry,
             geometry_children=key_geometry_children,
-            style_overrides=_style_string_to_overrides(key_cell.get("style", "")),
+            style_overrides=_overrides_of(key_cell.get("style", "")),
         ),
         NodeChildCell(
             label=node.label,
             geometry_attributes=text_geometry,
             geometry_children=text_geometry_children,
-            style_overrides=_style_string_to_overrides(text_cell.get("style", "")),
+            style_overrides=_overrides_of(text_cell.get("style", "")),
         ),
     ]
     row_style = str((entry or {}).get("style", ""))
@@ -585,7 +531,7 @@ def _compound_row_override(
         if (value := (entry or {}).get(key)) is not None
     }
     row_cell = NodeChildCell(
-        style_overrides=_style_string_to_overrides(row_style),
+        style_overrides=_overrides_of(row_style),
         geometry_attributes=row_geometry,
         child_cells=leaf_cells,
     )
@@ -606,7 +552,7 @@ def _append_node(mx_root: ET.Element, node: Node, ctx: _GenCtx) -> None:
         child_cells = node.child_cells
         outer_label = None
     if ctx.apply_overrides:
-        base_style = _apply_corrections(
+        base_style = merge_style(
             base_style, ctx.styles.style_corrections(node.type)
         )
     cell_attrs = _build_node_cell_attrs(
@@ -733,7 +679,7 @@ def _build_node_child_cell_attrs(
         cell_attrs.pop("value", None)
     cell_attrs.update(_non_null_attrs(child.cell_attributes))
 
-    style = _overrides_to_style(child.style_overrides)
+    style = format_style(child.style_overrides)
     if style:
         cell_attrs["style"] = style
     return cell_attrs
@@ -795,9 +741,9 @@ def _build_edge_style(edge: Edge, ctx: _GenCtx, variant: int) -> str:
     base_style = ctx.styles.resolve_edge_style(edge.type, variant)
     # Strip orthogonal routing tokens — only allowed for container edges
     # (or when a type-level correction below asks for them explicitly).
-    full_style = _strip_style_tokens(base_style, {"edgeStyle", "elbow"})
+    full_style = remove_style_keys(base_style, {"edgeStyle", "elbow"})
     if ctx.apply_overrides:
-        full_style = _apply_corrections(
+        full_style = merge_style(
             full_style, ctx.styles.style_corrections(edge.type)
         )
     if edge.source_id in ctx.border_ids:
@@ -986,7 +932,7 @@ def _edge_endpoint_label_cells(
         value = edge.extra.get(slot)
         if not value:
             continue
-        overrides = _style_string_to_overrides(str(template.get("style", "")))
+        overrides = _overrides_of(str(template.get("style", "")))
         if vertical_align:
             overrides["verticalAlign"] = vertical_align
         cells.append(
@@ -1023,7 +969,7 @@ def _append_edge_child(
         if value is not None:
             cell_attrs[key] = str(value)
 
-    style = _overrides_to_style(child.style_overrides)
+    style = format_style(child.style_overrides)
     if style:
         cell_attrs["style"] = style
 
@@ -1044,14 +990,15 @@ def _append_edge_child(
 
 def _style_overrides_for_edge(edge: Edge) -> str:
     """Build style override tokens for an edge."""
-    tokens = _style_tokens(edge.style_overrides)
-    anchor_tokens = _anchor_tokens("exit", edge.source_anchor)
-    if anchor_tokens:
-        tokens.append(anchor_tokens)
-    anchor_tokens = _anchor_tokens("entry", edge.target_anchor)
-    if anchor_tokens:
-        tokens.append(anchor_tokens)
-    return _tokens_to_style(tokens)
+    anchors = [
+        tokens
+        for tokens in (
+            _anchor_tokens("exit", edge.source_anchor),
+            _anchor_tokens("entry", edge.target_anchor),
+        )
+        if tokens
+    ]
+    return format_style(edge.style_overrides) + "".join(f"{t};" for t in anchors)
 
 
 def _anchor_tokens(prefix: str, anchor: str | Anchor) -> str:
@@ -1078,11 +1025,6 @@ def _anchor_tokens(prefix: str, anchor: str | Anchor) -> str:
     if anchor.perimeter:
         tokens.append(f"{prefix}Perimeter={anchor.perimeter}")
     return ";".join(tokens)
-
-
-def _overrides_to_style(overrides: dict[str, _StyleValue]) -> str:
-    """Convert a style-override dict to a semicolon-delimited style string."""
-    return _tokens_to_style(_style_tokens(overrides))
 
 
 def generate(

@@ -11,6 +11,7 @@ Verification traceability is coverage-derived via `make verification`.
 | CLI | CLI main() | `cli.py` |
 | Contracts | Constants | `contracts/constants.py` |
 | Contracts | Models | `contracts/models.py` |
+| Contracts | Style Strings | `contracts/style.py` |
 | Engine | Pre-load | `engine/preload.py` |
 | Engine | XML Validation | `engine/validate.py` |
 | Engine | convert() | `engine/convert.py` |
