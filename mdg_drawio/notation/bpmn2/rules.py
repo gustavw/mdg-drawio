@@ -19,6 +19,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 
 from mdg_drawio.contracts import (
+    EDGE_VARIANT_KEY,
     PALETTE_MODE,
     Document,
     Edge,
@@ -101,7 +102,7 @@ def _meta_for(element_type: str, variant: int) -> _Meta | None:
 
 
 def _edge_variant(edge: Edge) -> int:
-    value = edge.extra.get("variant", 1)
+    value = edge.extra.get(EDGE_VARIANT_KEY, 1)
     return value if isinstance(value, int) and not isinstance(value, bool) else 1
 
 

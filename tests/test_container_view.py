@@ -264,7 +264,7 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     # --- Generator ---
     "generator/generator.py": {
         "mdg_drawio.contracts": {
-            "BORDER_ATTACHED_KEY", "CANVAS_DX", "CANVAS_DY",
+            "BORDER_ATTACHED_KEY", "EDGE_VARIANT_KEY", "CANVAS_DX", "CANVAS_DY",
             "CHILD_LAYOUT_FREE", "CHILD_LAYOUT_KEY", "KEY_CELL_WIDTH_KEY",
             "DEFAULT_NODE_HEIGHT", "DEFAULT_NODE_WIDTH",
             "PAGE_CELL_ID", "PALETTE_MODE", "ROOT_CELL_ID", "ROW_KEY_EXTRA",
@@ -328,7 +328,7 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     # --- Notation ---
     "notation/_core/dsl_engine.py": {
         "mdg_drawio.contracts": {
-            "PAGE_PREFIX_LENGTH", "QUOTE_OFFSET",
+            "EDGE_VARIANT_KEY", "PAGE_PREFIX_LENGTH", "QUOTE_OFFSET",
             "Diagram", "Document", "Edge", "MultiPageDocument", "Node",
             "derived_edge_id",
         },
@@ -338,13 +338,14 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     },
     "notation/bpmn2/rules.py": {
         "mdg_drawio.contracts": {
-            "PALETTE_MODE", "Document", "Edge", "MultiPageDocument", "Node",
+            "EDGE_VARIANT_KEY", "PALETTE_MODE",
+            "Document", "Edge", "MultiPageDocument", "Node",
         },
     },
     "notation/c4/__init__.py": {
         "mdg_drawio.contracts": {
             "Diagram", "Document", "Edge", "MultiPageDocument", "Node",
-            "derived_edge_id",
+            "EDGE_VARIANT_KEY", "derived_edge_id",
         },
     },
 }

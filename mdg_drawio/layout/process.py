@@ -17,22 +17,12 @@ from ._types import (
     Node,
     Result,
     SizeResolver,
-    resolve_node_size,
+    fill_missing_sizes,
 )
 from .config import Config
 from .layered import LayeredLayout
 
 _PADDING_EXTRA_TOP = f"{PADDING_EXTRA_KEY_PREFIX}top"
-
-
-def _resolve_missing_sizes(nodes: list[Node], size_of: SizeResolver) -> None:
-    """Fill missing dimensions for nodes that bypass layered layout."""
-    for node in nodes:
-        width, height = resolve_node_size(size_of, node)
-        if not node.width:
-            node.width = float(width)
-        if not node.height:
-            node.height = float(height)
 
 
 def _reserve_headroom_for_excluded(
@@ -226,7 +216,7 @@ class ProcessLayout(BaseLayout):
             rank_edge_ids = {id(e) for e in rank_edges}
             passthrough_edges = [e for e in edges if id(e) not in rank_edge_ids]
 
-        _resolve_missing_sizes(excluded_nodes, size_of)
+        fill_missing_sizes(excluded_nodes, size_of)
         _reserve_headroom_for_excluded(
             ranked_nodes, excluded_nodes, passthrough_edges, gap=cfg.column_gap
         )

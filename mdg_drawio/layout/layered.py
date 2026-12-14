@@ -28,7 +28,7 @@ from ._types import (
     Result,
     SizeResolver,
     Waypoint,
-    resolve_node_size,
+    fill_missing_sizes,
 )
 from .config import Config, resolve_page_size
 
@@ -74,7 +74,7 @@ class LayeredLayout(BaseLayout):
             ph = DEFAULT_PAGE_HEIGHT
             return Result(nodes=[], edges=[], page_width=pw, page_height=ph)
 
-        _default_node_sizes(nodes, size_of)
+        fill_missing_sizes(nodes, size_of)
         default_padding = padding_dict(cfg)
         container_state = apply_container_layout(
             nodes,
@@ -143,16 +143,6 @@ class LayeredLayout(BaseLayout):
             page_width=page_w,
             page_height=page_h,
         )
-
-
-def _default_node_sizes(nodes: list[Node], size_of: SizeResolver) -> None:
-    """Fill in missing width/height from the size resolver, in place."""
-    for node in nodes:
-        w, h = resolve_node_size(size_of, node)
-        if not node.width:
-            node.width = float(w)
-        if not node.height:
-            node.height = float(h)
 
 
 def padding_dict(cfg: Config) -> dict[str, float]:

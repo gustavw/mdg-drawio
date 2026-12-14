@@ -59,6 +59,11 @@ CHILD_LAYOUT_FREE = "free"
 # columns line up. The generator emits the row's cells with it.
 KEY_CELL_WIDTH_KEY = "key_cell_width"
 
+# Edge.extra key for an edge's palette variant (Edge has no variant field;
+# Node does). Notation sets it when the author picks variant=N; the
+# generator resolves the edge style with it.
+EDGE_VARIANT_KEY = "variant"
+
 # Node.extra key holding a compound table row's key-cell text (e.g. an erd
 # row's "PK,FK"), as the registry's `key=` argument delivers it. Layout sizes
 # the key cell from it; the generator writes it into the cell; reverse sync

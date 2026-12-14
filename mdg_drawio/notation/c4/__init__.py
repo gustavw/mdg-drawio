@@ -20,6 +20,7 @@ from __future__ import annotations
 import ast
 
 from mdg_drawio.contracts import (
+    EDGE_VARIANT_KEY,
     Diagram,
     Document,
     Edge,
@@ -280,7 +281,7 @@ def _parse_edge(
     if technology:
         extra["technology"] = technology
     if variant != 1:
-        extra["variant"] = variant
+        extra[EDGE_VARIANT_KEY] = variant
 
     # Values the palette Rel template substitutes; template inherited by generator.
     obj_attrs: dict[str, str | int | float | None] = {"c4Type": "Relationship"}

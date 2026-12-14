@@ -24,6 +24,7 @@ from typing import Protocol, cast
 import yaml
 
 from mdg_drawio.contracts import (
+    EDGE_VARIANT_KEY,
     PAGE_PREFIX_LENGTH,
     QUOTE_OFFSET,
     Diagram,
@@ -1371,7 +1372,7 @@ def _build_passthrough_edge(
             f"{ns}.{name}(): edge requires source and target ids",
             line_number,
         )
-    extra: dict[str, object] = {"variant": variant}
+    extra: dict[str, object] = {EDGE_VARIANT_KEY: variant}
     for spec in declared_specs:
         spec_name = str(spec["name"])
         if spec_name in ("source", "target", "label") or spec_name not in bound:

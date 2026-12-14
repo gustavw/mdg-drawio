@@ -23,6 +23,7 @@ from mdg_drawio.contracts import (
     CHILD_LAYOUT_KEY,
     DEFAULT_NODE_HEIGHT,
     DEFAULT_NODE_WIDTH,
+    EDGE_VARIANT_KEY,
     KEY_CELL_WIDTH_KEY,
     PAGE_CELL_ID,
     PALETTE_MODE,
@@ -771,7 +772,7 @@ def _coerce_variant(edge: Edge) -> int:
     ``edge.extra`` is untyped notation-supplied data, so a non-numeric variant
     must not abort the whole generation with a bare ``ValueError``.
     """
-    raw = edge.extra.get("variant", 1)
+    raw = edge.extra.get(EDGE_VARIANT_KEY, 1)
     try:
         return int(raw)
     except (TypeError, ValueError):

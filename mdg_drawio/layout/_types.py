@@ -77,6 +77,16 @@ def resolve_node_size(
     return float(width), float(height)
 
 
+def fill_missing_sizes(nodes: list[Node], size_of: SizeResolver) -> None:
+    """Fill in each node's missing width/height from the size resolver."""
+    for node in nodes:
+        width, height = resolve_node_size(size_of, node)
+        if not node.width:
+            node.width = width
+        if not node.height:
+            node.height = height
+
+
 class BaseLayout(ABC):
     """Canonical base for every layout mode.
 
