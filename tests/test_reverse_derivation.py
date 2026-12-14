@@ -961,3 +961,12 @@ def test_every_real_shape_id_yields_an_identifier_safe_semantic_base() -> None:
         if not re.fullmatch(r"[a-z][a-z0-9_]*", semantic_base(e.shape_id))
     ]
     assert not bad, f"non-identifier-safe semantic base for: {bad[:10]}"
+
+
+def test_version_rank_follows_the_registries_supersedes() -> None:
+    from mdg_drawio.reverse.style_index import version_rank
+
+    assert version_rank("uml") == 1
+    assert version_rank("uml25") == 2
+    assert version_rank("c4") == 0
+    assert version_rank("not-a-library") == 0

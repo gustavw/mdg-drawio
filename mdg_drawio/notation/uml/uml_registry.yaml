@@ -50,6 +50,7 @@ row_types:
     required: false
     passing: positional
   summary: Label row of a composite shape.
+semantic_color: true
 text_sizing:
   horizontal_padding: 24
   vertical_padding: 20

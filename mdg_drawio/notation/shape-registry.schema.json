@@ -53,6 +53,15 @@
         }
       }
     },
+    "semantic_color": {
+      "type": "boolean",
+      "description": "Colour carries meaning in this notation (a C4 Person vs Person_Ext, an ArchiMate layer): a colour edited by hand in draw.io is not kept on regenerate, so it cannot hide a type change made in the .mdg. Default false: colour is decorative and survives regeneration like text alignment."
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+$",
+      "description": "An older library this one is a newer version of (uml25 supersedes uml). Reverse sync prefers the newer one when a shape is ambiguous."
+    },
     "text_sizing": {
       "type": "object",
       "additionalProperties": false,

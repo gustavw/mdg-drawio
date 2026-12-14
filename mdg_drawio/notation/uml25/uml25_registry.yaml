@@ -92,6 +92,8 @@ row_types:
     required: false
     passing: positional
   summary: partialRectangle swimlane cell (Activity Partition, Lifeline timing lanes).
+semantic_color: true
+supersedes: uml
 text_sizing:
   horizontal_padding: 24
   vertical_padding: 20

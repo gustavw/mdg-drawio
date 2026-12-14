@@ -205,6 +205,23 @@ under the activity they sit on. Findings print as line-numbered warnings;
 `mdg <file> --strict` turns them into errors. Palette (`mode: palette`) pages
 are catalogues, not models, and are not checked.
 
+## Rendering policy in the registry
+
+How a notation is drawn is declared in its registry, not in code, so every
+package other than `notation/` treats all notations alike:
+
+- **`text_sizing`** (per shape): the shape grows to fit its label. Shapes
+  sharing a `group` get one size (the largest member), optionally with an
+  `aspect_ratio` or `height_scale`. The library-level `text_sizing` block
+  sets the paddings, line heights and maximum width.
+- **`ranked: false`** (per shape): see Nesting above.
+- **`semantic_color: true`** (library): colour carries meaning (C4, UML,
+  ArchiMate), so a colour edited by hand in draw.io is not kept on
+  regenerate. Otherwise colour is decorative and survives.
+- **`supersedes: <library>`** (library): this library is a newer version of
+  another (`uml25` supersedes `uml`); reverse sync prefers it when a shape
+  could belong to either.
+
 ## Labels
 
 Keep literal notation markup in labels verbatim: guillemets `<<keyword>>`,

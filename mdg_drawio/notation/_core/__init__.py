@@ -24,6 +24,7 @@ from .dsl_engine import (
 from .normalize import style_fingerprint
 from .palette import anchor_cell, flatten_entries
 from .registry import (
+    DEFAULT_LIBRARY,
     LIBRARIES,
     NOTATION_DIR,
     function_aliases,
@@ -37,6 +38,7 @@ from .styles import DATA_DIR
 __all__ = [
     "CALL_RE",
     "DATA_DIR",
+    "DEFAULT_LIBRARY",
     "LIBRARIES",
     "NOTATION_DIR",
     "DslError",

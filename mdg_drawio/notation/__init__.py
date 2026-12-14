@@ -15,6 +15,7 @@ from ._core.dsl_engine import (
     strip_inline_comment,
 )
 from ._core.registry import (
+    DEFAULT_LIBRARY,
     LIBRARIES,
     NOTATION_DIR,
     load_registry,
@@ -29,6 +30,7 @@ from .c4 import parse
 __all__ = [
     "CALL_RE",
     "DATA_DIR",
+    "DEFAULT_LIBRARY",
     "LIBRARIES",
     "NOTATION_DIR",
     "DslError",

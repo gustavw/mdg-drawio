@@ -17,6 +17,7 @@ grammar:
   notes:
   - 'System_Boundary and Container_Boundary contain child nodes (contains: ''*'').'
   - DiagramTitle and Legend shapes are annotations, not model elements.
+semantic_color: true
 text_sizing:
   horizontal_padding: 96
   vertical_padding: 44

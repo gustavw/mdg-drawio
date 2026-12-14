@@ -795,7 +795,7 @@ def test_overlay_does_not_preserve_fill_color_for_a_color_semantic_notation(
     plain regenerate -- C4 (and ArchiMate/UML/UML2.5) use colour to encode a
     real .mdg-driven type distinction (e.g. Person vs Person_Ext), so
     freezing a manual colour there could mask an intentional variant
-    change (see convert.py's _COLOR_SEMANTIC_LIBRARIES)."""
+    change (see the registries' semantic_color)."""
     src = tmp_path / "rt.mdg"
     out = tmp_path / "rt.drawio"
     src.write_text('c4.Person(a, "A")\n', encoding="utf-8")

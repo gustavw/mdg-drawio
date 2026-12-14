@@ -49,6 +49,7 @@ from mdg_drawio.layout import (
     scale_node_sizes,
 )
 from mdg_drawio.notation import (
+    DEFAULT_LIBRARY,
     LIBRARIES,
     DslError,
     check_bpmn_rules,
@@ -64,7 +65,6 @@ from .validate import validate_generated_xml
 # ---------------------------------------------------------------------------
 
 _USE_RE = re.compile(r"^\s*use\s+(\w+)", re.MULTILINE)
-_DEFAULT_NOTATION = "c4"
 
 
 def _detect_notation(source: str) -> str:
@@ -79,7 +79,7 @@ def _detect_notation(source: str) -> str:
     """
     m = _USE_RE.search(source)
     if m is None:
-        return _DEFAULT_NOTATION
+        return DEFAULT_LIBRARY
     notation = m.group(1)
     if notation not in LIBRARIES:
         raise ValueError(
@@ -282,20 +282,9 @@ def _hide_implied_containment_edges(nodes: list[Node], edges: list[Edge]) -> Non
 
 
 # draw.io colour style keys read into the overlay (see generator/overlay.py's
-# _PRESERVED_NODE_STYLE_KEYS) but excluded from a node whose library is in
-# _COLOR_SEMANTIC_LIBRARIES below.
+# _PRESERVED_NODE_STYLE_KEYS) but dropped for a node whose library declares
+# ``semantic_color: true`` in its registry.
 _COLOR_STYLE_KEYS = frozenset({"fillColor", "strokeColor", "fontColor"})
-
-# Notations where colour routinely encodes a real, .mdg-driven distinction
-# (a C4 Person vs Person_Ext, an ArchiMate layer convention, a UML
-# stereotype) rather than a purely decorative choice -- a manual colour
-# tweak there is deliberately NOT preserved across a plain regenerate, so it
-# can never mask an intentional type/variant change made in the .mdg.
-# Every other notation's colour (erd, general, bpmn2, ...) is treated as
-# decorative and preserved the same way text alignment already is. Extend
-# this set, never the exclusion logic itself, if another notation turns out
-# to encode meaning in colour too.
-_COLOR_SEMANTIC_LIBRARIES = frozenset({"archimate3", "c4", "uml", "uml25"})
 
 
 def _node_library(node_type: str) -> str:
@@ -303,7 +292,9 @@ def _node_library(node_type: str) -> str:
 
 
 def _inject_node_overlay(
-    nodes: list[Node], overlay: GeometryOverlay | None
+    nodes: list[Node],
+    overlay: GeometryOverlay | None,
+    semantic_color: frozenset[str] = frozenset(),
 ) -> None:
     """Apply existing node positions and preserved style tokens from overlay.
 
@@ -311,7 +302,8 @@ def _inject_node_overlay(
     last, so a manual edit made directly in draw.io always wins over the
     palette/config default on the next plain regenerate -- the same "what's
     already there survives" contract geometry already gets. Colour keys are
-    dropped first for a node in a _COLOR_SEMANTIC_LIBRARIES notation.
+    dropped first for a node of a library in *semantic_color*, where colour
+    encodes a .mdg-driven distinction that a manual tweak must not mask.
     """
     if not overlay:
         return
@@ -324,7 +316,7 @@ def _inject_node_overlay(
             node.height = geo.get("height", node.height)
         if node.id in overlay.node_styles:
             style = overlay.node_styles[node.id]
-            if _node_library(node.type) in _COLOR_SEMANTIC_LIBRARIES:
+            if _node_library(node.type) in semantic_color:
                 style = {
                     k: v for k, v in style.items() if k not in _COLOR_STYLE_KEYS
                 }
@@ -393,6 +385,7 @@ def _apply_layout_to_document(
     layout_mode: str,
     config: Config | None = None,
     border_attached_ids: frozenset[str] = frozenset(),
+    semantic_color: frozenset[str] = frozenset(),
 ) -> Document:
     """Run layout on a page, mutating nodes and edges in-place.
 
@@ -405,7 +398,7 @@ def _apply_layout_to_document(
     _deduplicate_nodes(page)
     if page.diagram.mode != PALETTE_MODE:
         _hide_implied_containment_edges(page.nodes, page.edges)
-    _inject_node_overlay(page.nodes, overlay)
+    _inject_node_overlay(page.nodes, overlay, semantic_color)
     _resolve_node_sizes(page.nodes, size_of)
     scale_node_sizes(page.nodes, config)
 
@@ -429,7 +422,7 @@ def _apply_layout_to_document(
         result.nodes, result.edges, detached
     )
 
-    _inject_node_overlay(page.nodes, overlay)
+    _inject_node_overlay(page.nodes, overlay, semantic_color)
     # The overlay above can move a container's children away from the
     # positions layout grew the container to fit -- re-fit every container
     # to its children's now-final geometry so a manually-repositioned child
@@ -506,7 +499,12 @@ def _generate_multipage(
             node.id for node in page_doc.nodes if node.type in types.border_attached
         )
         page_doc = _apply_layout_to_document(
-            page_doc, size_of, layout_mode, layout_config, border_attached_ids
+            page_doc,
+            size_of,
+            layout_mode,
+            layout_config,
+            border_attached_ids,
+            types.semantic_color,
         )
         page_xml = generate(page_doc, styles)
         page_elem = ET.fromstring(page_xml)
@@ -606,6 +604,8 @@ class _RegistryLayoutTypes:
 
     border_attached: frozenset[str] = frozenset()
     unranked: frozenset[str] = frozenset()
+    # Libraries whose colour carries meaning (``semantic_color``).
+    semantic_color: frozenset[str] = frozenset()
     # Library -> its text-driven sizing (``text_sizing`` in the registry).
     shape_scaling: dict[str, ShapeScalingConfig] = field(default_factory=dict)
 
@@ -623,6 +623,11 @@ def _registry_layout_types(
             t for t, shape in shapes if shape.get("attach") == "border"
         ),
         unranked=frozenset(t for t, shape in shapes if shape.get("ranked") is False),
+        semantic_color=frozenset(
+            library
+            for library, registry in registries.items()
+            if registry.get("semantic_color") is True
+        ),
         shape_scaling={
             library: _shape_scaling(library, registry)
             for library, registry in registries.items()

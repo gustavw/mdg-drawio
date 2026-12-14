@@ -29,7 +29,7 @@ _ANCHOR_STYLE_KEYS = frozenset({"exitX", "exitY", "entryX", "entryY"})
 # and it excludes the colour keys for a node whose library encodes real
 # meaning in colour (e.g. C4 Person vs Person_Ext) once it knows the node's
 # type, so a manual colour tweak there can never mask an intentional .mdg
-# type/variant change. See convert.py's `_COLOR_SEMANTIC_LIBRARIES`.
+# type/variant change. See the registries' `semantic_color`.
 _PRESERVED_NODE_STYLE_KEYS = frozenset(
     {"align", "verticalAlign", "fillColor", "strokeColor", "fontColor"}
 )

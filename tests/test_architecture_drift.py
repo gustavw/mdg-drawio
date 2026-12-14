@@ -66,20 +66,18 @@ def _notation_literals() -> set[str]:
             continue
         for node in ast.walk(tree):
             value = _string(node)
-            if value is not None and _NOTATION_TYPE_RE.match(value):
+            if value is not None and (
+                _NOTATION_TYPE_RE.match(value) or value in _LIBRARIES
+            ):
                 found.add(f"{rel}: {value!r}")
-            if isinstance(node, ast.Compare):
-                for operand in (node.left, *node.comparators):
-                    library = _string(operand)
-                    if library in _LIBRARIES:
-                        found.add(f"{rel}: compares with {library!r}")
     return found
 
 
 def test_only_notation_names_notations() -> None:
     """Notation-specific behaviour is declared in the registry (``ranked``,
-    ``text_sizing``, row templates) and reaches every other package as
-    data. A hard-coded ``"erd.RowKey"`` or ``notation == "bpmn2"`` elsewhere
+    ``text_sizing``, ``semantic_color``, ``supersedes``, row templates) and
+    reaches every other package as
+    data. A hard-coded ``"erd.RowKey"`` or ``"bpmn2"`` elsewhere
     means a notation rule leaked out of notation/: declare it in the
     registry schema instead."""
     found = _notation_literals()

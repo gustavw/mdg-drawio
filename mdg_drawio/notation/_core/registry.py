@@ -19,6 +19,8 @@ from mdg_drawio.contracts import index_shapes_by_function
 NOTATION_DIR = Path(__file__).parent.parent
 
 LIBRARIES = ("archimate3", "bpmn2", "c4", "erd", "general", "uml", "uml25")
+# The notation of a page with no ``use <library>`` line.
+DEFAULT_LIBRARY = "c4"
 
 # Pre-loaded cache — populated by engine/preload.py at startup.
 _registries: dict[str, dict[str, Any]] | None = None
