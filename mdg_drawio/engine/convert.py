@@ -11,7 +11,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -331,65 +331,6 @@ def _apply_default_shape_scaling(notation: str, config: Config) -> Config:
     if factory is None:
         return config
     return replace(config, shape_scaling=factory())
-
-
-# BPMN data artifacts: annotations linked by association, not sequence flow --
-# excluded from ranking so ProcessLayout floats them above whichever task
-# they're associated with (see mdg_drawio.layout.process) instead of slotting
-# them into the ranked sequence. Matched by DSL function name (the part of
-# Node.type after the library prefix), not registry lookup: this is a fixed,
-# well-known BPMN vocabulary, not something a registry edit should silently
-# change the meaning of here.
-_BPMN2_DATA_ARTIFACT_FUNCTIONS = frozenset(
-    {
-        "DataObject",
-        "DataObjectCollection",
-        "DataInput",
-        "DataInputCollection",
-        "DataOutput",
-        "DataOutputCollection",
-        "DataStore",
-        # Text annotations, linked by association.
-        "Annotation",
-        "TextAnnotation",
-    }
-)
-
-
-def _bpmn2_rank_exclude_ids(nodes: list[Node]) -> frozenset[str]:
-    return frozenset(
-        node.id
-        for node in nodes
-        if node.type.rsplit(".", 1)[-1] in _BPMN2_DATA_ARTIFACT_FUNCTIONS
-    )
-
-
-# Notation → rank-exclusion detector, same bridging pattern as shape scaling.
-_RANK_EXCLUDE_BY_NOTATION: dict[str, Callable[[list[Node]], frozenset[str]]] = {
-    "bpmn2": _bpmn2_rank_exclude_ids,
-}
-
-
-# Notation → edge types that connect without ordering (see
-# Config.rank_exclude_edge_types). BPMN message flows run between pools,
-# which stack; ranking along them would put one pool after the other.
-_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION: dict[str, frozenset[str]] = {
-    "bpmn2": frozenset(
-        {
-            "bpmn2.MessageFlow",
-            "bpmn2.InitiatingMessageFlowWithDecorator",
-            "bpmn2.NonInitiatingMessageFlowWithDecorator",
-            "bpmn2.ConversationLink",
-        }
-    ),
-}
-
-
-def _resolve_rank_exclude_ids(notation: str, nodes: list[Node]) -> frozenset[str]:
-    factory = _RANK_EXCLUDE_BY_NOTATION.get(notation)
-    if factory is None:
-        return frozenset()
-    return factory(nodes)
 
 
 def _resolve_layout_config(notation: str) -> Config:
@@ -712,7 +653,7 @@ def _generate_multipage(
     size_of: SizeResolver,
     styles: StyleProvider,
     overlays: list[GeometryOverlay] | None = None,
-    border_attached_types: frozenset[str] = frozenset(),
+    types: _RegistryLayoutTypes | None = None,
 ) -> str:
     """Generate a multi-diagram mxfile from parsed pages.
 
@@ -739,6 +680,7 @@ def _generate_multipage(
             f"— {detail}",
             file=sys.stderr,
         )
+    types = types or _RegistryLayoutTypes()
     for _i, (page_doc, page_source) in enumerate(pages):
         if _i < len(ovs):
             page_doc.geometry_overlay = ovs[_i]
@@ -749,18 +691,17 @@ def _generate_multipage(
         direction = _normalize_direction(page_doc.diagram.direction)
         if direction is not None:
             layout_config = replace(layout_config, direction=direction)
-        rank_exclude_ids = _resolve_rank_exclude_ids(notation, page_doc.nodes)
         layout_config = replace(
             layout_config,
-            rank_exclude_ids=rank_exclude_ids,
-            rank_exclude_edge_types=_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION.get(
-                notation, frozenset()
+            rank_exclude_ids=frozenset(
+                node.id for node in page_doc.nodes if node.type in types.unranked
             ),
+            rank_exclude_edge_types=types.unranked,
         )
         if page_doc.diagram.grid:
             layout_config = replace(layout_config, grid=True)
         border_attached_ids = frozenset(
-            node.id for node in page_doc.nodes if node.type in border_attached_types
+            node.id for node in page_doc.nodes if node.type in types.border_attached
         )
         page_doc = _apply_layout_to_document(
             page_doc, size_of, layout_mode, layout_config, border_attached_ids
@@ -850,14 +791,34 @@ def _read_overlays(output_path: Path, force: bool) -> list[GeometryOverlay]:
         return []
 
 
-def _border_attached_types(registries: dict[str, dict[str, Any]]) -> frozenset[str]:
-    """``<lib>.<Function>`` types whose registry entry sits on its parent's
-    border when nested (``attach: border``, e.g. BPMN boundary events)."""
-    return frozenset(
-        f"{library}.{shape['function']}"
+@dataclass(frozen=True)
+class _RegistryLayoutTypes:
+    """``<lib>.<Function>`` types whose registry entry asks layout for
+    special handling.
+
+    ``border_attached``: sits on its parent's border when nested
+    (``attach: border``, e.g. BPMN boundary events). ``unranked``: takes no
+    part in the flow's ordering (``ranked: false``, e.g. BPMN data objects,
+    text annotations and message flows).
+    """
+
+    border_attached: frozenset[str] = frozenset()
+    unranked: frozenset[str] = frozenset()
+
+
+def _registry_layout_types(
+    registries: dict[str, dict[str, Any]],
+) -> _RegistryLayoutTypes:
+    shapes = [
+        (f"{library}.{shape['function']}", shape)
         for library, registry in registries.items()
         for shape in registry.get("shapes", [])
-        if shape.get("attach") == "border"
+    ]
+    return _RegistryLayoutTypes(
+        border_attached=frozenset(
+            t for t, shape in shapes if shape.get("attach") == "border"
+        ),
+        unranked=frozenset(t for t, shape in shapes if shape.get("ranked") is False),
     )
 
 
@@ -916,7 +877,7 @@ def convert(
             _annotate_type_padding(page_doc.nodes, style_provider)
     xml_output = _generate_multipage(
         pages, size_of, style_provider, overlays,
-        _border_attached_types(registries),
+        _registry_layout_types(registries),
     )
 
     # Pre-write validation guardrail

@@ -196,6 +196,10 @@
           "enum": ["border"],
           "description": "How this vertex sits in its parent when nested under one. border: on the parent's edge (half outside), like a BPMN boundary event on its activity -- it is kept out of the parent's content layout and placed on the parent's bottom edge afterwards."
         },
+        "ranked": {
+          "type": "boolean",
+          "description": "false: the shape takes no part in the flow's ordering (process layout). A vertex floats beside the node it is connected to, like a BPMN data object or text annotation above its task; an edge connects without ordering its ends, like a BPMN message flow between stacked pools. Default true."
+        },
         "containment": {
           "type": "object",
           "description": "Layout hints for how child nodes inside this container are arranged. Only meaningful on shapes that also have `contains`.",

@@ -161,6 +161,13 @@ children MEAN depends on the registry entry of the parent function:
   bpmn2.SequenceFlow(timeout, remind)
   ```
 
+  A shape whose entry has **`ranked: false`** takes no part in the flow's
+  ordering in `mode: process`. Such a vertex floats above the node it is
+  connected to (BPMN data objects and text annotations sit above their
+  task, side by side), and such an edge connects without ordering its ends
+  (a BPMN message flow lets the pools it joins stack instead of being
+  ranked one after the other).
+
 - Parent declares **neither** → it cannot take a block; a trailing colon is an
   error.
 

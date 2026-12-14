@@ -302,3 +302,4 @@ def test_renamed_from_never_shadows_a_function(library: str) -> None:
                 f"{shape['id']}: renamed_from {alias!r} is also a function name"
             assert seen.setdefault(alias, shape["function"]) == shape["function"], \
                 f"{shape['id']}: renamed_from {alias!r} claimed by {seen[alias]!r} too"
+

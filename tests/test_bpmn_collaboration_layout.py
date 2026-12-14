@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from mdg_drawio.engine import convert
+from mdg_drawio.notation import load_registry
 
 _SOURCE = """\
 ---
@@ -188,3 +189,15 @@ def test_main_flow_stays_centred_after_a_tall_node_that_branches(
     for node_id in ("r_start", "deliver", "r_end"):
         assert centre(node_id) == line, node_id
     assert centre("r_abort") > line  # the branch sits below the line
+
+
+def test_unranked_shapes_are_bpmn_artifacts_and_message_flows() -> None:
+    """``ranked: false`` drives process-layout rank exclusion; the engine no
+    longer hardcodes the list, so pin what the bpmn2 registry declares."""
+    unranked = {
+        shape["function"]
+        for shape in load_registry("bpmn2")["shapes"]
+        if shape.get("ranked") is False
+    }
+    assert {"DataObject", "DataStore", "Annotation", "MessageFlow"} <= unranked
+    assert "SequenceFlow" not in unranked and "User" not in unranked
