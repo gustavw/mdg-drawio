@@ -560,6 +560,34 @@ def _align_singleton_rank_chains(
                 node.x = center - node.width / 2
 
 
+def _align_rank_spine(
+    ranked: list[list[Node]], *, top: float, horizontal: bool
+) -> None:
+    """Centre the leading node of every rank on one line (left-to-right flow).
+
+    :func:`_align_singleton_rank_chains` straightens only strict 1:1 chains;
+    a rank that holds a branch as well (after a gateway split, or a task
+    with a boundary event's flow) stays packed from the top edge, so its
+    leading node sits off the line through the ranks around it whenever a
+    taller node -- an expanded sub-process -- sets that line, and so does a
+    lone node after it that no 1:1 chain reaches. Each rank moves as a
+    whole, so the branches below its leading node keep their spacing and
+    cannot overlap it.
+    """
+    if not horizontal:
+        return
+    leads = [rank[0] for rank in ranked if rank]
+    if len(leads) < 2:
+        return
+    center = top + max(lead.height for lead in leads) / 2
+    for rank in ranked:
+        if not rank:
+            continue
+        delta = center - (rank[0].y + rank[0].height / 2)
+        for node in rank:
+            node.y += delta
+
+
 def _grow_parent_to_fit_children(
     parent: Node,
     children: list[Node],
@@ -825,6 +853,7 @@ def _layout_container_children(
         _align_singleton_rank_chains(
             ranked, edges, parent_by_id, top=top, left=left_pad, horizontal=horizontal
         )
+        _align_rank_spine(ranked, top=top, horizontal=horizontal)
         branch_ids = _bypassed_branch_ids(ranked, edges, parent_by_id)
         _drop_bypassed_branches(
             ranked, branch_ids, gap=child_gap, horizontal=horizontal
@@ -866,6 +895,7 @@ def _layout_container_children(
                 left=left_pad,
                 horizontal=horizontal,
             )
+            _align_rank_spine(ranked, top=top, horizontal=horizontal)
             branch_ids = _bypassed_branch_ids(ranked, edges, parent_by_id)
             _drop_bypassed_branches(
                 ranked, branch_ids, gap=child_gap, horizontal=horizontal

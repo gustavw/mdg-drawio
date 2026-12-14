@@ -140,3 +140,51 @@ def test_message_flow_runs_vertically_between_stacked_pools(
     style = laneless["order-r_start"].get("style") or ""
     assert "exitX=0.5;exitY=1" in style
     assert "entryX=0.5;entryY=0" in style
+
+
+_TALL_THEN_BRANCH = """\
+---
+mode: process
+---
+use bpmn2
+
+bpmn2.HorizontalPool(rest, "Restaurant", variant=2):
+    bpmn2.MessageStartInterrupting(r_start, "Order received")
+    bpmn2.TransactionExpanded(cook, "Cook"):
+        bpmn2.NoneStart(c_start)
+        bpmn2.Manual(chop, "Chop")
+        bpmn2.End(c_end)
+        bpmn2.TimerIntermediateBoundaryInterrupting(late, "30 min")
+    bpmn2.Send(deliver, "Deliver")
+    bpmn2.End(r_end)
+    bpmn2.End(r_abort, "Aborted")
+
+bpmn2.SequenceFlow(r_start, cook)
+bpmn2.SequenceFlow(c_start, chop)
+bpmn2.SequenceFlow(chop, c_end)
+bpmn2.SequenceFlow(cook, deliver)
+bpmn2.SequenceFlow(deliver, r_end)
+bpmn2.SequenceFlow(late, r_abort)
+"""
+
+
+def test_main_flow_stays_centred_after_a_tall_node_that_branches(
+    tmp_path: Path,
+) -> None:
+    """A sub-process (taller than a task) whose boundary event branches off:
+    the nodes after it must stay on the main flow's centre line, not drop to
+    the top edge because their rank also holds the branch."""
+    source = tmp_path / "tall.mdg"
+    source.write_text(_TALL_THEN_BRANCH, encoding="utf-8")
+    output = tmp_path / "tall.drawio"
+    assert convert(source, output, force=True, strict=True) == 0
+    cells = {c.get("id", ""): c for c in ET.parse(output).getroot().iter("mxCell")}
+
+    def centre(node_id: str) -> float:
+        geo = _geo(cells[node_id])
+        return geo["y"] + geo["height"] / 2
+
+    line = centre("cook")
+    for node_id in ("r_start", "deliver", "r_end"):
+        assert centre(node_id) == line, node_id
+    assert centre("r_abort") > line  # the branch sits below the line
