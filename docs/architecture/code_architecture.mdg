@@ -34,6 +34,8 @@ uml.Package(generator, "Generator"):
         uml.Class(generator_generator, "generator")
     uml.Package(overlay_co, "Overlay"):
         uml.Class(generator_overlay, "overlay")
+    uml.Package(style_provider_co, "Style Provider"):
+        uml.Class(generator_style_provider, "style_provider")
     uml.Package(xml_utils_co, "XML Utils"):
         uml.Class(generator_xml_utils, "xml_utils")
 uml.Package(layout, "Layout Engine"):
@@ -114,8 +116,10 @@ uml.Dependency(engine_notation_info, notation)
 uml.Dependency(engine_preload, notation)
 uml.Dependency(engine_sync, reverse)
 uml.Dependency(generator_generator, contracts)
+uml.Dependency(generator_generator, generator_style_provider)
 uml.Dependency(generator_generator, generator_xml_utils)
 uml.Dependency(generator_overlay, contracts)
+uml.Dependency(generator_style_provider, contracts)
 uml.Dependency(layout__container_layout, layout__types)
 uml.Dependency(layout__types, contracts)
 uml.Dependency(layout__types, layout_config)

@@ -68,6 +68,7 @@ MODULE_TO_LABEL: dict[str, str] = {
     "contracts/style.py": "Style Strings",
     "layout/hints.py": "Layout Hints",
     "generator/generator.py": "generate()",
+    "generator/style_provider.py": "Style Provider",
     "generator/overlay.py": "Overlay",
     "generator/xml_utils.py": "XML Utils",
     "layout/_types.py": "Types & BaseLayout",
@@ -165,13 +166,17 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # +2: reverse/scoring.py and reverse/fixtures.py tokenise styles with
     # the shared contracts style helpers.
     # +1: layout/hints.py (moved out of engine/convert.py) uses contracts.
-    "Component": 87,
+    # +2: generator/style_provider.py (split out of generator.py) uses
+    # contracts and is used by generate().
+    "Component": 89,
     # +1: the same import on the Code page.
     # +2: notation_bpmn2_rules -> contracts / notation__core_registry.
     # +2: reverse_scoring / reverse_fixtures -> contracts.
     # +5: layout_hints -> contracts, _container_layout, _types, config,
     # layered.
-    "Code": 84,
+    # +2: generator_style_provider -> contracts; generator_generator ->
+    # generator_style_provider.
+    "Code": 86,
 }
 
 CONTEXT_RELATION_TYPES: set[str] = {

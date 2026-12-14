@@ -21,11 +21,15 @@ from mdg_drawio.contracts import (
     merge_style,
 )
 from mdg_drawio.engine.convert import _annotate_type_padding
-from mdg_drawio.generator import create_style_provider, generate
+from mdg_drawio.generator import (
+    PaletteStyleProvider,
+    create_style_provider,
+    generate,
+)
 from mdg_drawio.notation import load_registry
 
 
-def _provider(overrides: dict) -> gen.PaletteStyleProvider:
+def _provider(overrides: dict) -> PaletteStyleProvider:
     """A StyleProvider with no palette data — isolates override behaviour."""
     return create_style_provider(registries={}, styles={}, overrides=overrides)
 
@@ -204,7 +208,7 @@ def test_layout_adds_extra_padding_on_top_of_the_default() -> None:
 def test_registry_corrections_reach_the_style_provider() -> None:
     """Rendering corrections are declared on registry shapes and become the
     provider's per-type style and padding."""
-    provider = gen.create_style_provider(
+    provider = create_style_provider(
         {lib: load_registry(lib) for lib in ("uml", "bpmn2")}, {}
     )
     assert provider.style_corrections("uml.Package") == {

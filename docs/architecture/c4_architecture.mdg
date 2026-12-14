@@ -97,7 +97,8 @@ c4.System_Boundary(drawiogen_co, "mdg-drawio"):
       c4.Component(palettelayout_co, "PaletteLayout", "Reads pre-baked positions from JSON palette files. Applies exact x/y/width/height. Follows the same Result contract.", technology="Python (JSON)")
 
   c4.Container_Boundary(generator_co_boundary, "Generator"):
-      c4.Component(generate_co, "generate()", "Produces draw.io XML from Document. Renders nodes, edges, and recursive child cells into valid mxGraphModel XML using an injected StyleProvider; compound ERD rows are reconstructed from generated row-type templates.", technology="Python (xml.etree)")
+      c4.Component(generate_co, "generate()", "Produces draw.io XML from Document. Renders nodes, edges, and recursive child cells into valid mxGraphModel XML using an injected StyleProvider; compound rows are rebuilt from their row-type templates.", technology="Python (xml.etree)")
+      c4.Component(style_provider_co, "Style Provider", "The StyleProvider port and its palette-backed implementation: styles, label templates and registry corrections from preloaded data.", technology="Python (Protocol)")
       c4.Component(overlay_co, "Overlay", "Reads existing draw.io XML to extract node positions and edge anchors. Enables manual layout preservation across regenerations via read_overlay() and read_overlay_xml().", technology="Python (xml.etree)")
       c4.Component(xml_utils_co, "XML Utils", "to_string() and indent() for XML pretty-printing.", technology="Python (xml.etree)")
 
@@ -149,6 +150,8 @@ c4.Rel(engine_validate_co, generator_co_boundary, "Validates generated XML", des
 c4.Rel(models_contract_co, constants_contract_co, "Uses constants", description="")
 c4.Rel(generate_co, xml_utils_co, "Serializes XML", description="")
 c4.Rel(generate_co, contracts_co_boundary, "Uses contracts", description="")
+c4.Rel(generate_co, style_provider_co, "Resolves styles through", description="")
+c4.Rel(style_provider_co, contracts_co_boundary, "Indexes shapes with contracts", description="")
 c4.Rel(types_co, config_co, "Type references", description="")
 c4.Rel(types_co, contracts_co_boundary, "Uses contracts", description="")
 c4.Rel(container_co, types_co, "Uses layout types", description="")
@@ -244,6 +247,7 @@ trace engine_merge_co -> code.engine_merge : realized-by
 trace engine_preload_co -> code.engine_preload : realized-by
 trace engine_validate_co -> code.engine_validate : realized-by
 trace generate_co -> code.generator_generator : realized-by
+trace style_provider_co -> code.generator_style_provider : realized-by
 trace layered_co -> code.layout_layered : realized-by
 trace models_contract_co -> code.contracts_models : realized-by
 trace style_contract_co -> code.contracts_style : realized-by

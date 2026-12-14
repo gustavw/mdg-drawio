@@ -46,8 +46,7 @@ def _registries_from_disk() -> None:
     ``finally`` — an omission there would otherwise make these tests silently
     validate injected in-memory data instead. Reset it explicitly.
     """
-    _registry_module.load_registry.cache_clear()
-    _registry_module._registries = None
+    _registry_module.reset_registries()
 
 
 def _example_calls(example: str) -> list[str]:

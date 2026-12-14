@@ -32,14 +32,49 @@ def set_registries(registries: dict[str, dict[str, Any]]) -> None:
     Called by ``engine/preload.py`` during startup pre-load.
     """
     global _registries
-    load_registry.cache_clear()
+    _clear_caches()
     _registries = dict(registries)
+
+
+def reset_registries() -> None:
+    """Forget pre-loaded registries: read from disk again (for tests)."""
+    global _registries
+    _clear_caches()
+    _registries = None
+
+
+def _clear_caches() -> None:
+    """Every cache derived from the registries, cleared together."""
+    load_registry.cache_clear()
+    shapes_by_function.cache_clear()
+    function_aliases.cache_clear()
 
 
 def registry_path(library: str) -> Path:
     if library not in LIBRARIES:
         raise KeyError(f"unknown library {library!r}; expected one of {LIBRARIES}")
     return NOTATION_DIR / library / f"{library}_registry.yaml"
+
+
+# libyaml's loader reads the registries about seven times faster than the
+# pure-Python one and builds the same documents; fall back where PyYAML was
+# built without it.
+_YamlLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def read_registry(library: str) -> dict[str, Any]:
+    """Read and parse a library's registry file (no cache)."""
+    path = registry_path(library)
+    if not path.exists():
+        raise FileNotFoundError(f"registry not found for {library!r}: {path}")
+    with open(path, encoding="utf-8") as f:
+        doc = yaml.load(f, Loader=_YamlLoader)
+    if not isinstance(doc, dict):
+        raise ValueError(
+            f"registry for {library!r} is not a mapping (got "
+            f"{type(doc).__name__}): {path}"
+        )
+    return doc
 
 
 @cache
@@ -55,17 +90,17 @@ def load_registry(library: str) -> dict[str, Any]:
                 f"unknown library {library!r}; expected one of {LIBRARIES}"
             )
         return _registries[library]
-    with open(registry_path(library), encoding="utf-8") as f:
-        doc: dict[str, Any] = yaml.safe_load(f)
-    return doc
+    return read_registry(library)
 
 
 def shapes_by_id(library: str) -> dict[str, dict[str, Any]]:
     return {s["id"]: s for s in load_registry(library)["shapes"]}
 
 
+@cache
 def shapes_by_function(library: str) -> dict[str, list[dict[str, Any]]]:
-    """Function name -> shape entries sorted by variant.
+    """Function name -> shape entries sorted by variant (cached with the
+    registry; callers must not mutate the result).
 
     Grouping goes through ``contracts.index_shapes_by_function``, the declared
     single source for the ``{function: [entries]}`` transformation; only the
@@ -78,6 +113,7 @@ def shapes_by_function(library: str) -> dict[str, list[dict[str, Any]]]:
     return out
 
 
+@cache
 def function_aliases(library: str) -> dict[str, str]:
     """Former name -> canonical function name, from each ``renamed_from`` list.
 

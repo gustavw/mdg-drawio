@@ -29,7 +29,7 @@ from mdg_drawio.generator import (
     Node,
     StyleProvider,
     create_style_provider,
-    generate,
+    generate_element,
     read_overlay,
     to_string,
 )
@@ -506,8 +506,7 @@ def _generate_multipage(
             border_attached_ids,
             types.semantic_color,
         )
-        page_xml = generate(page_doc, styles)
-        page_elem = ET.fromstring(page_xml)
+        page_elem = generate_element(page_doc, styles)
 
         # The generator wraps everything in <mxfile>; extract its children
         # and assign per-page IDs so draw.io doesn't reject duplicates.

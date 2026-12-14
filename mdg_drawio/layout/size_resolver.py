@@ -39,9 +39,22 @@ class _TextFragment:
     line_height: float
 
 
+# {library: {function: [shape entries]}}, indexed once per resolver.
+_ShapeIndex = dict[str, dict[str, list[dict]]]
+
+
+def _index_registries(registries: dict[str, dict] | None) -> _ShapeIndex | None:
+    if registries is None:
+        return None
+    return {
+        library: index_shapes_by_function(registry.get("shapes", []))
+        for library, registry in registries.items()
+    }
+
+
 def _resolve_shape_entry(
     node_type: str,
-    registries: dict[str, dict] | None,
+    shape_index: _ShapeIndex | None,
     styles: dict[str, dict] | None,
     variant: int = 1,
 ) -> dict | None:
@@ -61,10 +74,8 @@ def _resolve_shape_entry(
     library, function = parts
     styles_for_lib = styles.get(library, {})
 
-    if registries is not None:
-        reg = registries.get(library, {})
-        by_func = index_shapes_by_function(reg.get("shapes", []))
-        entries = by_func.get(function)
+    if shape_index is not None:
+        entries = shape_index.get(library, {}).get(function)
         if entries:
             registry_entry = next(
                 (item for item in entries if item.get("variant", 1) == variant),
@@ -86,7 +97,7 @@ def _resolve_shape_entry(
 
 @dataclass(frozen=True)
 class _RegistrySizeResolver:
-    registries: dict[str, dict] | None
+    shape_index: _ShapeIndex | None
     styles: dict[str, dict] | None
 
     def __call__(self, node_type: str) -> tuple[float, float]:
@@ -96,7 +107,7 @@ class _RegistrySizeResolver:
         self, node_type: str, variant: int
     ) -> tuple[float, float]:
         entry = _resolve_shape_entry(
-            node_type, self.registries, self.styles, variant
+            node_type, self.shape_index, self.styles, variant
         )
         if entry is None:
             return (DEFAULT_NODE_WIDTH, DEFAULT_NODE_HEIGHT)
@@ -117,7 +128,7 @@ def create_size_resolver(
     *styles* is ``{library: {shape_id: entry}}``.
     """
 
-    return _RegistrySizeResolver(registries, styles)
+    return _RegistrySizeResolver(_index_registries(registries), styles)
 
 
 def create_style_resolver(
@@ -131,8 +142,10 @@ def create_style_resolver(
     draw.io layout primitives (e.g. ``childLayout=stackLayout``).
     """
 
+    shape_index = _index_registries(registries)
+
     def style_of(node_type: str, variant: int) -> str:
-        entry = _resolve_shape_entry(node_type, registries, styles, variant)
+        entry = _resolve_shape_entry(node_type, shape_index, styles, variant)
         if entry is None:
             return ""
         return str(entry.get("style", ""))

@@ -205,14 +205,16 @@ def test_preload_caches_exist() -> None:
 def test_generator_uses_injected_style_provider() -> None:
     """Generator is globals-free: it exposes a StyleProvider port + factory and
     holds no module-global data cache (data is injected, like layout)."""
-    assert _has_function("generator/generator.py", "create_style_provider"), (
-        "generator/generator.py: missing create_style_provider factory"
+    assert _has_function("generator/style_provider.py", "create_style_provider"), (
+        "generator/style_provider.py: missing create_style_provider factory"
     )
-    for cache in ("_styles", "_registries", "_overrides"):
-        assert not _has_module_level_attr("generator/generator.py", cache), (
-            f"generator/generator.py: unexpected global cache '{cache}' "
-            "(data should be injected via StyleProvider)"
-        )
+    modules = ("generator/generator.py", "generator/style_provider.py")
+    for path in modules:
+        for cache in ("_styles", "_registries", "_overrides"):
+            assert not _has_module_level_attr(path, cache), (
+                f"{path}: unexpected global cache '{cache}' "
+                "(data should be injected via StyleProvider)"
+            )
 
 
 # Only the notation parse path may hold mutable module-global state (it pre-loads
@@ -271,11 +273,13 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
             "Anchor", "ChildCell", "Document", "Edge", "GeometryChild", "Node",
             "NodeChildCell",
             "derived_edge_id",
-            "index_shapes_by_function",
             "page_links_html",
             "StyleValue", "format_style", "merge_style", "parse_style",
             "remove_style_keys", "style_value",
         },
+    },
+    "generator/style_provider.py": {
+        "mdg_drawio.contracts": {"StyleValue", "index_shapes_by_function"},
     },
     "generator/overlay.py": {
         "mdg_drawio.contracts": {

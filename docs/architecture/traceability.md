@@ -20,6 +20,7 @@ Verification traceability is coverage-derived via `make verification`.
 | Engine | notation() | `engine/notation_info.py` |
 | Engine | sync() | `engine/sync.py` |
 | Generator | Overlay | `generator/overlay.py` |
+| Generator | Style Provider | `generator/style_provider.py` |
 | Generator | XML Utils | `generator/xml_utils.py` |
 | Generator | generate() | `generator/generator.py` |
 | Layout Engine | Config | `layout/config.py` |

@@ -23,8 +23,7 @@ from mdg_drawio.notation._core import registry as registry_module
 
 
 def _reset_registry_state() -> None:
-    registry_module.load_registry.cache_clear()
-    registry_module._registries = None
+    registry_module.reset_registries()
 
 
 def test_preloaded_registries_do_not_touch_filesystem(
