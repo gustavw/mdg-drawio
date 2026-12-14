@@ -109,16 +109,7 @@ def _detect_notation(source: str) -> str:
     return notation
 
 
-# ---------------------------------------------------------------------------
-# Layout mode detection from frontmatter
-# ---------------------------------------------------------------------------
-
-_FRONTMATTER_RE = re.compile(
-    r"^---\s*$(.*?)^---\s*$", re.MULTILINE | re.DOTALL
-)
-# Every real .mdg uses "mode:" for the layout algorithm (layered/process/
-# sequence/palette) -- see GRAMMAR.md and every committed fixture.
-_LAYOUT_MODE_RE = re.compile(r"^mode:\s*(\S+)", re.MULTILINE)
+# The layout algorithm when a page's frontmatter names no ``mode:``.
 _DEFAULT_LAYOUT_MODE = "layered"
 _VALID_DIRECTIONS = ("TB", "LR")
 
@@ -406,31 +397,9 @@ def _resolve_rank_exclude_ids(notation: str, nodes: list[Node]) -> frozenset[str
     return factory(nodes)
 
 
-def _resolve_layout_config(notation: str, mode: str) -> Config:
-    """Import the notation's ``layout.py`` and call ``get_layout_config(mode)``.
-
-    Falls back to ``Config()`` defaults when the notation has no
-    ``layout.py`` module, then layers on the notation's default shape scaling.
-    """
-    try:
-        mod = __import__(
-            f"mdg_drawio.notation.{notation}.layout", fromlist=["get_layout_config"]
-        )
-        config = mod.get_layout_config(mode)
-    except (ImportError, AttributeError):
-        config = Config()
-    return _apply_default_shape_scaling(notation, config)
-
-
-def _detect_layout_mode(source: str) -> str:
-    """Extract the layout mode from YAML frontmatter."""
-    m = _FRONTMATTER_RE.search(source)
-    if not m:
-        return _DEFAULT_LAYOUT_MODE
-    lm = _LAYOUT_MODE_RE.search(m.group(1))
-    if lm:
-        return lm.group(1)
-    return _DEFAULT_LAYOUT_MODE
+def _resolve_layout_config(notation: str) -> Config:
+    """Default layout parameters with the notation's shape scaling."""
+    return _apply_default_shape_scaling(notation, Config())
 
 
 def _normalize_direction(raw: str) -> str | None:
@@ -832,12 +801,10 @@ def _generate_multipage(
     for _i, (page_doc, page_source) in enumerate(pages):
         if _i < len(ovs):
             page_doc.geometry_overlay = ovs[_i]
-        # Prefer the mode the parser already recorded on the page itself --
-        # only fall back to re-deriving it from raw text when a notation's
-        # parse_page() left it unset.
-        layout_mode = page_doc.diagram.mode or _detect_layout_mode(page_source)
+        # The parser records the page's frontmatter ``mode:``.
+        layout_mode = page_doc.diagram.mode or _DEFAULT_LAYOUT_MODE
         notation = _detect_notation(page_source)
-        layout_config = _resolve_layout_config(notation, layout_mode)
+        layout_config = _resolve_layout_config(notation)
         direction = _normalize_direction(page_doc.diagram.direction)
         if direction is not None:
             layout_config = replace(layout_config, direction=direction)

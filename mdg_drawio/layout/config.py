@@ -1,9 +1,9 @@
 """Layout configuration — notation-modifiable parameters.
 
 A ``Config`` is the single source of truth for margins, gaps, direction,
-aspect ratio, and boundary padding. Each notation module exports a
-``get_layout_config(mode: str) -> Config`` function. The CLI resolves the
-config for the active notation/mode and passes it to ``BaseLayout.apply()``.
+aspect ratio, and boundary padding. The engine resolves the config for each
+page (defaults plus the notation's shape scaling, rank exclusions and the
+frontmatter direction) and passes it to ``BaseLayout.apply()``.
 
 Layout algorithms read from ``config`` exclusively — they carry no hard-coded
 defaults of their own.

@@ -43,7 +43,7 @@ from pathlib import Path
 from types import ModuleType
 
 from mdg_drawio.contracts import Document, MultiPageDocument, Node
-from mdg_drawio.notation import DslError, parse
+from mdg_drawio.notation import DslError, parse, strip_inline_comment
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PKG_DIR = REPO_ROOT / "mdg_drawio"
@@ -420,29 +420,9 @@ class SourceCall:
     line: int
 
 
-def _strip_inline_comment(line: str) -> str:
-    in_quote: str | None = None
-    i = 0
-    while i < len(line):
-        ch = line[i]
-        if in_quote:
-            if ch == "\\" and in_quote != "'":
-                i += 2
-                continue
-            if ch == in_quote:
-                in_quote = None
-        else:
-            if ch in ('"', "'"):
-                in_quote = ch
-            elif ch == "#":
-                return line[:i].rstrip()
-        i += 1
-    return line
-
-
 def _iter_source_calls(source: str) -> Iterable[SourceCall]:
     for line_number, raw_line in enumerate(source.splitlines(), start=1):
-        stripped = _strip_inline_comment(raw_line.rstrip()).strip()
+        stripped = strip_inline_comment(raw_line.rstrip()).strip()
         if (
             not stripped
             or stripped in {"---"}

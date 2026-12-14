@@ -195,10 +195,10 @@ def test_index_existing_sees_a_declaration_with_a_trailing_comment() -> None:
 
 
 def test_strip_inline_comment_respects_quoted_hashes() -> None:
-    assert merge._strip_inline_comment('c4.Person(p1, "a # not a comment")') == (
+    assert merge.strip_inline_comment('c4.Person(p1, "a # not a comment")') == (
         'c4.Person(p1, "a # not a comment")'
     )
-    assert merge._strip_inline_comment("box(b1)  # real comment") == "box(b1)"
+    assert merge.strip_inline_comment("box(b1)  # real comment") == "box(b1)"
 
 
 def test_add_colon_preserves_a_trailing_comment() -> None:
@@ -907,3 +907,13 @@ def test_merge_cli_returns_error_when_no_style_data(
     rc = merge_main([str(mdg_path), str(drawio_path)])
     assert rc == 2
     assert "make build-data" in capsys.readouterr().err
+
+
+def test_split_top_level_args_honours_an_escaped_quote() -> None:
+    # An escaped quote does not end the string, as in the parser -- the
+    # comma after it is still inside the label.
+    assert merge._split_top_level_args(r'n1, "say \"hi, there\"", x') == [
+        "n1",
+        r'"say \"hi, there\""',
+        "x",
+    ]

@@ -76,7 +76,7 @@ class PaletteLayout(BaseLayout):
         for node in nodes:
             pos = node_map.get(node.id) if node.id else None
             if pos is None:
-                pos = node_map.get(node.extra.get("elementName", ""))
+                pos = node_map.get(node.element_name)
             # Only position (x/y/width/height) comes from the palette file;
             # every other field carries over from the parsed node via
             # replace() -- a field-by-field reconstruction here previously

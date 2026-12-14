@@ -41,11 +41,20 @@ text instead of a freshly-derived cell.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import cached_property
+from itertools import pairwise
 
-from mdg_drawio.contracts import Document, MultiPageDocument, derived_edge_id
+from mdg_drawio.contracts import Document, MultiPageDocument, Node, derived_edge_id
 from mdg_drawio.markup import html_to_markdown
-from mdg_drawio.notation import function_aliases, shapes_by_function
+from mdg_drawio.notation import (
+    CALL_RE,
+    canonical_function,
+    comment_start,
+    shapes_by_function,
+    strip_inline_comment,
+)
 from mdg_drawio.notation import parse as parse_mdg
 
 from .containment import Containment
@@ -76,35 +85,13 @@ def strip_page_prefix(cell_id: str) -> str:
     """
     return _PAGE_PREFIX_RE.sub("", cell_id, count=1)
 
-# Mirrors CALL_RE's shape (dsl_engine.py) independently -- mdg_drawio/reverse may
-# not import a leading-underscore module member across the package boundary
-# (enforced by tests/test_architecture.py), so this is a small, purpose-built
-# re-implementation of just the structural facts a merge needs: is this line a
-# call, what's its indent, and does it open a block. It does not need to
-# understand args, kwargs, or foreign-namespace passthrough the way the real
-# engine does.
-_CALL_LINE_RE = re.compile(
-    r"^(?P<indent>[ \t]*)(?:(?P<ns>[A-Za-z_]\w*)\.)?(?P<func>[A-Za-z_]\w*)"
-    r"\((?P<args>.*)\)\s*(?P<colon>:?)\s*$"
-)
-
-
-def _canonical_function(ns: str, func: str) -> str:
-    """*func* with a registry ``renamed_from`` alias resolved, as the parser
-    does -- so a line still using a shape's former name matches its shape."""
-    try:
-        return function_aliases(ns).get(func, func)
-    except (KeyError, FileNotFoundError):
-        return func
-
-
 def _canonical_call_line(line: str) -> str:
     """*line* stripped, with a call's former function name resolved."""
-    match = _CALL_LINE_RE.match(line)
-    if not match or not match.group("ns"):
+    match = CALL_RE.match(line)
+    if not match or not match.group("call"):
         return line.strip()
-    ns, func = match.group("ns"), match.group("func")
-    canonical = _canonical_function(ns, func)
+    ns, func = match.group("call"), match.group("name")
+    canonical = canonical_function(ns, func)
     stripped = line.strip()
     if canonical == func:
         return stripped
@@ -128,7 +115,7 @@ def _is_edge_call(ns: str | None, func: str) -> bool:
     if not ns:
         return False
     try:
-        entries = shapes_by_function(ns).get(_canonical_function(ns, func))
+        entries = shapes_by_function(ns).get(canonical_function(ns, func))
     except (KeyError, FileNotFoundError):
         return False
     if not entries:
@@ -136,48 +123,12 @@ def _is_edge_call(ns: str | None, func: str) -> bool:
     return entries[0].get("kind") == "edge"
 
 
-def _comment_start(line: str) -> int | None:
-    """Index of an unquoted ``#`` comment marker, or ``None`` if there isn't
-    one. An independent re-implementation of dsl_engine.strip_inline_comment's
-    exact algorithm (not an import -- scripts/ only uses mdg_drawio.notation's
-    public surface, never ``_core`` submodules)."""
-    in_quote: str | None = None
-    i = 0
-    while i < len(line):
-        ch = line[i]
-        if in_quote:
-            if ch == "\\" and in_quote != "'":
-                i += 2
-                continue
-            if ch == in_quote:
-                in_quote = None
-        else:
-            if ch in ('"', "'"):
-                in_quote = ch
-            elif ch == "#":
-                return i
-        i += 1
-    return None
-
-
-def _strip_inline_comment(line: str) -> str:
-    """Strip a trailing ``#`` comment, respecting quoted strings.
-
-    Without this, a declaration with a trailing comment (used throughout this
-    project's own ``.mdg`` fixtures, e.g. ``c4.Container(c1, "...")  # note``)
-    is invisible to :func:`index_existing` -- the merge tool would believe an
-    already-drawn shape is new and duplicate it under a fresh id.
-    """
-    idx = _comment_start(line)
-    return line[:idx].rstrip() if idx is not None else line
-
-
 def _add_colon(line: str) -> str:
     """Insert a ``:`` right after the real content, before any trailing ``#``
     comment -- appending it after the comment would put it somewhere the real
     parser's own comment-stripping throws away, so the colon would never take
     effect."""
-    idx = _comment_start(line)
+    idx = comment_start(line)
     if idx is None:
         return line.rstrip() + ":"
     code, comment = line[:idx].rstrip(), line[idx:]
@@ -189,25 +140,10 @@ def _first_arg_token(args: str) -> str | None:
 
     Respects quoting so a comma inside a quoted label doesn't split early.
     """
-    depth = 0
-    quote: str | None = None
-    for i, ch in enumerate(args):
-        if quote:
-            if ch == "\\":
-                continue
-            if ch == quote:
-                quote = None
-            continue
-        if ch in "\"'":
-            quote = ch
-        elif ch in "([{":
-            depth += 1
-        elif ch in ")]}":
-            depth -= 1
-        elif ch == "," and depth == 0:
-            return args[:i].strip().strip("\"'").strip() or None
-    token = args.strip()
-    return token.strip("\"'").strip() or None
+    segments = _split_top_level_args(args)
+    if not segments:
+        return None
+    return segments[0].strip("\"'").strip() or None
 
 
 @dataclass(frozen=True)
@@ -227,6 +163,28 @@ class ExistingIndex:
     def node_ids(self) -> set[str]:
         return set(self.node_line)
 
+    @cached_property
+    def document(self) -> Document | MultiPageDocument | None:
+        """The text parsed as the forward pipeline would see it, once --
+        ``None`` if it doesn't parse. Deliberately broad, mirroring
+        :func:`validate`: a parse failure only disables what needs the
+        parse (reparenting, label rewrites, cross-page edges), never sync
+        itself."""
+        try:
+            return parse_mdg("\n".join(self.lines))
+        except Exception:
+            return None
+
+    @cached_property
+    def parsed_nodes(self) -> list[Node] | None:
+        """Every node of :attr:`document`, across all its pages."""
+        document = self.document
+        if document is None:
+            return None
+        if isinstance(document, MultiPageDocument):
+            return [node for page in document.pages for node in page.nodes]
+        return list(document.nodes)
+
 
 def index_existing(text: str) -> ExistingIndex:
     """Scan an existing ``.mdg`` for every declared node_id, keeping the
@@ -235,14 +193,14 @@ def index_existing(text: str) -> ExistingIndex:
     skipped entirely (see :func:`_is_edge_call`) -- its first argument is a
     reference to another node, not a declaration of its own."""
     lines = text.splitlines()
-    clean_lines = [_strip_inline_comment(line) for line in lines]
+    clean_lines = [strip_inline_comment(line) for line in lines]
     node_line: dict[str, int] = {}
     node_indent: dict[str, str] = {}
     for i, line in enumerate(clean_lines):
-        match = _CALL_LINE_RE.match(line)
+        match = CALL_RE.match(line)
         if not match:
             continue
-        if _is_edge_call(match.group("ns"), match.group("func")):
+        if _is_edge_call(match.group("call"), match.group("name")):
             continue
         node_id = _first_arg_token(match.group("args"))
         if node_id and node_id not in node_line:
@@ -865,34 +823,37 @@ _KWARG_RE = re.compile(r"^[A-Za-z_]\w*\s*=")
 _BLOCK_REF_RE = re.compile(r"^[A-Za-z_]\w*$")
 
 
-def _split_top_level_args(args: str) -> list[str]:
-    """Every top-level comma-separated argument in a call's raw argument
-    string, respecting quoting/nesting (same scan as :func:`_first_arg_token`,
-    generalized to return every segment instead of just the first)."""
-    if not args.strip():
-        return []
-    segments: list[str] = []
+def _top_level_commas(args: str) -> Iterator[int]:
+    """Index of every comma outside quotes and brackets; a backslash inside
+    quotes escapes the next character, as in the parser."""
     depth = 0
     quote: str | None = None
-    start = 0
+    escaped = False
     for i, ch in enumerate(args):
         if quote:
-            if ch == "\\":
-                continue
-            if ch == quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
                 quote = None
-            continue
-        if ch in "\"'":
+        elif ch in "\"'":
             quote = ch
         elif ch in "([{":
             depth += 1
         elif ch in ")]}":
             depth -= 1
         elif ch == "," and depth == 0:
-            segments.append(args[start:i].strip())
-            start = i + 1
-    segments.append(args[start:].strip())
-    return segments
+            yield i
+
+
+def _split_top_level_args(args: str) -> list[str]:
+    """Every top-level comma-separated argument in a call's raw argument
+    string, respecting quoting and nesting."""
+    if not args.strip():
+        return []
+    bounds = [-1, *_top_level_commas(args), len(args)]
+    return [args[a + 1 : b].strip() for a, b in pairwise(bounds)]
 
 
 @dataclass(frozen=True)
@@ -943,7 +904,7 @@ def _existing_edges(existing: ExistingIndex) -> list[ExistingEdge]:
                 variant = int(kwarg.group(1))
                 break
         ns = match.group("ns")
-        function = _canonical_function(ns, match.group("function"))
+        function = canonical_function(ns, match.group("function"))
         entry = registry_entry(f"{ns}.{function.lower()}.v{variant}")
         if entry is None or entry.get("kind") != "edge":
             continue
@@ -1017,8 +978,8 @@ def _rewrite_matched_edge(
         return None
     current_meta = _shape_meta(current.shape_id) if current.shape_id else None
     existing_meta = _shape_meta(existing_edge.shape_id)
-    comment_start = _comment_start(raw_line)
-    comment = f" {raw_line[comment_start:]}" if comment_start is not None else ""
+    comment_at = comment_start(raw_line)
+    comment = f" {raw_line[comment_at:]}" if comment_at is not None else ""
 
     if current_meta is not None and (
         existing_meta is None or current_meta[:2] != existing_meta[:2]
@@ -1120,8 +1081,8 @@ def _rewrite_node_label_line(
     indent_width = len(raw_line) - len(raw_line.lstrip(" \t"))
     indent = raw_line[:indent_width]
     colon = ":" if clean_line.rstrip().endswith(":") else ""
-    comment_start = _comment_start(raw_line)
-    comment = f" {raw_line[comment_start:]}" if comment_start is not None else ""
+    comment_at = comment_start(raw_line)
+    comment = f" {raw_line[comment_at:]}" if comment_at is not None else ""
     ns, function = match.group("ns"), match.group("function")
     return f"{indent}{ns}.{function}({', '.join(args)}){colon}{comment}"
 
@@ -1300,15 +1261,10 @@ def _existing_parent_by_id(existing: ExistingIndex) -> dict[str, str | None] | N
     never itself be the reason an otherwise-workable file becomes
     unparseable to reason about; a caller that can't determine parentage
     simply skips reparent detection for this run rather than crashing)."""
-    try:
-        document = parse_mdg("\n".join(existing.lines))
-    # Deliberately broad, mirroring validate()'s own contract: any parse
-    # failure here just disables reparent detection, never sync itself.
-    except Exception:
+    nodes = existing.parsed_nodes
+    if nodes is None:
         return None
-    if not isinstance(document, Document):
-        return None
-    return {node.id: node.parent_id for node in document.nodes}
+    return {node.id: node.parent_id for node in nodes}
 
 
 def _surviving_node_label_rewrites(
@@ -1320,17 +1276,17 @@ def _surviving_node_label_rewrites(
     """Line rewrites for surviving nodes whose draw.io label was edited --
     and, for a compound row (whose text and key tag live in its sub-cells,
     see derive._resolve_rows), whose key tag was edited."""
-    try:
-        document = parse_mdg("\n".join(existing.lines))
-    except Exception:
-        return {}
-    if not isinstance(document, Document):
+    nodes = existing.parsed_nodes
+    if nodes is None:
         return {}
 
-    old_by_id = {node.id: node for node in document.nodes}
-    cells_by_id = {cell.cell_id: cell for cell in cells if not cell.is_edge}
+    old_by_id = {node.id: node for node in nodes}
+    # A multi-page drawio's cell ids are page-prefixed; .mdg ids never are.
+    cells_by_id = {
+        strip_page_prefix(cell.cell_id): cell for cell in cells if not cell.is_edge
+    }
     row_fields_by_id = {
-        c.cell_id: c.row_fields
+        strip_page_prefix(c.cell_id): c.row_fields
         for c in (result.cells if result else [])
         if c.row_fields
     }
@@ -1382,11 +1338,16 @@ def _reparented_survivor_ids(
     existing_parent_by_id = _existing_parent_by_id(existing)
     if existing_parent_by_id is None:
         return set()
+    # A multi-page drawio's cell ids are page-prefixed; .mdg ids never are.
+    containment_by_id = {
+        strip_page_prefix(cell_id): containment
+        for cell_id, containment in containments.items()
+    }
     reparented = set()
     for node_id, old_parent in existing_parent_by_id.items():
         if node_id not in current_cell_ids:
             continue  # genuinely gone -- the other removal path covers it
-        containment = containments.get(node_id)
+        containment = containment_by_id.get(node_id)
         new_parent = containment.container_node_id if containment else None
         if new_parent != old_parent:
             reparented.add(node_id)
@@ -1403,12 +1364,7 @@ def _cross_page_pairs(existing: ExistingIndex) -> set[tuple[str, str]]:
     removed, not a cross-page one. Empty when the text does not parse or has
     one page.
     """
-    try:
-        document = parse_mdg("\n".join(existing.lines))
-    # Deliberately broad, as in _existing_parent_by_id: a parse failure only
-    # means no edge is kept as cross-page, never that sync itself fails.
-    except Exception:
-        return set()
+    document = existing.document
     if not isinstance(document, MultiPageDocument):
         return set()
     declared = {node.id for page in document.pages for node in page.nodes}
@@ -1596,7 +1552,7 @@ def render_sync(existing: ExistingIndex, plan: SyncPlan) -> str:
         if i not in removed
     ]
     filtered_clean_lines = [
-        _strip_inline_comment(line_rewrites[i])
+        strip_inline_comment(line_rewrites[i])
         if i in line_rewrites
         else line
         for i, line in enumerate(existing.clean_lines)

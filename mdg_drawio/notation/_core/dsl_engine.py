@@ -82,8 +82,10 @@ class DslError(Exception):
 # String helpers
 # ---------------------------------------------------------------------------
 
-def strip_inline_comment(line: str) -> str:
-    """Strip a trailing ``#`` comment, respecting quoted strings."""
+def comment_start(line: str) -> int | None:
+    """Index of the ``#`` that starts a trailing comment, respecting quoted
+    strings (a backslash escapes the next character in either quote style),
+    or ``None`` if the line has no comment."""
     in_quote: str | None = None
     i = 0
     while i < len(line):
@@ -98,9 +100,15 @@ def strip_inline_comment(line: str) -> str:
             if ch in ('"', "'"):
                 in_quote = ch
             elif ch == "#":
-                return line[:i].rstrip()
+                return i
         i += 1
-    return line
+    return None
+
+
+def strip_inline_comment(line: str) -> str:
+    """Strip a trailing ``#`` comment, respecting quoted strings."""
+    idx = comment_start(line)
+    return line[:idx].rstrip() if idx is not None else line
 
 
 # ---------------------------------------------------------------------------
@@ -540,14 +548,14 @@ def _parse_block_call_line(
     call_namespace = match.group("call") or namespace
     return _ParsedBlockCall(
         namespace=call_namespace,
-        name=_canonical_function(call_namespace, match.group("name")),
+        name=canonical_function(call_namespace, match.group("name")),
         args_source=match.group("args"),
         indent=len(line) - len(stripped),
         opens_block=bool(match.group("colon")),
     )
 
 
-def _canonical_function(ns: str, name: str) -> str:
+def canonical_function(ns: str, name: str) -> str:
     """The canonical function name for *name*, resolving a registry alias.
 
     A name that is not a declared alias (including every non-library
@@ -574,11 +582,7 @@ def parse_block_source(
     source: str,
     *,
     namespace: str,
-    diagram_title_call: str,
     diagram_name_default: str,
-    parse_diagram_title: Callable[
-        [list[ast.AST | ast.keyword], int, str], str
-    ],
     is_edge: IsEdge,
     build_node: NodeBuilder,
     build_edge: EdgeBuilder,
@@ -618,8 +622,6 @@ def parse_block_source(
                 call,
                 line_number=line_number,
                 namespace=namespace,
-                diagram_title_call=diagram_title_call,
-                parse_diagram_title=parse_diagram_title,
                 is_edge=is_edge,
                 build_node=build_node,
                 build_edge=build_edge,
@@ -641,8 +643,6 @@ def _process_block_call(
     *,
     line_number: int,
     namespace: str,
-    diagram_title_call: str,
-    parse_diagram_title: Callable[[list[ast.AST | ast.keyword], int, str], str],
     is_edge: IsEdge,
     build_node: NodeBuilder,
     build_edge: EdgeBuilder,
@@ -654,8 +654,9 @@ def _process_block_call(
 ) -> None:
     """Process one parsed block call, mutating nodes/edges/container_stack.
 
-    ``state["diagram_name"]`` is updated in place when a diagram-title call is
-    seen. Kept separate so ``parse_block_source`` can wrap each call uniformly.
+    ``state["diagram_name"]`` is updated in place when a registry root call
+    supplies a title. Kept separate so ``parse_block_source`` can wrap each
+    call uniformly.
 
     *blocks* (declared ``block`` variables) is only consulted for the
     foreign-namespace (passthrough) path below -- an own-namespace call goes
@@ -761,12 +762,6 @@ def _process_block_call(
         registry_entry,
         line_number,
     )
-
-    if call.name == diagram_title_call:
-        state["diagram_name"] = parse_diagram_title(
-            args, line_number, state["diagram_name"]
-        )
-        return
 
     if is_edge(call.name, args):
         edge = build_edge(call.name, args, line_number)

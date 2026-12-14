@@ -324,11 +324,9 @@ def test_bypassed_branch_edge_to_successor_uses_a_single_bend() -> None:
 # Layered layout
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("form", ["field", "extra"])
-def test_layered_lays_out_children_declared_by_contains(form: str) -> None:
-    """``Node.contains`` and ``extra["contains"]`` are the two ways a parent
-    can name its children (the inverse of ``parent_id``). Both must lay the
-    children out inside the parent.
+def test_layered_lays_out_children_declared_by_contains() -> None:
+    """``Node.contains`` names a parent's children (the inverse of
+    ``parent_id``); they must be laid out inside the parent.
 
     The container layout used to read only the ``extra`` form while the
     generator keyed its container detection off the ``Node.contains`` field,
@@ -337,10 +335,7 @@ def test_layered_lays_out_children_declared_by_contains(form: str) -> None:
     """
     parent = _node("p")
     child = _node("c", width=100.0, height=50.0)
-    if form == "field":
-        parent.contains = ["c"]
-    else:
-        parent.extra["contains"] = ["c"]
+    parent.contains = ["c"]
 
     result = LayeredLayout().apply([parent, child], [], _size_of)
 
@@ -645,7 +640,9 @@ def test_palette_applies_positions_by_id_and_element_name(tmp_path: Path) -> Non
     palette_file = tmp_path / "palette.json"
     palette_file.write_text(json.dumps(positions), encoding="utf-8")
 
-    nodes = [_node("a"), _node("b", elementName="SystemShape")]
+    b = _node("b")
+    b.element_name = "SystemShape"
+    nodes = [_node("a"), b]
     edges = [Edge(id="a->b", type="c4.Rel", source_id="a", target_id="b")]
 
     layout = PaletteLayout()

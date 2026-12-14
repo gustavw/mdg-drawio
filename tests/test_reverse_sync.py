@@ -1086,3 +1086,25 @@ def test_sync_and_merge_treat_former_names_as_their_shape(tmp_path: Path) -> Non
     assert sync_main([str(mdg_path), str(drawio_path), "--write"]) == 0
     assert merge_main([str(mdg_path), str(drawio_path), "--write"]) == 0
     assert mdg_path.read_text(encoding="utf-8") == _FORMER_NAMES_MDG
+
+
+@needs_data
+def test_sync_multi_page_applies_a_label_edit_on_a_later_page(
+    tmp_path: Path,
+) -> None:
+    """Sync must rewrite a renamed node on ANY page of a multi-page file --
+    label rewrites (and reparent detection) used to run on single-page
+    documents only, so an edit on a multi-page diagram was silently dropped."""
+    mdg_path = _write(tmp_path, "existing.mdg", _TWO_PAGE_MDG)
+    drawio_path = tmp_path / "diagram.drawio"
+    assert convert_main([str(mdg_path), str(drawio_path)]) == 0
+    tree = ET.parse(drawio_path)
+    for element in tree.getroot().iter():
+        if element.get("c4Name") == "Bob":  # a C4 shape keeps its name here
+            element.set("c4Name", "Robert")
+    tree.write(drawio_path, encoding="utf-8")
+
+    assert sync_main([str(mdg_path), str(drawio_path), "--write"]) == 0
+    synced = mdg_path.read_text(encoding="utf-8")
+    assert 'c4.Person(bob, "Robert")' in synced
+    assert merge.validate(synced) is None

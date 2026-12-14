@@ -7,7 +7,7 @@ Pure geometry helpers; does not depend on any notation.
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from itertools import pairwise
 from math import ceil
@@ -148,22 +148,10 @@ def _node_size(node: Node, size_of: SizeResolver) -> tuple[float, float]:
 
 
 def _contains_ids(node: Node) -> list[str]:
-    """Ids this node declares it contains, from either representation.
-
-    ``Node.contains`` is the first-class contract field; ``extra["contains"]``
-    is the loose passthrough form. Both are read here because the generator
-    keys its container detection off ``Node.contains`` — reading only the
-    ``extra`` form meant a node populating the declared field was treated as a
-    container when routing its edges but never had its children laid out
-    inside it.
-    """
-    declared = [str(value) for value in node.contains if value]
-    raw = node.extra.get("contains", [])
-    if isinstance(raw, str):
-        return [*declared, raw]
-    if not isinstance(raw, Iterable):
-        return declared
-    return [*declared, *(str(value) for value in raw if value)]
+    """Ids this node declares it contains (``Node.contains``, the inverse of
+    a child's ``parent_id``) -- the field the generator's container
+    detection reads too."""
+    return [str(value) for value in node.contains if value]
 
 
 def _would_create_parent_cycle(
@@ -252,15 +240,6 @@ def _padding_values(
     default_padding: dict[str, float],
 ) -> tuple[float, float, float, float]:
     padding = dict(default_padding)
-    raw_padding = node.extra.get("padding", {})
-    if isinstance(raw_padding, dict):
-        padding.update(raw_padding)
-
-    for key in ("top", "right", "bottom", "left"):
-        extra_key = f"padding_{key}"
-        if extra_key in node.extra:
-            padding[key] = node.extra[extra_key]
-
     # Additive per-side clearance on top of the resolved inset (e.g. to keep
     # inner shapes clear of a top header). See generator ``style_overrides.yaml``.
     for key in ("top", "right", "bottom", "left"):
@@ -799,7 +778,7 @@ def _layout_container_children(
         parent,
         options.default_padding,
     )
-    child_gap = float(parent.extra.get("child_gap", options.column_gap))
+    child_gap = options.column_gap
     if parent.extra.get("start_side") == "left":
         # Title band down the left edge: children start beside it.
         left_pad += float(parent.extra.get("start_size", 0))
@@ -975,8 +954,7 @@ def apply_container_layout(
 ) -> ContainerState:
     """Lay out generic parent/child containers and return hierarchy state.
 
-    Any node with children from ``parent_id``, ``Node.contains``, or
-    ``extra["contains"]`` behaves
+    Any node with children from ``parent_id`` or ``Node.contains`` behaves
     as a container. Children are positioned relative to their parent so draw.io
     containment works naturally, while the parent expands to enclose its direct
     children plus padding. Non-container nodes are left unchanged.

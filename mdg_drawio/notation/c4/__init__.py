@@ -313,16 +313,6 @@ def _is_edge(function: str, args: list[ast.AST | ast.keyword]) -> bool:
     return function in _EDGE_FUNCTIONS
 
 
-def _parse_diagram_title(
-    args: list[ast.AST | ast.keyword], line_number: int, default: str
-) -> str:
-    """Extract the diagram title from a DiagramTitle call."""
-    pos_args = [a for a in args if not isinstance(a, ast.keyword)]
-    if pos_args:
-        return literal_string(pos_args[0], "title")
-    return default
-
-
 def parse_page(
     source: str,
     page_name: str,
@@ -372,9 +362,7 @@ def parse_page(
     nodes, edges, diagram_name = parse_block_source(
         body,
         namespace=_NAMESPACE,
-        diagram_title_call="",
         diagram_name_default=page_name,
-        parse_diagram_title=_parse_diagram_title,
         is_edge=_is_edge,
         build_node=_build_node,
         build_edge=_build_edge,

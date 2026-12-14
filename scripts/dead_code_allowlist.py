@@ -98,11 +98,6 @@ ALLOWLIST: dict[str, str] = {
         "build-data palette pipeline only",
     "mdg_drawio.notation._core.palette:top_level":
         "build-data palette pipeline only",
-    # --- inert callback: c4 passes ``diagram_title_call=""`` to
-    #     parse_block_source, so this handler can never fire (no DSL call has an
-    #     empty name). Scaffolding for a DiagramTitle statement not yet wired.
-    "mdg_drawio.notation.c4:_parse_diagram_title":
-        "wired as a callback but diagram_title_call='' disables it",
     # --- reverse-derivation test fixtures: synthesize .drawio XML for
     #     tests/test_reverse_*.py only, never called from production code
     #     (merge/derive/containment/naming/scoring/style_index). This sweep's
