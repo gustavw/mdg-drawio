@@ -289,6 +289,9 @@ class Node:
     palette_decoration: bool = False
     variant: int = 1
     element_name: str = ""  # DSL call name this node was authored as
+    # Source line of the declaration, for findings from whole-document checks
+    # (0 when the node was not parsed from a .mdg file).
+    line: int = 0
     key_label: str = ""     # Extra label for the key cell in ERD table rows
 
     # Links to nodes on other pages, one per cross-page edge at this node;

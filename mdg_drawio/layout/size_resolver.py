@@ -123,16 +123,16 @@ def create_size_resolver(
 def create_style_resolver(
     styles: dict[str, dict] | None = None,
     registries: dict[str, dict] | None = None,
-) -> Callable[[str], str]:
-    """Build a resolver mapping a node type to its palette style string.
+) -> Callable[[str, int], str]:
+    """Build a resolver mapping a node type and variant to its palette style.
 
     Shares ``_resolve_shape_entry`` with ``create_size_resolver`` so size and
     style always reference the same palette shape. Lets callers inspect generic
     draw.io layout primitives (e.g. ``childLayout=stackLayout``).
     """
 
-    def style_of(node_type: str) -> str:
-        entry = _resolve_shape_entry(node_type, registries, styles)
+    def style_of(node_type: str, variant: int) -> str:
+        entry = _resolve_shape_entry(node_type, registries, styles, variant)
         if entry is None:
             return ""
         return str(entry.get("style", ""))

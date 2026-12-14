@@ -155,6 +155,11 @@
         "use_when": { "type": "array", "items": { "type": "string" } },
         "avoid_when": { "type": "array", "items": { "type": "string" } },
         "aliases": { "type": "array", "items": { "type": "string" } },
+        "renamed_from": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "description": "Former DSL function names of this shape. The parser rewrites a call to a former name to this function, so renaming a shape does not break existing .mdg sources."
+        },
         "args": {
           "type": "array",
           "items": { "$ref": "#/$defs/arg" },
@@ -185,6 +190,11 @@
               "description": "Legal child node functions, or '*' for any vertex of the same library."
             }
           }
+        },
+        "attach": {
+          "type": "string",
+          "enum": ["border"],
+          "description": "How this vertex sits in its parent when nested under one. border: on the parent's edge (half outside), like a BPMN boundary event on its activity -- it is kept out of the parent's content layout and placed on the parent's bottom edge afterwards."
         },
         "containment": {
           "type": "object",

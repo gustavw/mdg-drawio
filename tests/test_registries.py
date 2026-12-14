@@ -289,3 +289,16 @@ def test_row_type_sidecar_covers_every_non_shape_row_type(library: str) -> None:
         f"missing={sorted(expected - set(sidecar))}, "
         f"unexpected={sorted(set(sidecar) - expected)}"
     )
+
+
+def test_renamed_from_never_shadows_a_function(library: str) -> None:
+    """A former name resolves to its function only if no shape owns it."""
+    doc = load_registry(library)
+    functions = {s["function"] for s in doc["shapes"]}
+    seen: dict[str, str] = {}
+    for shape in doc["shapes"]:
+        for alias in shape.get("renamed_from") or []:
+            assert alias not in functions, \
+                f"{shape['id']}: renamed_from {alias!r} is also a function name"
+            assert seen.setdefault(alias, shape["function"]) == shape["function"], \
+                f"{shape['id']}: renamed_from {alias!r} claimed by {seen[alias]!r} too"

@@ -81,6 +81,7 @@ MODULE_TO_LABEL: dict[str, str] = {
     "notation/_core/styles.py": "Styles",
     "notation/_core/normalize.py": "Normalize",
     "notation/_core/palette.py": "Palette",
+    "notation/bpmn2/rules.py": "BPMN Rules",
     "notation/GRAMMAR.md": "GRAMMAR.md",
     "reverse/containment.py": "Containment Resolution",
     "reverse/derive.py": "Document-Level Ranking",
@@ -158,9 +159,12 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # +1: reverse/derive.py imports mdg_drawio.contracts (strip_page_links_html,
     # so labels read back without the generated cross-page links) --
     # reverse_derive_co -> contracts_co_boundary.
-    "Component": 82,
+    # +2: the BPMN Rules component (notation/bpmn2/rules.py) reads the
+    # registry and uses contracts.
+    "Component": 84,
     # +1: the same import on the Code page.
-    "Code": 75,
+    # +2: notation_bpmn2_rules -> contracts / notation__core_registry.
+    "Code": 77,
 }
 
 CONTEXT_RELATION_TYPES: set[str] = {

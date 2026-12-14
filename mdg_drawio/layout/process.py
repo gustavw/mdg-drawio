@@ -84,6 +84,21 @@ def _reserve_headroom_for_excluded(
             parent.extra["padding_extra_top"] = max(existing, extra)
 
 
+def _extra_float(node: Node, key: str) -> float:
+    try:
+        return float(node.extra.get(key, 0.0))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _footprint(node: Node) -> float:
+    """Width a node takes up, including a label drawn beside or below it."""
+    return max(
+        node.width + _extra_float(node, "outside_label_width"),
+        _extra_float(node, "label_width"),
+    )
+
+
 def _position_excluded_nodes(
     excluded_nodes: list[Node],
     ranked_nodes: list[Node],
@@ -113,13 +128,29 @@ def _position_excluded_nodes(
         elif target_id in excluded_ids and source_id in ranked_by_id:
             connections[target_id].append(source_id)
 
+    by_anchor: dict[str, list[Node]] = defaultdict(list)
     for node in excluded_nodes:
         connected_ids = connections.get(node.id, [])
         if not connected_ids:
             continue
         anchor = min((ranked_by_id[cid] for cid in connected_ids), key=lambda n: n.x)
-        node.x = anchor.x + anchor.width / 2 - node.width / 2
-        node.y = anchor.y - node.height - gap
+        by_anchor[anchor.id].append(node)
+
+    # Several floats on one anchor (a data object AND an annotation on the
+    # same task) sit side by side, centred over it, instead of on top of
+    # each other.
+    for anchor_id, floats in by_anchor.items():
+        anchor = ranked_by_id[anchor_id]
+        total = sum(_footprint(n) for n in floats) + gap * (len(floats) - 1)
+        x = anchor.x + anchor.width / 2 - total / 2
+        for node in floats:
+            # A caption wider than its shape is centred under it: centre the
+            # shape in its footprint so the caption stays inside it too.
+            node.x = x + (_footprint(node) - node.width) / 2 * (
+                _extra_float(node, "outside_label_width") == 0.0
+            )
+            node.y = anchor.y - node.height - gap
+            x += _footprint(node) + gap
 
 
 def _fit_final_bounds(
@@ -171,8 +202,9 @@ class ProcessLayout(BaseLayout):
     ) -> Result:
         cfg = config or Config()
         rank_exclude_ids = cfg.rank_exclude_ids
+        rank_exclude_edge_types = cfg.rank_exclude_edge_types
 
-        if not rank_exclude_ids:
+        if not rank_exclude_ids and not rank_exclude_edge_types:
             ranked_nodes, excluded_nodes = list(nodes), []
             rank_edges, passthrough_edges = list(edges), []
         else:
@@ -183,6 +215,7 @@ class ProcessLayout(BaseLayout):
                 for e in edges
                 if e.source_id not in rank_exclude_ids
                 and e.target_id not in rank_exclude_ids
+                and e.type not in rank_exclude_edge_types
             ]
             # Partition by object identity — two distinct edges can be equal by
             # value (same endpoints/type), so ``in`` on a list would misclassify

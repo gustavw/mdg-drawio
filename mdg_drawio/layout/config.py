@@ -76,6 +76,11 @@ class Config:
     )
     shape_scaling: ShapeScalingConfig = field(default_factory=ShapeScalingConfig)
     rank_exclude_ids: frozenset[str] = frozenset()
+    # Edge types left out of the rank graph (process mode): they connect
+    # nodes without ordering them -- e.g. a BPMN message flow between pools,
+    # which would otherwise rank one pool after the other instead of
+    # stacking them.
+    rank_exclude_edge_types: frozenset[str] = frozenset()
     grid: bool = False
 
 

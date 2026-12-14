@@ -10,12 +10,14 @@ from ._core.dsl_engine import DslError, split_pages
 from ._core.registry import (
     LIBRARIES,
     NOTATION_DIR,
+    function_aliases,
     load_registry,
     set_registries,
     shapes_by_function,
     shapes_by_id,
 )
 from ._core.styles import DATA_DIR
+from .bpmn2.rules import RuleFinding, check_bpmn_rules
 from .c4 import parse
 
 __all__ = [
@@ -23,6 +25,9 @@ __all__ = [
     "LIBRARIES",
     "NOTATION_DIR",
     "DslError",
+    "RuleFinding",
+    "check_bpmn_rules",
+    "function_aliases",
     "load_registry",
     "parse",
     "set_registries",

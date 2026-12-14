@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 from mdg_drawio.contracts import (
     C4_SCALER_EXTRA_LINE_COUNT,
@@ -32,6 +33,7 @@ from mdg_drawio.contracts import (
     SMALL_BOX_SCALER_TITLE_FONT_SIZE,
     SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
     SMALL_BOX_SCALER_VERTICAL_PADDING,
+    Anchor,
     PageLink,
     page_diagram_id,
 )
@@ -57,14 +59,22 @@ from mdg_drawio.layout import (
     build_parent_map,
     create_size_resolver,
     create_style_resolver,
+    detach_border_children,
     dispatch_layout,
     estimate_text_width,
     padding_dict,
+    reattach_border_children,
     regrow_containers_to_fit_children,
     resolve_page_size,
     scale_node_sizes,
 )
-from mdg_drawio.notation import LIBRARIES, DslError, parse, split_pages
+from mdg_drawio.notation import (
+    LIBRARIES,
+    DslError,
+    check_bpmn_rules,
+    parse,
+    split_pages,
+)
 
 from .preload import preload_core
 from .validate import validate_generated_xml
@@ -353,6 +363,9 @@ _BPMN2_DATA_ARTIFACT_FUNCTIONS = frozenset(
         "DataOutput",
         "DataOutputCollection",
         "DataStore",
+        # Text annotations, linked by association.
+        "Annotation",
+        "TextAnnotation",
     }
 )
 
@@ -368,6 +381,21 @@ def _bpmn2_rank_exclude_ids(nodes: list[Node]) -> frozenset[str]:
 # Notation → rank-exclusion detector, same bridging pattern as shape scaling.
 _RANK_EXCLUDE_BY_NOTATION: dict[str, Callable[[list[Node]], frozenset[str]]] = {
     "bpmn2": _bpmn2_rank_exclude_ids,
+}
+
+
+# Notation → edge types that connect without ordering (see
+# Config.rank_exclude_edge_types). BPMN message flows run between pools,
+# which stack; ranking along them would put one pool after the other.
+_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION: dict[str, frozenset[str]] = {
+    "bpmn2": frozenset(
+        {
+            "bpmn2.MessageFlow",
+            "bpmn2.InitiatingMessageFlowWithDecorator",
+            "bpmn2.NonInitiatingMessageFlowWithDecorator",
+            "bpmn2.ConversationLink",
+        }
+    ),
 }
 
 
@@ -707,8 +735,14 @@ def _apply_layout_to_document(
     size_of: SizeResolver,
     layout_mode: str,
     config: Config | None = None,
+    border_attached_ids: frozenset[str] = frozenset(),
 ) -> Document:
-    """Run layout on a page, mutating nodes and edges in-place."""
+    """Run layout on a page, mutating nodes and edges in-place.
+
+    Nodes in *border_attached_ids* (e.g. BPMN boundary events nested under
+    their activity) sit out the layout run and are then placed on their
+    parent's border -- see ``detach_border_children``.
+    """
     overlay = page.geometry_overlay
 
     _deduplicate_nodes(page)
@@ -725,14 +759,18 @@ def _apply_layout_to_document(
         raise RuntimeError(f"layout mode {_DEFAULT_LAYOUT_MODE} not found")
 
     layout: BaseLayout = layout_cls()
-    result = layout.apply(page.nodes, page.edges, size_of, config=config)
+    layout_nodes, layout_edges, detached = detach_border_children(
+        page.nodes, page.edges, border_attached_ids
+    )
+    result = layout.apply(layout_nodes, layout_edges, size_of, config=config)
     # Nodes are mutated in place by every layout (so page.nodes already
     # reflects final positions), but routing (_route_edges and friends)
     # builds brand-new Edge objects rather than mutating existing ones --
     # without this, routed waypoints/anchors are silently discarded and
     # every edge falls back to draw.io's default floating connection.
-    page.nodes = result.nodes
-    page.edges = result.edges
+    page.nodes, page.edges = reattach_border_children(
+        result.nodes, result.edges, detached
+    )
 
     _inject_node_overlay(page.nodes, overlay)
     # The overlay above can move a container's children away from the
@@ -740,9 +778,13 @@ def _apply_layout_to_document(
     # to its children's now-final geometry so a manually-repositioned child
     # doesn't overflow (or leave dead space in) a stale-sized parent.
     regrow_containers_to_fit_children(page.nodes, padding_dict(config or Config()))
+    _align_stacked_bands(page.nodes)
+    _anchor_cross_container_flows(
+        page.nodes, page.edges, (config or Config()).rank_exclude_edge_types
+    )
 
     page_width, page_height = _resolve_page_size_for_final_content(
-        result.nodes, result.edges,
+        page.nodes, page.edges,
         config=config,
     )
     page.diagram = replace(page.diagram, page_width=page_width, page_height=page_height)
@@ -760,6 +802,7 @@ def _generate_multipage(
     size_of: SizeResolver,
     styles: StyleProvider,
     overlays: list[GeometryOverlay] | None = None,
+    border_attached_types: frozenset[str] = frozenset(),
 ) -> str:
     """Generate a multi-diagram mxfile from parsed pages.
 
@@ -800,12 +843,19 @@ def _generate_multipage(
             layout_config = replace(layout_config, direction=direction)
         rank_exclude_ids = _resolve_rank_exclude_ids(notation, page_doc.nodes)
         layout_config = replace(
-            layout_config, rank_exclude_ids=rank_exclude_ids
+            layout_config,
+            rank_exclude_ids=rank_exclude_ids,
+            rank_exclude_edge_types=_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION.get(
+                notation, frozenset()
+            ),
         )
         if page_doc.diagram.grid:
             layout_config = replace(layout_config, grid=True)
+        border_attached_ids = frozenset(
+            node.id for node in page_doc.nodes if node.type in border_attached_types
+        )
         page_doc = _apply_layout_to_document(
-            page_doc, size_of, layout_mode, layout_config
+            page_doc, size_of, layout_mode, layout_config, border_attached_ids
         )
         page_xml = generate(page_doc, styles)
         page_elem = ET.fromstring(page_xml)
@@ -866,7 +916,7 @@ _STACKING_CHILD_LAYOUTS = ("childLayout=stackLayout", "childLayout=tableLayout")
 
 
 def _annotate_stack_containers(
-    nodes: list[Node], style_of: Callable[[str], str]
+    nodes: list[Node], style_of: Callable[[str, int], str]
 ) -> None:
     """Flag nodes whose palette shape stacks its children tightly.
 
@@ -887,18 +937,92 @@ def _annotate_stack_containers(
     instead of laying them out as free graph nodes. ``childLayout``/``startSize``
     are generic draw.io style primitives, so this stays notation-agnostic.
     """
+    children_of: dict[str, list[Node]] = {}
     for node in nodes:
-        style = style_of(node.type)
+        if node.parent_id is not None:
+            children_of.setdefault(node.parent_id, []).append(node)
+    for node in nodes:
+        style = style_of(node.type, node.variant)
         if not any(marker in style for marker in _STACKING_CHILD_LAYOUTS):
             continue
-        node.extra.setdefault("child_layout", "stack")
+        tokens = dict(
+            part.split("=", 1) for part in style.split(";") if "=" in part
+        )
+        band_left = (
+            tokens.get("horizontal") == "0" and tokens.get("horizontalStack") != "1"
+        )
+        if band_left:
+            # Title band down the left side (a BPMN pool's usual layout).
+            node.extra.setdefault("start_side", "left")
+        free = band_left and _holds_free_children(
+            children_of.get(node.id, []), style_of
+        )
+        node.extra.setdefault("child_layout", "free" if free else "stack")
         if "start_size" not in node.extra:
             match = _START_SIZE_RE.search(style)
             node.extra["start_size"] = float(match.group(1)) if match else 0.0
 
 
+def _holds_free_children(
+    children: list[Node], style_of: Callable[[str, int], str]
+) -> bool:
+    """Whether a left-banded stacking container holds anything but bands.
+
+    A pool stacks its lanes, but a pool WITHOUT lanes holds the process
+    itself -- tasks, events, gateways -- which must be laid out as a flow
+    beside the title band, not stacked into full-width rows. The generator
+    then drops the shape's ``childLayout`` so draw.io does not re-stack them
+    on the first edit.
+    """
+    return any("swimlane" not in style_of(c.type, c.variant) for c in children)
+
+
+def _align_stacked_bands(nodes: list[Node]) -> None:
+    """Give top-level left-banded containers stacked in one column one width.
+
+    BPMN draws the pools of a collaboration as equally wide bands; process
+    layout stacks them but sizes each to its own content.
+    """
+    columns: dict[float, list[Node]] = {}
+    for node in nodes:
+        if node.parent_id is None and node.extra.get("start_side") == "left":
+            columns.setdefault(node.x, []).append(node)
+    for column in columns.values():
+        if len(column) < 2:
+            continue
+        width = max(node.width for node in column)
+        for node in column:
+            node.width = width
+
+
+def _anchor_cross_container_flows(
+    nodes: list[Node], edges: list[Edge], edge_types: frozenset[str]
+) -> None:
+    """Run unranked flows between stacked containers straight up or down.
+
+    Such a flow (a BPMN message flow between pools) is left to draw.io's
+    router, which otherwise picks whichever sides it likes -- often a side
+    edge, running along the sequence flow. Leaving the bottom of the upper
+    shape and entering the top of the lower one keeps it vertical. An anchor
+    the source already set wins.
+    """
+    if not edge_types:
+        return
+    boxes = absolute_node_boxes(nodes)
+    for edge in edges:
+        if edge.type not in edge_types or edge.source_anchor or edge.target_anchor:
+            continue
+        source, target = boxes.get(edge.source_id), boxes.get(edge.target_id)
+        if source is None or target is None:
+            continue
+        if target[1] >= source[1] + source[3]:
+            edge.source_anchor, edge.target_anchor = Anchor(0.5, 1), Anchor(0.5, 0)
+        elif source[1] >= target[1] + target[3]:
+            edge.source_anchor, edge.target_anchor = Anchor(0.5, 0), Anchor(0.5, 1)
+
+
 def _annotate_rotated_label_sizing(
-    nodes: list[Node], style_of: Callable[[str], str]
+    nodes: list[Node], style_of: Callable[[str, int], str]
 ) -> None:
     """Ensure a swimlane/pool container is long enough to fit its OWN title
     on one line.
@@ -917,12 +1041,35 @@ def _annotate_rotated_label_sizing(
     for node in nodes:
         if not node.label:
             continue
-        style = style_of(node.type)
+        style = style_of(node.type, node.variant)
         if "swimlane" not in style:
             continue
         required = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
         axis = "min_height" if "horizontal=0" in style else "min_width"
         node.extra.setdefault(axis, required)
+
+
+def _annotate_outside_labels(
+    nodes: list[Node], style_of: Callable[[str, int], str]
+) -> None:
+    """Record how much width a label drawn outside its shape takes up.
+
+    A ``labelPosition=right`` shape (e.g. a BPMN text annotation's bracket,
+    its text to the right) reaches past its geometry by the text's width
+    (``extra['outside_label_width']``); a ``verticalLabelPosition=bottom``
+    shape (a data object, an event) is as wide as the wider of itself and
+    its caption (``extra['label_width']``). Layout uses both to keep a
+    neighbour off the text. Notation-agnostic: keyed on the style tokens.
+    """
+    for node in nodes:
+        if not node.label:
+            continue
+        style = style_of(node.type, node.variant)
+        text = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
+        if "labelPosition=right" in style:
+            node.extra.setdefault("outside_label_width", text)
+        elif "verticalLabelPosition=bottom" in style:
+            node.extra.setdefault("label_width", text)
 
 
 def _annotate_type_padding(nodes: list[Node], styles: StyleProvider) -> None:
@@ -958,11 +1105,28 @@ def _read_overlays(output_path: Path, force: bool) -> list[GeometryOverlay]:
         return []
 
 
-def convert(input_path: Path, output_path: Path, force: bool) -> int:
+def _border_attached_types(registries: dict[str, dict[str, Any]]) -> frozenset[str]:
+    """``<lib>.<Function>`` types whose registry entry sits on its parent's
+    border when nested (``attach: border``, e.g. BPMN boundary events)."""
+    return frozenset(
+        f"{library}.{shape['function']}"
+        for library, registry in registries.items()
+        for shape in registry.get("shapes", [])
+        if shape.get("attach") == "border"
+    )
+
+
+def convert(
+    input_path: Path, output_path: Path, force: bool, strict: bool = False
+) -> int:
     """Convert an MDG file to a draw.io diagram.
 
     Without --force: preserves existing node positions and edge anchors.
     With --force: full regeneration, ignoring any existing output.
+
+    Notation rule findings (e.g. BPMN connection rules) are printed as
+    warnings; with *strict* they fail the conversion before anything is
+    written.
     """
     registries, styles = preload_core()
 
@@ -982,6 +1146,16 @@ def convert(input_path: Path, output_path: Path, force: bool) -> int:
         print(f"mdg: error: parse failed: {exc}", file=sys.stderr)
         return 1
 
+    findings = check_bpmn_rules(doc)
+    for finding in findings:
+        print(f"mdg: warning: {finding}", file=sys.stderr)
+    if strict and findings:
+        print(
+            f"mdg: error: {len(findings)} notation rule finding(s) with --strict",
+            file=sys.stderr,
+        )
+        return 1
+
     pages = _normalize_pages(doc, source)
     if not pages:
         print("mdg: error: no pages found in document", file=sys.stderr)
@@ -993,10 +1167,14 @@ def convert(input_path: Path, output_path: Path, force: bool) -> int:
     for page_doc, _page_src in pages:
         _annotate_stack_containers(page_doc.nodes, style_of)
         _annotate_rotated_label_sizing(page_doc.nodes, style_of)
+        _annotate_outside_labels(page_doc.nodes, style_of)
         # Palette/golden pages render verbatim — no type-level padding overrides.
         if page_doc.diagram.mode != PALETTE_MODE:
             _annotate_type_padding(page_doc.nodes, style_provider)
-    xml_output = _generate_multipage(pages, size_of, style_provider, overlays)
+    xml_output = _generate_multipage(
+        pages, size_of, style_provider, overlays,
+        _border_attached_types(registries),
+    )
 
     # Pre-write validation guardrail
     validation_errors = validate_generated_xml(xml_output)

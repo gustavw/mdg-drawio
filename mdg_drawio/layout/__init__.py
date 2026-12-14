@@ -12,9 +12,12 @@ from __future__ import annotations
 
 from . import layered, palette, process, sequence
 from ._container_layout import (
+    BorderDetachment,
     absolute_node_boxes,
     build_parent_map,
+    detach_border_children,
     estimate_text_width,
+    reattach_border_children,
     regrow_containers_to_fit_children,
 )
 from ._types import (
@@ -56,6 +59,7 @@ def modes() -> list[str]:
 
 __all__ = [
     "BaseLayout",
+    "BorderDetachment",
     "Config",
     "Edge",
     "Node",
@@ -67,10 +71,12 @@ __all__ = [
     "build_parent_map",
     "create_size_resolver",
     "create_style_resolver",
+    "detach_border_children",
     "dispatch_layout",
     "estimate_text_width",
     "modes",
     "padding_dict",
+    "reattach_border_children",
     "register_layout",
     "regrow_containers_to_fit_children",
     "resolve_page_size",

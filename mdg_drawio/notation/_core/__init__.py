@@ -24,6 +24,7 @@ from .palette import anchor_cell, flatten_entries
 from .registry import (
     LIBRARIES,
     NOTATION_DIR,
+    function_aliases,
     load_registry,
     set_registries,
     shapes_by_function,
@@ -41,6 +42,7 @@ __all__ = [
     "build_pages_document",
     "extract_block_variables",
     "flatten_entries",
+    "function_aliases",
     "is_none_literal",
     "literal_or_name",
     "literal_string",

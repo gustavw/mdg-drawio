@@ -32,6 +32,7 @@ Verification traceability is coverage-derived via `make verification`.
 | Markup Conversion | HTML to Markdown | `markup/_to_markdown.py` |
 | Markup Conversion | Inline Conversion | `markup/_inline.py` |
 | Markup Conversion | Markdown to HTML | `markup/_to_html.py` |
+| Notation | BPMN Rules | `notation/bpmn2/rules.py` |
 | Notation | DSL Engine (_core) | `notation/_core/dsl_engine.py` |
 | Notation | Normalize | `notation/_core/normalize.py` |
 | Notation | Palette | `notation/_core/palette.py` |

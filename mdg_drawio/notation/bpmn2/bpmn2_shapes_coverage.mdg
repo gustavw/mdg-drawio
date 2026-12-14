@@ -61,9 +61,9 @@ bpmn2.BPMN("BPMN 2.0 Shapes Coverage")
     bpmn2.VerticalSwimlane(n51, "Lane")  # 27. VerticalSwimlane
     bpmn2.Group(n52, "")  # 28. Group
     bpmn2.Association(None, None)  # 29. Association
-    bpmn2.DirectionalDirectedDataAssociation(None, None)  # 30. DirectionalDirectedDataAssociation
+    bpmn2.DataAssociation(None, None)  # 30. DataAssociation
     bpmn2.BiDirectionalAssociation(None, None)  # 31. BiDirectionalAssociation
-    bpmn2.DataAssociation(None, None)  # 32. DataAssociation
+    bpmn2.UndirectedDataAssociation(None, None)  # 32. UndirectedDataAssociation
     bpmn2.ConversationLink(None, None)  # 33. ConversationLink
     bpmn2.SequenceFlow(None, None)  # 34. SequenceFlow
     bpmn2.ConditionalSequenceFlow(None, None)  # 35. ConditionalSequenceFlow
@@ -131,7 +131,7 @@ bpmn2.BPMN("BPMN 2.0 Shapes Coverage")
     bpmn2.SubChoreographySequentialMultiInstanceCollapsed(n108, "")  # 93. SubChoreographySequentialMultiInstanceCollapsed
     bpmn2.SubChoreographyParallelMultiInstanceCollapsed(n109, "")  # 94. SubChoreographyParallelMultiInstanceCollapsed
     bpmn2.SubChoreographyExpanded(n110, "")  # 95. SubChoreographyExpanded
-    bpmn2.Bzzzzt(n111, "")  # 96. Bzzzzt
+    bpmn2.ChoreographyFrame(n111, "")  # 96. ChoreographyFrame
     bpmn2.CallChoreographyCallingGlobal(n112, "")  # 97. CallChoreographyCallingGlobal
     bpmn2.CallChoreographyCallingGlobalLoop(n113, "")  # 98. CallChoreographyCallingGlobalLoop
     bpmn2.CallChoreographyCallingGlobalSequentialMultiInstance(n114, "")  # 99. CallChoreographyCallingGlobalSequentialMultiInstance
@@ -196,9 +196,9 @@ bpmn2.BPMN("BPMN 2.0 Shapes Coverage")
     bpmn2.TimerIntermediateBoundaryNonInterrupting(n171, "")  # 156. TimerIntermediateBoundaryNonInterrupting
     bpmn2.EscalationStartInterrupting(n172, "")  # 157. EscalationStartInterrupting
     bpmn2.EscalationStartNonInterrupting(n173, "")  # 158. EscalationStartNonInterrupting
-    bpmn2.EscalationIntermediateBoundaryThrowing(n174, "")  # 159. EscalationIntermediateBoundaryThrowing
+    bpmn2.EscalationIntermediateThrowing(n174, "")  # 159. EscalationIntermediateThrowing
     bpmn2.EscalationIntermediateBoundaryInterrupting(n175, "")  # 160. EscalationIntermediateBoundaryInterrupting
-    bpmn2.EscalationIntermediateNonInterrupting(n176, "")  # 161. EscalationIntermediateNonInterrupting
+    bpmn2.EscalationIntermediateBoundaryNonInterrupting(n176, "")  # 161. EscalationIntermediateBoundaryNonInterrupting
     bpmn2.EscalationEnd(n177, "")  # 162. EscalationEnd
     bpmn2.ErrorStartInterrupting(n178, "")  # 163. ErrorStartInterrupting
     bpmn2.ErrorIntermediateBoundaryInterrupting(n179, "")  # 164. ErrorIntermediateBoundaryInterrupting
@@ -243,67 +243,67 @@ bpmn2.BPMN("BPMN 2.0 Shapes Coverage")
     bpmn2.Inclusive(n216, "")  # 201. Inclusive
     bpmn2.Parallel(n217, "")  # 202. Parallel
     bpmn2.Complex(n218, "")  # 203. Complex
-    bpmn2.Start(n219, "")  # 204. Start
-    bpmn2.Intermediate(n220, "")  # 205. Intermediate
-    bpmn2.End(n221, "", variant=2)  # 206. End
-    bpmn2.Message(n222, "")  # 207. Message
-    bpmn2.MessageInterrupting(n223, "")  # 208. MessageInterrupting
-    bpmn2.MessageNonInterrupting(n224, "")  # 209. MessageNonInterrupting
-    bpmn2.MessageCatching(n225, "")  # 210. MessageCatching
-    bpmn2.MessageBoundaryInterrupting(n226, "")  # 211. MessageBoundaryInterrupting
-    bpmn2.MessageBoundaryNonInterrupting(n227, "")  # 212. MessageBoundaryNonInterrupting
-    bpmn2.MessageThrowing(n228, "")  # 213. MessageThrowing
-    bpmn2.MessageEnd(n229, "", variant=2)  # 214. MessageEnd
-    bpmn2.Timer(n230, "")  # 215. Timer
-    bpmn2.TimerInterrupting(n231, "")  # 216. TimerInterrupting
-    bpmn2.TimerNonInterrupting(n232, "")  # 217. TimerNonInterrupting
-    bpmn2.TimerCatching(n233, "")  # 218. TimerCatching
-    bpmn2.TimerBoundaryInterrupting(n234, "")  # 219. TimerBoundaryInterrupting
-    bpmn2.TimerBoundaryNonInterrupting(n235, "")  # 220. TimerBoundaryNonInterrupting
-    bpmn2.EscalationInterrupting(n236, "")  # 221. EscalationInterrupting
-    bpmn2.EscalationNonInterrupting(n237, "")  # 222. EscalationNonInterrupting
-    bpmn2.EscalationBoundaryInterrupting(n238, "")  # 223. EscalationBoundaryInterrupting
-    bpmn2.EscalationBoundaryNonInterrupting(n239, "")  # 224. EscalationBoundaryNonInterrupting
-    bpmn2.EscalationThrowing(n240, "")  # 225. EscalationThrowing
-    bpmn2.EscalationEnd(n241, "", variant=2)  # 226. EscalationEnd
-    bpmn2.Conditional(n242, "")  # 227. Conditional
-    bpmn2.ConditionalInterrupting(n243, "")  # 228. ConditionalInterrupting
-    bpmn2.ConditionalNonInterrupting(n244, "")  # 229. ConditionalNonInterrupting
-    bpmn2.ConditionalCatching(n245, "")  # 230. ConditionalCatching
-    bpmn2.ConditionalBoundaryInterrupting(n246, "")  # 231. ConditionalBoundaryInterrupting
-    bpmn2.ConditionalBoundaryNonInterrupting(n247, "")  # 232. ConditionalBoundaryNonInterrupting
-    bpmn2.LinkCatching(n248, "")  # 233. LinkCatching
-    bpmn2.LinkThrowing(n249, "")  # 234. LinkThrowing
-    bpmn2.ErrorInterrupting(n250, "")  # 235. ErrorInterrupting
-    bpmn2.ErrorBoundaryInterrupting(n251, "")  # 236. ErrorBoundaryInterrupting
-    bpmn2.ErrorEnd(n252, "", variant=2)  # 237. ErrorEnd
-    bpmn2.CancelBoundaryInterrupting(n253, "")  # 238. CancelBoundaryInterrupting
-    bpmn2.CancelEnd(n254, "", variant=2)  # 239. CancelEnd
-    bpmn2.CompensationInterrupting(n255, "")  # 240. CompensationInterrupting
-    bpmn2.CompensationBoundaryInterrupting(n256, "")  # 241. CompensationBoundaryInterrupting
-    bpmn2.CompensationThrowing(n257, "")  # 242. CompensationThrowing
-    bpmn2.CompensationEnd(n258, "", variant=2)  # 243. CompensationEnd
-    bpmn2.Signal(n259, "")  # 244. Signal
-    bpmn2.SignalInterrupting(n260, "")  # 245. SignalInterrupting
-    bpmn2.SignalNonInterrupting(n261, "")  # 246. SignalNonInterrupting
-    bpmn2.SignalCatching(n262, "")  # 247. SignalCatching
-    bpmn2.SignalBoundaryInterrupting(n263, "")  # 248. SignalBoundaryInterrupting
-    bpmn2.SignalBoundaryNonInterrupting(n264, "")  # 249. SignalBoundaryNonInterrupting
-    bpmn2.SignalThrowing(n265, "")  # 250. SignalThrowing
-    bpmn2.SignalEnd(n266, "", variant=2)  # 251. SignalEnd
-    bpmn2.Multiple(n267, "")  # 252. Multiple
-    bpmn2.MultipleInterrupting(n268, "")  # 253. MultipleInterrupting
-    bpmn2.MultipleNonInterrupting(n269, "")  # 254. MultipleNonInterrupting
-    bpmn2.MultipleCatching(n270, "")  # 255. MultipleCatching
-    bpmn2.MultipleBoundaryInterrupting(n271, "")  # 256. MultipleBoundaryInterrupting
-    bpmn2.MultipleBoundaryNonInterrupting(n272, "")  # 257. MultipleBoundaryNonInterrupting
-    bpmn2.MultipleThrowing(n273, "")  # 258. MultipleThrowing
-    bpmn2.MultipleEnd(n274, "", variant=2)  # 259. MultipleEnd
-    bpmn2.MultipleStart(n275, "")  # 260. MultipleStart
-    bpmn2.ParallelMultiple(n276, "")  # 261. ParallelMultiple
-    bpmn2.ParallelMultipleInterrupting(n277, "")  # 262. ParallelMultipleInterrupting
-    bpmn2.ParallelMultipleNonInterrupting(n278, "")  # 263. ParallelMultipleNonInterrupting
-    bpmn2.ParallelMultipleCatching(n279, "")  # 264. ParallelMultipleCatching
-    bpmn2.ParallelMultipleBoundaryInterrupting(n280, "")  # 265. ParallelMultipleBoundaryInterrupting
-    bpmn2.ParallelMultipleBoundaryNonInterrupting(n281, "")  # 266. ParallelMultipleBoundaryNonInterrupting
-    bpmn2.Terminate(n282, "", variant=2)  # 267. Terminate
+    bpmn2.GatewayStart(n219, "")  # 204. GatewayStart
+    bpmn2.GatewayIntermediate(n220, "")  # 205. GatewayIntermediate
+    bpmn2.GatewayEnd(n221, "")  # 206. GatewayEnd
+    bpmn2.GatewayMessage(n222, "")  # 207. GatewayMessage
+    bpmn2.GatewayMessageInterrupting(n223, "")  # 208. GatewayMessageInterrupting
+    bpmn2.GatewayMessageNonInterrupting(n224, "")  # 209. GatewayMessageNonInterrupting
+    bpmn2.GatewayMessageCatching(n225, "")  # 210. GatewayMessageCatching
+    bpmn2.GatewayMessageBoundaryInterrupting(n226, "")  # 211. GatewayMessageBoundaryInterrupting
+    bpmn2.GatewayMessageBoundaryNonInterrupting(n227, "")  # 212. GatewayMessageBoundaryNonInterrupting
+    bpmn2.GatewayMessageThrowing(n228, "")  # 213. GatewayMessageThrowing
+    bpmn2.GatewayMessageEnd(n229, "")  # 214. GatewayMessageEnd
+    bpmn2.GatewayTimer(n230, "")  # 215. GatewayTimer
+    bpmn2.GatewayTimerInterrupting(n231, "")  # 216. GatewayTimerInterrupting
+    bpmn2.GatewayTimerNonInterrupting(n232, "")  # 217. GatewayTimerNonInterrupting
+    bpmn2.GatewayTimerCatching(n233, "")  # 218. GatewayTimerCatching
+    bpmn2.GatewayTimerBoundaryInterrupting(n234, "")  # 219. GatewayTimerBoundaryInterrupting
+    bpmn2.GatewayTimerBoundaryNonInterrupting(n235, "")  # 220. GatewayTimerBoundaryNonInterrupting
+    bpmn2.GatewayEscalationInterrupting(n236, "")  # 221. GatewayEscalationInterrupting
+    bpmn2.GatewayEscalationNonInterrupting(n237, "")  # 222. GatewayEscalationNonInterrupting
+    bpmn2.GatewayEscalationBoundaryInterrupting(n238, "")  # 223. GatewayEscalationBoundaryInterrupting
+    bpmn2.GatewayEscalationBoundaryNonInterrupting(n239, "")  # 224. GatewayEscalationBoundaryNonInterrupting
+    bpmn2.GatewayEscalationThrowing(n240, "")  # 225. GatewayEscalationThrowing
+    bpmn2.GatewayEscalationEnd(n241, "")  # 226. GatewayEscalationEnd
+    bpmn2.GatewayConditional(n242, "")  # 227. GatewayConditional
+    bpmn2.GatewayConditionalInterrupting(n243, "")  # 228. GatewayConditionalInterrupting
+    bpmn2.GatewayConditionalNonInterrupting(n244, "")  # 229. GatewayConditionalNonInterrupting
+    bpmn2.GatewayConditionalCatching(n245, "")  # 230. GatewayConditionalCatching
+    bpmn2.GatewayConditionalBoundaryInterrupting(n246, "")  # 231. GatewayConditionalBoundaryInterrupting
+    bpmn2.GatewayConditionalBoundaryNonInterrupting(n247, "")  # 232. GatewayConditionalBoundaryNonInterrupting
+    bpmn2.GatewayLinkCatching(n248, "")  # 233. GatewayLinkCatching
+    bpmn2.GatewayLinkThrowing(n249, "")  # 234. GatewayLinkThrowing
+    bpmn2.GatewayErrorInterrupting(n250, "")  # 235. GatewayErrorInterrupting
+    bpmn2.GatewayErrorBoundaryInterrupting(n251, "")  # 236. GatewayErrorBoundaryInterrupting
+    bpmn2.GatewayErrorEnd(n252, "")  # 237. GatewayErrorEnd
+    bpmn2.GatewayCancelBoundaryInterrupting(n253, "")  # 238. GatewayCancelBoundaryInterrupting
+    bpmn2.GatewayCancelEnd(n254, "")  # 239. GatewayCancelEnd
+    bpmn2.GatewayCompensationInterrupting(n255, "")  # 240. GatewayCompensationInterrupting
+    bpmn2.GatewayCompensationBoundaryInterrupting(n256, "")  # 241. GatewayCompensationBoundaryInterrupting
+    bpmn2.GatewayCompensationThrowing(n257, "")  # 242. GatewayCompensationThrowing
+    bpmn2.GatewayCompensationEnd(n258, "")  # 243. GatewayCompensationEnd
+    bpmn2.GatewaySignal(n259, "")  # 244. GatewaySignal
+    bpmn2.GatewaySignalInterrupting(n260, "")  # 245. GatewaySignalInterrupting
+    bpmn2.GatewaySignalNonInterrupting(n261, "")  # 246. GatewaySignalNonInterrupting
+    bpmn2.GatewaySignalCatching(n262, "")  # 247. GatewaySignalCatching
+    bpmn2.GatewaySignalBoundaryInterrupting(n263, "")  # 248. GatewaySignalBoundaryInterrupting
+    bpmn2.GatewaySignalBoundaryNonInterrupting(n264, "")  # 249. GatewaySignalBoundaryNonInterrupting
+    bpmn2.GatewaySignalThrowing(n265, "")  # 250. GatewaySignalThrowing
+    bpmn2.GatewaySignalEnd(n266, "")  # 251. GatewaySignalEnd
+    bpmn2.ExclusiveEventBasedStart(n267, "")  # 252. ExclusiveEventBasedStart
+    bpmn2.GatewayMultipleInterrupting(n268, "")  # 253. GatewayMultipleInterrupting
+    bpmn2.GatewayMultipleNonInterrupting(n269, "")  # 254. GatewayMultipleNonInterrupting
+    bpmn2.EventBased(n270, "")  # 255. EventBased
+    bpmn2.GatewayMultipleBoundaryInterrupting(n271, "")  # 256. GatewayMultipleBoundaryInterrupting
+    bpmn2.GatewayMultipleBoundaryNonInterrupting(n272, "")  # 257. GatewayMultipleBoundaryNonInterrupting
+    bpmn2.GatewayMultipleThrowing(n273, "")  # 258. GatewayMultipleThrowing
+    bpmn2.GatewayMultipleEnd(n274, "")  # 259. GatewayMultipleEnd
+    bpmn2.GatewayMultipleStart(n275, "")  # 260. GatewayMultipleStart
+    bpmn2.ParallelEventBasedStart(n276, "")  # 261. ParallelEventBasedStart
+    bpmn2.GatewayParallelMultipleInterrupting(n277, "")  # 262. GatewayParallelMultipleInterrupting
+    bpmn2.GatewayParallelMultipleNonInterrupting(n278, "")  # 263. GatewayParallelMultipleNonInterrupting
+    bpmn2.GatewayParallelMultipleCatching(n279, "")  # 264. GatewayParallelMultipleCatching
+    bpmn2.GatewayParallelMultipleBoundaryInterrupting(n280, "")  # 265. GatewayParallelMultipleBoundaryInterrupting
+    bpmn2.GatewayParallelMultipleBoundaryNonInterrupting(n281, "")  # 266. GatewayParallelMultipleBoundaryNonInterrupting
+    bpmn2.GatewayTerminate(n282, "")  # 267. GatewayTerminate

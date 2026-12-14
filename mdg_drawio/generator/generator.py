@@ -16,6 +16,7 @@ from typing import Any, Protocol
 import yaml
 
 from mdg_drawio.contracts import (
+    BORDER_ATTACHED_KEY,
     CANVAS_DX,
     CANVAS_DY,
     DEFAULT_NODE_HEIGHT,
@@ -156,8 +157,16 @@ def _has_alignment_tokens(style: str) -> bool:
 
 def _apply_container_label_position(style: str) -> str:
     """Pin a genuine container's label top-left, matching ArchiMate/draw.io's
-    own nesting convention (a container's title sits top-left of its box)."""
+    own nesting convention (a container's title sits top-left of its box).
+
+    A swimlane whose title band runs down its side (``horizontal=0``, e.g. a
+    BPMN pool or lane) keeps draw.io's centred title: the text is rotated,
+    so "top-left" would push it to the bottom of the band.
+    """
     if _has_alignment_tokens(style):
+        return style
+    tokens = dict(part.split("=", 1) for part in style.split(";") if "=" in part)
+    if tokens.get("horizontal") == "0" and "swimlane" in style:
         return style
     return (
         style.rstrip(";")
@@ -324,6 +333,8 @@ class _GenCtx:
     styles: StyleProvider
     child_seq: dict[str, int] = field(default_factory=dict)
     container_ids: set[str] = field(default_factory=set)
+    # Nodes sitting on their parent's border (e.g. BPMN boundary events).
+    border_ids: set[str] = field(default_factory=set)
     used_cell_ids: set[str] = field(default_factory=set)
     # Type-level style overrides are skipped for palette/golden output so it
     # stays true to the raw palette (see ``PALETTE_MODE``).
@@ -409,6 +420,10 @@ def _build_node_cell_attrs(
         full_style = (
             full_style.rstrip(";") + ";" + overrides if full_style else overrides
         )
+    if node.extra.get("child_layout") == "free":
+        # A stacking container laid out freely (a pool without lanes): drop
+        # draw.io's own child layout so it does not re-stack the flow.
+        full_style = _apply_corrections(full_style, {"childLayout": None})
     if isinstance(node.extra.get("dashed"), bool):
         full_style = _apply_corrections(
             full_style, {"dashed": 1 if node.extra["dashed"] else None}
@@ -779,8 +794,19 @@ def _build_edge_style(edge: Edge, ctx: _GenCtx, variant: int) -> str:
     """
     base_style = ctx.styles.resolve_edge_style(edge.type, variant)
     # Strip orthogonal routing tokens — only allowed for container edges
+    # (or when a type-level correction below asks for them explicitly).
     full_style = _strip_style_tokens(base_style, {"edgeStyle", "elbow"})
-    if edge.source_id in ctx.container_ids or edge.target_id in ctx.container_ids:
+    if ctx.apply_overrides:
+        full_style = _apply_corrections(
+            full_style, ctx.styles.style_corrections(edge.type)
+        )
+    if edge.source_id in ctx.border_ids:
+        # Flow out of a boundary event leaves downward, away from its task.
+        full_style = (
+            full_style.rstrip(";")
+            + ";edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;"
+        )
+    elif edge.source_id in ctx.container_ids or edge.target_id in ctx.container_ids:
         full_style = full_style.rstrip(";") + ";edgeStyle=orthogonalEdgeStyle;"
 
     overrides = _style_overrides_for_edge(edge)
@@ -1115,7 +1141,16 @@ def generate(
     # Identify container nodes — needed for conditional orthogonal edge routing.
     # Collect the referenced parent ids in one pass first; the nested `any(...)`
     # this replaced rescanned every node for every node.
-    parent_ids = {n.parent_id for n in document.nodes if n.parent_id}
+    # A border-attached child (a boundary event on its task) does not make its
+    # parent a container -- the task keeps its own centred label.
+    ctx.border_ids = {
+        n.id for n in document.nodes if n.extra.get(BORDER_ATTACHED_KEY)
+    }
+    parent_ids = {
+        n.parent_id
+        for n in document.nodes
+        if n.parent_id and n.id not in ctx.border_ids
+    }
     ctx.container_ids = {
         n.id for n in document.nodes if n.contains or n.id in parent_ids
     }

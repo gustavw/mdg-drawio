@@ -49,6 +49,10 @@ c4.C4("Payment system — container view")
 - **`variant=N`** selects which palette shape of a function family to render
   (default 1). Variants are listed in `related.variants`; how they differ is
   in each entry's `discriminator`.
+- **Former names** listed in an entry's `renamed_from` still parse: the call is
+  rewritten to the entry's current `function` before anything else, so a
+  renamed shape does not break existing sources. (`aliases` is different:
+  free-text search terms, never call names.)
 - Edge identity is derived as `<source>-<target>` and is never authored in MDG.
   A legacy `edge_id="..."` keyword is accepted only so `mdg sync` can remove it.
 - **`visible=True|False`** explicitly controls edge visibility. Omitting it
@@ -145,6 +149,18 @@ children MEAN depends on the registry entry of the parent function:
       erd.EntityRect(e1, "Customer")
   ```
 
+  A child whose own entry has **`attach: border`** sits on its parent's edge
+  instead of inside it — a BPMN boundary event nested under the activity it
+  interrupts. It stays out of the parent's content layout (the parent keeps
+  its size and centred label) and is placed on the parent's bottom edge;
+  flow from it leaves downward.
+
+  ```mdg
+  bpmn2.User(review, "Review order"):
+      bpmn2.TimerIntermediateBoundaryInterrupting(timeout, "2 days")
+  bpmn2.SequenceFlow(timeout, remind)
+  ```
+
 - Parent declares **neither** → it cannot take a block; a trailing colon is an
   error.
 
@@ -169,6 +185,18 @@ c4.Rel(p1, api, "Uses", technology="HTTPS")
 - Edges take no block (no rows, no containment).
 - `endpoints.direction` in the registry documents which way the arrow points;
   `metamodel.endpoints` (when present) gives the spec-typed source/target.
+
+## Notation rules
+
+Parsing checks the grammar; the notation's own rules are checked separately,
+against each shape's `metamodel` (`element`, `is_a`, `classification`).
+Today this covers `bpmn2`: a sequence flow stays inside one pool and process
+level and never enters a start or boundary event or leaves an end event; a
+message flow joins two different pools through message-capable ends; a data
+association touches data; pools are not nested; boundary events are nested
+under the activity they sit on. Findings print as line-numbered warnings;
+`mdg <file> --strict` turns them into errors. Palette (`mode: palette`) pages
+are catalogues, not models, and are not checked.
 
 ## Labels
 

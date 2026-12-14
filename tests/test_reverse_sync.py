@@ -1053,3 +1053,36 @@ def test_rewrite_node_label_line_leaves_a_block_reference_label_alone() -> None:
     assert merge._rewrite_node_label_line(line, line, "inline text") is None
     kwarg_line = "general.Text(legend, label=legend_text)"
     assert merge._rewrite_node_label_line(kwarg_line, kwarg_line, "x") is None
+
+
+# ── former function names (registry ``renamed_from``) ────────────────────────
+
+_FORMER_NAMES_MDG = """\
+---
+mode: process
+---
+use bpmn2
+bpmn2.DataObject(order, "Order")
+bpmn2.User(task, "Task")
+bpmn2.MultipleCatching(gw, "")
+bpmn2.MessageIntermediateCatching(msg, "Msg")
+bpmn2.DirectionalDirectedDataAssociation(order, task)
+bpmn2.SequenceFlow(task, gw)
+bpmn2.SequenceFlow(gw, msg)
+"""
+
+
+@needs_data
+def test_sync_and_merge_treat_former_names_as_their_shape(tmp_path: Path) -> None:
+    """A .mdg still using renamed shapes round-trips unchanged: an edge
+    written under its former name is the same edge the drawio holds, not a
+    new one to add (which would duplicate the relationship and abort)."""
+    from mdg_drawio.reverse.merge_cli import main as merge_main
+
+    mdg_path = _write(tmp_path, "old.mdg", _FORMER_NAMES_MDG)
+    drawio_path = tmp_path / "old.drawio"
+    assert convert_main([str(mdg_path), str(drawio_path), "--force"]) == 0
+
+    assert sync_main([str(mdg_path), str(drawio_path), "--write"]) == 0
+    assert merge_main([str(mdg_path), str(drawio_path), "--write"]) == 0
+    assert mdg_path.read_text(encoding="utf-8") == _FORMER_NAMES_MDG
