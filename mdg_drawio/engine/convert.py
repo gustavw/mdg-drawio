@@ -979,23 +979,24 @@ def _annotate_rotated_label_sizing(
 def _annotate_outside_labels(
     nodes: list[Node], style_of: Callable[[str, int], str]
 ) -> None:
-    """Record how far a label drawn beside its shape reaches to the right.
+    """Record how much width a label drawn outside its shape takes up.
 
     A ``labelPosition=right`` shape (e.g. a BPMN text annotation's bracket,
-    its text to the right) occupies more width than its geometry says. The
-    estimate lands in ``extra['outside_label_width']`` so layout can keep a
-    neighbour off the text. Notation-agnostic: keyed on the style token.
+    its text to the right) reaches past its geometry by the text's width
+    (``extra['outside_label_width']``); a ``verticalLabelPosition=bottom``
+    shape (a data object, an event) is as wide as the wider of itself and
+    its caption (``extra['label_width']``). Layout uses both to keep a
+    neighbour off the text. Notation-agnostic: keyed on the style tokens.
     """
     for node in nodes:
         if not node.label:
             continue
         style = style_of(node.type, node.variant)
-        if "labelPosition=right" not in style:
-            continue
-        node.extra.setdefault(
-            "outside_label_width",
-            estimate_text_width(node.label) + ROTATED_LABEL_PADDING,
-        )
+        text = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
+        if "labelPosition=right" in style:
+            node.extra.setdefault("outside_label_width", text)
+        elif "verticalLabelPosition=bottom" in style:
+            node.extra.setdefault("label_width", text)
 
 
 def _annotate_type_padding(nodes: list[Node], styles: StyleProvider) -> None:

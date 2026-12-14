@@ -84,13 +84,19 @@ def _reserve_headroom_for_excluded(
             parent.extra["padding_extra_top"] = max(existing, extra)
 
 
-def _footprint(node: Node) -> float:
-    """Width a node takes up, including a label drawn beside it."""
+def _extra_float(node: Node, key: str) -> float:
     try:
-        outside = float(node.extra.get("outside_label_width", 0.0))
+        return float(node.extra.get(key, 0.0))
     except (TypeError, ValueError):
-        outside = 0.0
-    return node.width + outside
+        return 0.0
+
+
+def _footprint(node: Node) -> float:
+    """Width a node takes up, including a label drawn beside or below it."""
+    return max(
+        node.width + _extra_float(node, "outside_label_width"),
+        _extra_float(node, "label_width"),
+    )
 
 
 def _position_excluded_nodes(
@@ -138,7 +144,11 @@ def _position_excluded_nodes(
         total = sum(_footprint(n) for n in floats) + gap * (len(floats) - 1)
         x = anchor.x + anchor.width / 2 - total / 2
         for node in floats:
-            node.x = x
+            # A caption wider than its shape is centred under it: centre the
+            # shape in its footprint so the caption stays inside it too.
+            node.x = x + (_footprint(node) - node.width) / 2 * (
+                _extra_float(node, "outside_label_width") == 0.0
+            )
             node.y = anchor.y - node.height - gap
             x += _footprint(node) + gap
 
