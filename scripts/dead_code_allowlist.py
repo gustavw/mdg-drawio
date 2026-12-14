@@ -194,9 +194,9 @@ ALLOWLIST: dict[str, str] = {
         "dataclass; self-inspection blind spot + merge sweep always diffs zero-delta",
     "mdg_drawio.reverse.merge:NewEdge":
         "dataclass; self-inspection blind spot + merge sweep always diffs zero-delta",
-    "mdg_drawio.reverse.merge:CurrentEdge":
+    "mdg_drawio.reverse.sync:CurrentEdge":
         "dataclass; self-inspection blind spot + sync sweep always diffs zero-delta",
-    "mdg_drawio.reverse.merge:ExistingEdge":
+    "mdg_drawio.reverse.sync:ExistingEdge":
         "dataclass; self-inspection blind spot + sync sweep always diffs zero-delta",
     # --- same self-inspection blind spot: Weights is only ever built once, as
     #     the DEFAULT_WEIGHTS module constant (scoring.py), which runs at

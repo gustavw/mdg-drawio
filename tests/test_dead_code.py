@@ -90,7 +90,7 @@ def test_touched_union_covers_every_pipeline_cli_action(
         "mdg_drawio.reverse.derive_cli:main",
         "mdg_drawio.reverse.merge_cli:main",
         "mdg_drawio.reverse.sync_cli:main",
-        "mdg_drawio.reverse.merge:plan_sync",
+        "mdg_drawio.reverse.sync:plan_sync",
     ):
         assert expected in touched, f"expected CLI action not traced: {expected}"
 

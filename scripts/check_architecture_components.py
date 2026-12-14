@@ -98,6 +98,8 @@ MODULE_TO_LABEL: dict[str, str] = {
     "reverse/derive_cli.py": "Derive CLI",
     "reverse/fixtures.py": "Fixture Synthesis",
     "reverse/merge.py": "Merge Planning",
+    "reverse/mdg_text.py": "MDG Text Editing",
+    "reverse/sync.py": "Sync Planning",
     "reverse/merge_cli.py": "Merge CLI",
     "reverse/naming.py": "Semantic Naming",
     "reverse/scoring.py": "Weighted Style Match",
@@ -177,7 +179,9 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # contracts and is used by generate().
     # +4: dsl_engine's split: _preprocess -> contracts, _registry_calls ->
     # contracts and registry, dsl_engine -> _syntax.
-    "Component": 93,
+    # +12: merge.py's split into mdg_text and sync: their own relations,
+    # and the CLIs and merge now reaching them.
+    "Component": 105,
     # +1: the same import on the Code page.
     # +2: notation_bpmn2_rules -> contracts / notation__core_registry.
     # +2: reverse_scoring / reverse_fixtures -> contracts.
@@ -189,7 +193,8 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # their own imports of _types/_text_metrics/_container_layout plus the
     # importers now pointing at them.
     # +7: dsl_engine's split into _syntax, _preprocess, _registry_calls.
-    "Code": 102,
+    # +12: merge.py's split into mdg_text, merge and sync.
+    "Code": 114,
 }
 
 CONTEXT_RELATION_TYPES: set[str] = {

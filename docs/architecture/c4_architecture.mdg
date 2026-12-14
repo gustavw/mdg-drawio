@@ -128,6 +128,8 @@ c4.System_Boundary(drawiogen_co, "mdg-drawio"):
       c4.Component(reverse_naming_co, "Semantic Naming", "Assigns each resolved cell a semantic .mdg-ready node_id (person1, system1, ...), one counter per shape function, in document order; reserved_counters() seeds past an existing file's ids for merge. Lives in reverse/naming.py.", technology="Python")
       c4.Component(reverse_containment_co, "Containment Resolution", "Resolves where each cell nests and how deep by climbing draw.io's parent= chain to the nearest ancestor with a non-empty registry contains.allowed, skipping layers/groups/unresolved ancestors with a recorded warning. Lives in reverse/containment.py.", technology="Python")
       c4.Component(reverse_merge_co, "Merge Planning", "Splices genuinely new cells (vertices and edges) into an existing, hand-authored .mdg file's text at the right place and indent, without disturbing anything already there -- a text-level merge, not a model-level one. Never writes a file itself. Lives in reverse/merge.py.", technology="Python")
+      c4.Component(reverse_mdg_text_co, "MDG Text Editing", "Indexes an existing .mdg's lines (which line declares which node, a node's block) and splits and rewrites call arguments in place. Lives in reverse/mdg_text.py.", technology="Python")
+      c4.Component(reverse_sync_co, "Sync Planning", "draw.io as source of truth: plans removals, re-nesting and in-place label/key/edge rewrites on top of a merge. Lives in reverse/sync.py.", technology="Python")
       c4.Component(reverse_merge_cli_co, "Merge CLI", "The `mdg merge` subcommand. Dry-run by default (prints a unified diff); --write re-parses the merged result through the real .mdg parser before applying, refusing an invalid merge. Lives in reverse/merge_cli.py.", technology="Python (argparse)")
       c4.Component(reverse_derive_cli_co, "Derive CLI", "The `mdg derive` subcommand (also `python -m mdg_drawio.reverse` via a thin __main__.py). Prints, per cell, the derived shape, semantic node id, nesting, similarity, and confidence (table or --json). Lives in reverse/derive_cli.py.", technology="Python (argparse)")
       c4.Component(reverse_sync_cli_co, "Sync CLI", "The `mdg sync` subcommand: reconciles an existing .mdg against a hand-edited .drawio, draw.io as source of truth -- adds genuinely new cells (via merge planning) AND removes any vertex/edge no longer present. Dry-run by default; --write re-parses before applying. Lives in reverse/sync_cli.py.", technology="Python (argparse)")
@@ -212,9 +214,19 @@ c4.Rel(reverse_merge_co, reverse_containment_co, "Resolves new cells' nesting", 
 c4.Rel(reverse_merge_co, reverse_derive_co, "Derives shapes for new cells", description="")
 c4.Rel(reverse_merge_co, reverse_style_index_co, "Looks up registry entries", description="")
 c4.Rel(reverse_merge_co, notation_co_boundary, "Parses .mdg via notation.parse", description="")
-c4.Rel(reverse_merge_co, contracts_co_boundary, "Uses contracts", description="")
+c4.Rel(reverse_merge_co, reverse_mdg_text_co, "Reads and edits the existing text", description="")
+c4.Rel(reverse_mdg_text_co, contracts_co_boundary, "Uses contracts", description="")
+c4.Rel(reverse_mdg_text_co, notation_co_boundary, "Parses .mdg via notation.parse", description="")
+c4.Rel(reverse_sync_co, reverse_merge_co, "Plans additions with", description="")
+c4.Rel(reverse_sync_co, reverse_mdg_text_co, "Reads and edits the existing text", description="")
+c4.Rel(reverse_sync_co, reverse_containment_co, "Reads cells' nesting", description="")
+c4.Rel(reverse_sync_co, reverse_derive_co, "Reads derived cells", description="")
+c4.Rel(reverse_sync_co, reverse_style_index_co, "Looks up registry entries", description="")
+c4.Rel(reverse_sync_co, contracts_co_boundary, "Uses contracts", description="")
+c4.Rel(reverse_sync_co, notation_co_boundary, "Strips comments via notation", description="")
 c4.Rel(reverse_merge_co, markup_co_boundary, "Converts an HTML label to markdown", description="")
 c4.Rel(reverse_merge_cli_co, reverse_merge_co, "Plans and renders the merge", description="")
+c4.Rel(reverse_merge_cli_co, reverse_mdg_text_co, "Indexes the existing .mdg", description="")
 c4.Rel(reverse_merge_cli_co, reverse_containment_co, "Resolves new cells' nesting", description="")
 c4.Rel(reverse_merge_cli_co, reverse_derive_co, "Derives shapes for new cells", description="")
 c4.Rel(reverse_merge_cli_co, reverse_naming_co, "Assigns semantic node ids", description="")
@@ -223,7 +235,9 @@ c4.Rel(reverse_derive_cli_co, reverse_containment_co, "Resolves each cell's nest
 c4.Rel(reverse_derive_cli_co, reverse_derive_co, "Derives shapes for every cell", description="")
 c4.Rel(reverse_derive_cli_co, reverse_naming_co, "Assigns semantic node ids", description="")
 c4.Rel(reverse_derive_cli_co, reverse_style_index_co, "Loads the style index", description="")
-c4.Rel(reverse_sync_cli_co, reverse_merge_co, "Plans/renders additions + removals", description="")
+c4.Rel(reverse_sync_cli_co, reverse_merge_co, "Validates the result", description="")
+c4.Rel(reverse_sync_cli_co, reverse_sync_co, "Plans/renders additions + removals", description="")
+c4.Rel(reverse_sync_cli_co, reverse_mdg_text_co, "Indexes the existing .mdg", description="")
 c4.Rel(reverse_sync_cli_co, reverse_containment_co, "Resolves cells' nesting", description="")
 c4.Rel(reverse_sync_cli_co, reverse_derive_co, "Derives shapes for cells", description="")
 c4.Rel(reverse_sync_cli_co, reverse_naming_co, "Assigns semantic node ids", description="")
@@ -284,6 +298,8 @@ trace markup_inline_co -> code.markup__inline : realized-by
 trace markup_to_html_co -> code.markup__to_html : realized-by
 trace markup_to_markdown_co -> code.markup__to_markdown : realized-by
 trace reverse_merge_co -> code.reverse_merge : realized-by
+trace reverse_mdg_text_co -> code.reverse_mdg_text : realized-by
+trace reverse_sync_co -> code.reverse_sync : realized-by
 trace reverse_merge_cli_co -> code.reverse_merge_cli : realized-by
 trace reverse_sync_cli_co -> code.reverse_sync_cli : realized-by
 trace reverse_naming_co -> code.reverse_naming : realized-by

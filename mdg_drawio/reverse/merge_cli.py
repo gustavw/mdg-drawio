@@ -19,7 +19,7 @@ import argparse
 import difflib
 import sys
 
-from . import merge
+from . import mdg_text, merge
 from .containment import resolve_containment
 from .derive import derive, load_cells, parent_map
 from .naming import assign_semantic_ids, reserved_counters
@@ -29,7 +29,7 @@ from .style_index import StyleIndex
 def _plan(
     existing_text: str, drawio_path: str, index: StyleIndex
 ) -> tuple[merge.MergePlan, str]:
-    existing = merge.index_existing(existing_text)
+    existing = mdg_text.index_existing(existing_text)
     cells = load_cells(drawio_path)
     result = derive(cells, index)
     reserved = reserved_counters(existing.node_ids())

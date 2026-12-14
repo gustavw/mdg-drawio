@@ -52,11 +52,13 @@ Verification traceability is coverage-derived via `make verification`.
 | Reverse Derivation & Merge | Derive CLI | `reverse/derive_cli.py` |
 | Reverse Derivation & Merge | Document-Level Ranking | `reverse/derive.py` |
 | Reverse Derivation & Merge | Fixture Synthesis | `reverse/fixtures.py` |
+| Reverse Derivation & Merge | MDG Text Editing | `reverse/mdg_text.py` |
 | Reverse Derivation & Merge | Merge CLI | `reverse/merge_cli.py` |
 | Reverse Derivation & Merge | Merge Planning | `reverse/merge.py` |
 | Reverse Derivation & Merge | Semantic Naming | `reverse/naming.py` |
 | Reverse Derivation & Merge | Style Index | `reverse/style_index.py` |
 | Reverse Derivation & Merge | Sync CLI | `reverse/sync_cli.py` |
+| Reverse Derivation & Merge | Sync Planning | `reverse/sync.py` |
 | Reverse Derivation & Merge | Weighted Style Match | `reverse/scoring.py` |
 
 ## Architecture decisions

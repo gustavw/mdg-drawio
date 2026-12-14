@@ -47,12 +47,11 @@ from .derive import (
     load_cells,
     parent_map,
 )
+from .mdg_text import ExistingIndex, index_existing
 from .merge import (
-    ExistingIndex,
     Insertion,
     MergePlan,
     NewNode,
-    index_existing,
     plan_merge,
     render_merge,
 )

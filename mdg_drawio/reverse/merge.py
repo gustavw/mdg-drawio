@@ -31,199 +31,31 @@ Vertex identity is its semantic node id. Edge identity is derived from its
 unique directed endpoint pair as ``<source>-<target>``; it is never persisted
 as metadata in the ``.mdg``. Sync normalizes the corresponding draw.io cell id.
 
-:func:`plan_sync`/:func:`render_sync` (the `mdg sync` verb) extend this with
-removal: draw.io as the sole source of truth, so a vertex or edge no longer
-present there is deleted from the ``.mdg`` too, not just left stale. Uses the
-SAME identity convention and the SAME registry-``kind`` classification
-:func:`_is_edge_shape` already relies on -- just applied to the *existing*
-text instead of a freshly-derived cell.
+:mod:`mdg_drawio.reverse.sync` (the `mdg sync` verb) builds on this plan
+with removal and in-place rewrites; :mod:`mdg_drawio.reverse.mdg_text` holds
+the line-level reading and editing both use.
 """
 from __future__ import annotations
 
-import re
-from collections.abc import Iterator
 from dataclasses import dataclass, field
-from functools import cached_property
-from itertools import pairwise
 
-from mdg_drawio.contracts import (
-    ROW_KEY_EXTRA,
-    Document,
-    MultiPageDocument,
-    Node,
-    derived_edge_id,
-)
 from mdg_drawio.markup import html_to_markdown
-from mdg_drawio.notation import (
-    CALL_RE,
-    canonical_function,
-    comment_start,
-    shapes_by_function,
-    strip_inline_comment,
-)
 from mdg_drawio.notation import parse as parse_mdg
+from mdg_drawio.notation import shapes_by_function
 
 from .containment import Containment
 from .derive import RESOLVED_ROW_PART, Cell, CellResult, DocumentResult, RawCell
+from .mdg_text import (
+    INDENT_STEP,
+    ExistingIndex,
+    add_colon,
+    block_is_open,
+    canonical_call_line,
+    escape_dsl_string,
+    needs_colon,
+    strip_page_prefix,
+)
 from .style_index import registry_entry, row_type_spec
-
-INDENT_STEP = "    "
-
-_PAGE_PREFIX_RE = re.compile(r"^\d+:")
-
-
-def strip_page_prefix(cell_id: str) -> str:
-    """Strip the ``"N:"`` page-index prefix :func:`~mdg_drawio.reverse.
-    derive._page_prefix` adds to every cell id on a MULTI-page ``.drawio``
-    (``load_cells``/``parent_map``/``assign_semantic_ids`` all carry it, so
-    it shows up on ``Cell.cell_id``, edge endpoint ids, and semantic-id
-    ``cell_id``s alike). ``.mdg`` text has no notion of pages at all -- a
-    declared node_id is always bare -- so anything derived from a
-    page-prefixed drawio id must be stripped back to bare form before it is
-    compared against, or used to look up, an :class:`ExistingIndex`'s
-    ids. Skipping this (as every one of the comparisons below once did)
-    means a page-prefixed id can never equal a bare existing id, so a
-    multi-page sync sees every already-declared node as gone and every
-    current cell as brand new -- the whole document gets removed and
-    re-added under fresh ids, landing whatever page a top-level insertion
-    defaults to. A no-op for single-page documents, whose ids are never
-    prefixed to begin with.
-    """
-    return _PAGE_PREFIX_RE.sub("", cell_id, count=1)
-
-def _canonical_call_line(line: str) -> str:
-    """*line* stripped, with a call's former function name resolved."""
-    match = CALL_RE.match(line)
-    if not match or not match.group("call"):
-        return line.strip()
-    ns, func = match.group("call"), match.group("name")
-    canonical = canonical_function(ns, func)
-    stripped = line.strip()
-    if canonical == func:
-        return stripped
-    return stripped.replace(f"{ns}.{func}(", f"{ns}.{canonical}(", 1)
-
-
-def _is_edge_call(ns: str | None, func: str) -> bool:
-    """Whether ``ns.func`` names a registered EDGE-kind shape.
-
-    ``False`` (lenient) if *ns* is absent or unresolvable -- matches this
-    codebase's existing precedent that an unregistered/ambiguous function
-    keeps generic (vertex-like) behaviour rather than erroring. Used by
-    :func:`index_existing` so an edge's own line is never mistaken for a
-    vertex declaration naming its first argument: an edge's args are
-    references to OTHER nodes' ids, not a declaration of the edge itself.
-    Without this, a vertex whose real declaration line is lost
-    (e.g. to an earlier bug) but whose edges survive looks "already
-    represented" forever, by the edge line's own source token -- sync can
-    then never re-derive and restore the missing vertex.
-    """
-    if not ns:
-        return False
-    try:
-        entries = shapes_by_function(ns).get(canonical_function(ns, func))
-    except (KeyError, FileNotFoundError):
-        return False
-    if not entries:
-        return False
-    return entries[0].get("kind") == "edge"
-
-
-def _add_colon(line: str) -> str:
-    """Insert a ``:`` right after the real content, before any trailing ``#``
-    comment -- appending it after the comment would put it somewhere the real
-    parser's own comment-stripping throws away, so the colon would never take
-    effect."""
-    idx = comment_start(line)
-    if idx is None:
-        return line.rstrip() + ":"
-    code, comment = line[:idx].rstrip(), line[idx:]
-    return f"{code}: {comment}"
-
-
-def _first_arg_token(args: str) -> str | None:
-    """The first top-level comma-separated argument, quotes stripped.
-
-    Respects quoting so a comma inside a quoted label doesn't split early.
-    """
-    segments = _split_top_level_args(args)
-    if not segments:
-        return None
-    return segments[0].strip("\"'").strip() or None
-
-
-@dataclass(frozen=True)
-class ExistingIndex:
-    """The existing ``.mdg`` text, indexed by declared node_id.
-
-    ``clean_lines`` mirrors ``lines`` with any trailing ``#`` comment
-    stripped from each -- used wherever a line's real (non-comment) content
-    matters, e.g. checking for a trailing ``:``.
-    """
-
-    lines: list[str]
-    clean_lines: list[str]
-    node_line: dict[str, int]
-    node_indent: dict[str, str]
-
-    def node_ids(self) -> set[str]:
-        return set(self.node_line)
-
-    @cached_property
-    def document(self) -> Document | MultiPageDocument | None:
-        """The text parsed as the forward pipeline would see it, once --
-        ``None`` if it doesn't parse. Deliberately broad, mirroring
-        :func:`validate`: a parse failure only disables what needs the
-        parse (reparenting, label rewrites, cross-page edges), never sync
-        itself."""
-        try:
-            return parse_mdg("\n".join(self.lines))
-        except Exception:
-            return None
-
-    @cached_property
-    def parsed_nodes(self) -> list[Node] | None:
-        """Every node of :attr:`document`, across all its pages."""
-        document = self.document
-        if document is None:
-            return None
-        if isinstance(document, MultiPageDocument):
-            return [node for page in document.pages for node in page.nodes]
-        return list(document.nodes)
-
-
-def index_existing(text: str) -> ExistingIndex:
-    """Scan an existing ``.mdg`` for every declared node_id, keeping the
-    FIRST declaration if an id oddly repeats (defensive, mirrors load_cells'
-    keep-first precedent for malformed input). An edge call's own line is
-    skipped entirely (see :func:`_is_edge_call`) -- its first argument is a
-    reference to another node, not a declaration of its own."""
-    lines = text.splitlines()
-    clean_lines = [strip_inline_comment(line) for line in lines]
-    node_line: dict[str, int] = {}
-    node_indent: dict[str, str] = {}
-    for i, line in enumerate(clean_lines):
-        match = CALL_RE.match(line)
-        if not match:
-            continue
-        if _is_edge_call(match.group("call"), match.group("name")):
-            continue
-        node_id = _first_arg_token(match.group("args"))
-        if node_id and node_id not in node_line:
-            node_line[node_id] = i
-            node_indent[node_id] = match.group("indent")
-    return ExistingIndex(lines, clean_lines, node_line, node_indent)
-
-
-def _opens_block(existing: ExistingIndex, container_node_id: str) -> bool:
-    """Whether the container's own line ends in ``:`` (comments aside) --
-    the ONLY thing that makes anything below it a real child in the actual
-    grammar. Indentation alone means nothing without it: a typo that dropped
-    the colon, or a stray indented comment, must not be mistaken for real
-    children (mirrors dsl_engine.py's ``opens_block``/container-stack logic).
-    """
-    line = existing.clean_lines[existing.node_line[container_node_id]]
-    return line.rstrip().endswith(":")
 
 
 def _child_insertion(
@@ -232,7 +64,7 @@ def _child_insertion(
     """(line index to insert before, indent string for the new child)."""
     start = existing.node_line[container_node_id]
     container_indent = len(existing.node_indent[container_node_id])
-    if not _opens_block(existing, container_node_id):
+    if not block_is_open(existing, container_node_id):
         # No real block open yet -- the new child goes immediately after the
         # declaration, one step deeper, regardless of any misleadingly
         # indented content below it (which isn't really nested under it).
@@ -256,14 +88,7 @@ def _child_insertion(
     return end, child_indent
 
 
-def _needs_colon(existing: ExistingIndex, container_node_id: str) -> bool:
-    """Whether the container's own line needs a ``:`` appended before a new
-    child can be spliced under it -- purely a property of that one line; see
-    :func:`_opens_block`."""
-    return not _opens_block(existing, container_node_id)
-
-
-def _label_for(cell: Cell) -> str | None:
+def label_for(cell: Cell) -> str | None:
     """The best label a hand-drawn cell offers, or ``None`` if there isn't a
     trustworthy one -- callers fall back to the ``label or node_id``
     convention the forward engine already applies (GRAMMAR.md/dsl_engine.py).
@@ -300,15 +125,15 @@ def _label_for(cell: Cell) -> str | None:
     return None
 
 
-def _edge_label_for(cell: Cell) -> str | None:
+def edge_label_for(cell: Cell) -> str | None:
     """Extract connector text, including C4's edge-specific object field."""
     description = cell.object_attrs.get("c4Description", "").strip()
     if description and "%" not in description:
         return html_to_markdown(description) if "<" in description else description
-    return _label_for(cell)
+    return label_for(cell)
 
 
-def _edge_visibility_for(cell: Cell) -> bool | None:
+def edge_visibility_for(cell: Cell) -> bool | None:
     """Recover authored visibility, separating it from generated hiding."""
     marker = cell.mdg_visibility
     expected = cell.mdg_expected_visible
@@ -325,7 +150,7 @@ def _edge_visibility_for(cell: Cell) -> bool | None:
     return None if cell.actual_visible else False
 
 
-def _edge_shape_from_provenance(
+def edge_shape_from_provenance(
     cell: Cell, resolved: CellResult | None
 ) -> str | None:
     """Use generator provenance only to disambiguate visually equal shapes."""
@@ -357,20 +182,7 @@ def _edge_shape_from_provenance(
     return shape_id if not candidate_ids or shape_id in candidate_ids else None
 
 
-def _escape_dsl_string(text: str) -> str:
-    """Escape ``text`` for embedding in a ``.mdg`` double-quoted string
-    literal (parsed via Python's ``ast``, per dsl_engine.py) -- NOT XML
-    escaping. XML-escaping only handles ``&``/``<``/``>`` and leaves a
-    literal ``"`` or ``\\`` untouched, which silently changes the DSL
-    argument list's meaning instead of raising: a label like ``Bad", "Extra``
-    would render as ``"Bad", "Extra"`` -- syntactically valid, but silently
-    truncating the label and fabricating an extra positional argument.
-    """
-    escaped = text.replace("\\", "\\\\").replace('"', '\\"')
-    return escaped.replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\n")
-
-
-def _shape_meta(shape_id: str) -> tuple[str, str, int] | None:
+def shape_meta(shape_id: str) -> tuple[str, str, int] | None:
     """(library, function name, variant) from the registry, or ``None`` if
     the shape id doesn't resolve (defensive; should not happen for a shape
     that came from the loaded StyleIndex)."""
@@ -396,22 +208,22 @@ def _render_declaration(
     """One vertex declaration. A compound row's text and key tag come from
     *row_fields* (its leaf sub-cells, see derive._resolve_rows), never from
     the row cell itself, whose own ``value`` is always empty."""
-    meta = _shape_meta(shape_id)
+    meta = shape_meta(shape_id)
     if meta is None:
         return None
     library, function, variant = meta
     args = [node_id]
-    label = row_fields.get("text") or None if row_fields else _label_for(cell)
+    label = row_fields.get("text") or None if row_fields else label_for(cell)
     if label is not None:
-        args.append(f'"{_escape_dsl_string(label)}"')
+        args.append(f'"{escape_dsl_string(label)}"')
     if row_fields and row_fields.get("key"):
-        args.append(f'key="{_escape_dsl_string(row_fields["key"])}"')
+        args.append(f'key="{escape_dsl_string(row_fields["key"])}"')
     variant_suffix = f", variant={variant}" if variant != 1 else ""
     colon = ":" if opens_block else ""
     return f"{indent}{library}.{function}({', '.join(args)}{variant_suffix}){colon}"
 
 
-def _render_edge_declaration(
+def render_edge_declaration(
     cell: Cell,
     shape_id: str,
     source_node_id: str,
@@ -422,16 +234,16 @@ def _render_edge_declaration(
     ever emitted -- an edge shape declaring further optional args (e.g.
     C4 Rel's ``technology``) is valid DSL without them, same as
     :func:`_render_declaration` never emits every possible vertex kwarg."""
-    meta = _shape_meta(shape_id)
+    meta = shape_meta(shape_id)
     if meta is None:
         return None
     library, function, variant = meta
     args = [source_node_id, target_node_id]
-    label = _edge_label_for(cell)
+    label = edge_label_for(cell)
     if label is not None:
-        args.append(f'"{_escape_dsl_string(label)}"')
+        args.append(f'"{escape_dsl_string(label)}"')
     variant_suffix = f", variant={variant}" if variant != 1 else ""
-    visible = _edge_visibility_for(cell)
+    visible = edge_visibility_for(cell)
     visible_suffix = f", visible={visible}" if visible is not None else ""
     return (
         f"{library}.{function}({', '.join(args)}"
@@ -587,7 +399,7 @@ def _is_edge_shape(shape_id: str) -> bool:
     return entry is not None and entry.get("kind") == "edge"
 
 
-def _resolve_endpoint(
+def resolve_endpoint(
     raw_id: str | None, node_ids: dict[str, str], existing_ids: set[str]
 ) -> str | None:
     """The semantic node_id for an edge endpoint's raw draw.io cell id, or
@@ -643,8 +455,8 @@ def _classify_new_cells(
                     f"{cell.chosen.shape_id!r}"
                 )
                 continue
-            source_node_id = _resolve_endpoint(raw.source_id, node_ids, existing_ids)
-            target_node_id = _resolve_endpoint(raw.target_id, node_ids, existing_ids)
+            source_node_id = resolve_endpoint(raw.source_id, node_ids, existing_ids)
+            target_node_id = resolve_endpoint(raw.target_id, node_ids, existing_ids)
             if source_node_id is None or target_node_id is None:
                 skipped.append(
                     f"{cell.cell_id}: endpoint not resolved to a known node "
@@ -705,7 +517,7 @@ def _build_insertions(
         if not text:
             continue
         colon_fix = (
-            existing.node_line[anchor] if _needs_colon(existing, anchor) else None
+            existing.node_line[anchor] if needs_colon(existing, anchor) else None
         )
         anchor_containment = containments.get(anchor)
         anchor_depth = anchor_containment.depth if anchor_containment else 0
@@ -728,15 +540,15 @@ def _build_edge_insertion(
     lines: list[str] = []
     # Compare against existing lines with former function names resolved, so
     # an edge still written under a shape's old name counts as present.
-    present = {_canonical_call_line(line) for line in existing.clean_lines}
+    present = {canonical_call_line(line) for line in existing.clean_lines}
     for edge in new_edges:
-        line = _render_edge_declaration(
+        line = render_edge_declaration(
             cells_by_id[edge.cell_id],
             edge.shape_id,
             edge.source_node_id,
             edge.target_node_id,
         )
-        if line is None or _canonical_call_line(line) in present:
+        if line is None or canonical_call_line(line) in present:
             continue
         lines.append(line)
     if not lines:
@@ -802,7 +614,7 @@ def render_merge(existing: ExistingIndex, plan: MergePlan) -> str:
     lines = list(existing.lines)
     for insertion in plan.insertions:
         if insertion.colon_fix_line is not None:
-            lines[insertion.colon_fix_line] = _add_colon(
+            lines[insertion.colon_fix_line] = add_colon(
                 lines[insertion.colon_fix_line]
             )
     ordered = sorted(
@@ -816,777 +628,6 @@ def render_merge(existing: ExistingIndex, plan: MergePlan) -> str:
         else:
             lines[insertion.anchor_line : insertion.anchor_line] = [insertion.text]
     return "\n".join(lines) + "\n"
-
-
-_NS_FUNCTION_RE = re.compile(
-    r"^[ \t]*(?P<ns>[A-Za-z_]\w*)\.(?P<function>[A-Za-z_]\w*)"
-    r"\((?P<args>.*)\)\s*:?\s*$"
-)
-_VARIANT_KWARG_RE = re.compile(r"^variant\s*=\s*(\d+)$")
-_LABEL_KWARG_RE = re.compile(r"^label\s*=")
-_KWARG_RE = re.compile(r"^[A-Za-z_]\w*\s*=")
-# A bare-identifier argument: a ``block`` reference, never an inline string.
-_BLOCK_REF_RE = re.compile(r"^[A-Za-z_]\w*$")
-
-
-def _top_level_commas(args: str) -> Iterator[int]:
-    """Index of every comma outside quotes and brackets; a backslash inside
-    quotes escapes the next character, as in the parser."""
-    depth = 0
-    quote: str | None = None
-    escaped = False
-    for i, ch in enumerate(args):
-        if quote:
-            if escaped:
-                escaped = False
-            elif ch == "\\":
-                escaped = True
-            elif ch == quote:
-                quote = None
-        elif ch in "\"'":
-            quote = ch
-        elif ch in "([{":
-            depth += 1
-        elif ch in ")]}":
-            depth -= 1
-        elif ch == "," and depth == 0:
-            yield i
-
-
-def _split_top_level_args(args: str) -> list[str]:
-    """Every top-level comma-separated argument in a call's raw argument
-    string, respecting quoting and nesting."""
-    if not args.strip():
-        return []
-    bounds = [-1, *_top_level_commas(args), len(args)]
-    return [args[a + 1 : b].strip() for a, b in pairwise(bounds)]
-
-
-@dataclass(frozen=True)
-class ExistingEdge:
-    """One existing top-level edge declaration, as parsed from the ``.mdg``
-    text (not from the ``.drawio`` -- these are the file's OWN edge lines,
-    whatever wrote them)."""
-
-    line_index: int
-    shape_id: str
-    source_token: str
-    target_token: str
-    variant: int
-
-
-def _argument_token(args: list[str], name: str, position: int) -> str | None:
-    for argument in args:
-        if not _KWARG_RE.match(argument):
-            continue
-        key, value = argument.split("=", 1)
-        if key.strip() == name:
-            return value.strip()
-    positional = [argument for argument in args if not _KWARG_RE.match(argument)]
-    return positional[position] if position < len(positional) else None
-
-
-def _existing_edges(existing: ExistingIndex) -> list[ExistingEdge]:
-    """Every existing DSL line that resolves, via the registry, to an edge
-    shape -- with its raw source/target argument tokens.
-
-    ``index_existing``'s ``node_line`` cannot answer this: it records a call
-    line under its FIRST argument token regardless of kind, so an edge line
-    is silently invisible there once its source's own vertex declaration has
-    already claimed that key (see that function's docstring). Classifying by
-    the registry's ``kind`` (mirrors :func:`_is_edge_shape`) is the only
-    reliable signal available from text alone.
-    """
-    edges: list[ExistingEdge] = []
-    for i, line in enumerate(existing.clean_lines):
-        match = _NS_FUNCTION_RE.match(line)
-        if not match:
-            continue
-        args = _split_top_level_args(match.group("args"))
-        variant = 1
-        for extra in args[2:]:
-            kwarg = _VARIANT_KWARG_RE.match(extra)
-            if kwarg:
-                variant = int(kwarg.group(1))
-                break
-        ns = match.group("ns")
-        function = canonical_function(ns, match.group("function"))
-        entry = registry_entry(f"{ns}.{function.lower()}.v{variant}")
-        if entry is None or entry.get("kind") != "edge":
-            continue
-        source = _argument_token(args, "source", 0)
-        target = _argument_token(args, "target", 1)
-        if source is None or target is None:
-            continue
-        # Endpoint-free palette examples are not document relationships and
-        # deliberately share the synthetic (None, None) pair.
-        if source.strip() == "None" and target.strip() == "None":
-            continue
-        edges.append(
-            ExistingEdge(
-                i,
-                str(entry["id"]),
-                source,
-                target,
-                variant,
-            )
-        )
-    return edges
-
-
-def _replace_keyword(
-    args: list[str], name: str, rendered_value: str | None
-) -> None:
-    for index, argument in enumerate(args):
-        if not _KWARG_RE.match(argument):
-            continue
-        key, _value = argument.split("=", 1)
-        if key.strip() != name:
-            continue
-        if rendered_value is None:
-            args.pop(index)
-        else:
-            args[index] = f"{name}={rendered_value}"
-        return
-    if rendered_value is not None:
-        args.append(f"{name}={rendered_value}")
-
-
-def _replace_structural_argument(
-    args: list[str], name: str, position: int, rendered_value: str
-) -> None:
-    for index, argument in enumerate(args):
-        if not _KWARG_RE.match(argument):
-            continue
-        key, _value = argument.split("=", 1)
-        if key.strip() == name:
-            args[index] = f"{name}={rendered_value}"
-            return
-    positional_indexes = [
-        index for index, argument in enumerate(args) if not _KWARG_RE.match(argument)
-    ]
-    if position < len(positional_indexes):
-        args[positional_indexes[position]] = rendered_value
-    else:
-        args.append(f"{name}={rendered_value}")
-
-
-def _rewrite_matched_edge(
-    existing_edge: ExistingEdge,
-    current: CurrentEdge,
-    cell: Cell,
-    raw_line: str,
-    clean_line: str,
-) -> str | None:
-    """Update one identity-matched edge while preserving compatible kwargs."""
-    match = _NS_FUNCTION_RE.match(clean_line)
-    if match is None:
-        return None
-    current_meta = _shape_meta(current.shape_id) if current.shape_id else None
-    existing_meta = _shape_meta(existing_edge.shape_id)
-    comment_at = comment_start(raw_line)
-    comment = f" {raw_line[comment_at:]}" if comment_at is not None else ""
-
-    if current_meta is not None and (
-        existing_meta is None or current_meta[:2] != existing_meta[:2]
-    ):
-        rendered = _render_edge_declaration(
-            cell,
-            current.shape_id or existing_edge.shape_id,
-            current.source_node_id,
-            current.target_node_id,
-        )
-        return f"{rendered}{comment}" if rendered is not None else None
-
-    args = _split_top_level_args(match.group("args"))
-    _replace_structural_argument(args, "source", 0, current.source_node_id)
-    _replace_structural_argument(args, "target", 1, current.target_node_id)
-    if current.label is not None:
-        rendered_label = (
-            f'"{_escape_dsl_string(current.label)}"' if current.label else None
-        )
-        label_token = _argument_token(args, "label", 2)
-        if label_token is not None:
-            if any(
-                _KWARG_RE.match(argument)
-                and argument.split("=", 1)[0].strip() == "label"
-                for argument in args
-            ):
-                _replace_keyword(args, "label", rendered_label)
-            else:
-                positional_indexes = [
-                    index
-                    for index, argument in enumerate(args)
-                    if not _KWARG_RE.match(argument)
-                ]
-                if len(positional_indexes) >= 3:
-                    label_index = positional_indexes[2]
-                    if rendered_label is None:
-                        args.pop(label_index)
-                    else:
-                        args[label_index] = rendered_label
-        elif rendered_label is not None:
-            _replace_keyword(args, "label", rendered_label)
-
-    variant = current_meta[2] if current_meta is not None else existing_edge.variant
-    _replace_keyword(args, "variant", str(variant) if variant != 1 else None)
-    _replace_keyword(
-        args,
-        "visible",
-        str(current.visible) if current.visible is not None else None,
-    )
-    _replace_keyword(args, "edge_id", None)
-    ns, function = match.group("ns"), match.group("function")
-    return f"{ns}.{function}({', '.join(args)}){comment}"
-
-
-def _rewrite_node_label_line(
-    raw_line: str,
-    clean_line: str,
-    new_label: str | None,
-    keywords: dict[str, str | None] | None = None,
-) -> str | None:
-    """Replace one surviving node declaration's label and preserve its shape.
-
-    The node id, function, description/other arguments, block colon, indentation,
-    and trailing comment remain intact. Both the normal positional label and the
-    registry-supported ``label=`` spelling are handled. *new_label* ``None``
-    leaves the label alone; *keywords* (name -> already-rendered value, or
-    ``None`` to drop it) are set via :func:`_replace_keyword`. ``None`` is
-    defensive: callers leave an unparseable line untouched rather than
-    risking corruption -- including a label given as a ``block`` reference
-    (a bare identifier, e.g. ``general.Text(legend, legend_text)``), which
-    an inline string would silently detach from its block.
-    """
-    match = _NS_FUNCTION_RE.match(clean_line)
-    if match is None:
-        return None
-    args = _split_top_level_args(match.group("args"))
-    if not args:
-        return None
-
-    if new_label is not None:
-        rendered_label = f'"{_escape_dsl_string(new_label)}"'
-        label_kwarg = next(
-            (i for i, argument in enumerate(args) if _LABEL_KWARG_RE.match(argument)),
-            None,
-        )
-        if label_kwarg is not None:
-            if _BLOCK_REF_RE.match(args[label_kwarg].split("=", 1)[1].strip()):
-                return None
-            args[label_kwarg] = f"label={rendered_label}"
-        elif len(args) >= 2 and _KWARG_RE.match(args[1]) is None:
-            if _BLOCK_REF_RE.match(args[1]):
-                return None
-            args[1] = rendered_label
-        else:
-            args.insert(1, rendered_label)
-    for name, rendered_value in (keywords or {}).items():
-        _replace_keyword(args, name, rendered_value)
-
-    indent_width = len(raw_line) - len(raw_line.lstrip(" \t"))
-    indent = raw_line[:indent_width]
-    colon = ":" if clean_line.rstrip().endswith(":") else ""
-    comment_at = comment_start(raw_line)
-    comment = f" {raw_line[comment_at:]}" if comment_at is not None else ""
-    ns, function = match.group("ns"), match.group("function")
-    return f"{indent}{ns}.{function}({', '.join(args)}){colon}{comment}"
-
-
-def _block_range(existing: ExistingIndex, node_id: str) -> tuple[int, int]:
-    """``[start, end)`` line range spanning ``node_id``'s own declaration and
-    everything nested under it -- the whole subtree that must disappear
-    together if ``node_id`` itself is gone. Mirrors the block-boundary scan
-    :func:`_child_insertion` already does to find where a container's
-    existing children end.
-    """
-    start = existing.node_line[node_id]
-    if not _opens_block(existing, node_id):
-        return start, start + 1
-    container_indent = len(existing.node_indent[node_id])
-    end = start + 1
-    for i in range(start + 1, len(existing.lines)):
-        line = existing.lines[i]
-        if not line.strip():
-            end = i + 1
-            continue
-        indent_width = len(line) - len(line.lstrip(" \t"))
-        if indent_width <= container_indent:
-            break
-        end = i + 1
-    return start, end
-
-
-def _merge_ranges(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Sorted, non-overlapping union of ``[start, end)`` ranges -- a removed
-    node nested inside another removed node's own range collapses into one
-    (its block is already covered by the outer one)."""
-    if not ranges:
-        return []
-    ordered = sorted(ranges)
-    merged = [ordered[0]]
-    for start, end in ordered[1:]:
-        last_start, last_end = merged[-1]
-        if start <= last_end:
-            merged[-1] = (last_start, max(last_end, end))
-        else:
-            merged.append((start, end))
-    return merged
-
-
-@dataclass(frozen=True)
-class SyncPlan:
-    """``mdg sync``'s plan: everything :class:`MergePlan` already computes
-    (additions), plus the existing line ranges to delete -- vertices/edges
-    no longer present in the current ``.drawio``. draw.io is the source of
-    truth: anything genuinely gone there is removed here, never left behind.
-
-    ``node_label_rewrites`` applies labels edited in draw.io to SURVIVING node
-    declarations without re-deriving/reordering them. ``edge_token_rewrites``
-    covers all semantic updates to an endpoint-matched edge, including removal
-    of a legacy ``edge_id`` keyword, label, type/variant, and visibility.
-    """
-
-    merge_plan: MergePlan
-    removed_ranges: list[tuple[int, int]]
-    removed_vertex_count: int
-    removed_edge_count: int
-    node_label_rewrites: dict[int, str]
-    edge_token_rewrites: dict[int, str]
-    drawio_id_renames: dict[str, str]
-
-
-@dataclass(frozen=True)
-class CurrentEdge:
-    """One draw.io edge with both stable identity and derived semantics."""
-
-    cell_id: str
-    shape_id: str | None
-    raw_source_id: str
-    raw_target_id: str
-    source_node_id: str
-    target_node_id: str
-    label: str | None
-    visible: bool | None
-
-
-def _current_edges(
-    cells: list[Cell],
-    result: DocumentResult,
-    raw_cells: dict[str, RawCell],
-    node_ids: dict[str, str],
-    existing_ids: set[str],
-) -> list[CurrentEdge]:
-    results_by_id = {cell.cell_id: cell for cell in result.cells}
-    cells_by_id = {cell.cell_id: cell for cell in cells}
-    current: list[CurrentEdge] = []
-    for cell in cells:
-        raw = raw_cells.get(cell.cell_id)
-        if raw is None or not raw.is_edge or not raw.source_id or not raw.target_id:
-            continue
-        source = _resolve_endpoint(raw.source_id, node_ids, existing_ids)
-        target = _resolve_endpoint(raw.target_id, node_ids, existing_ids)
-        if source is None or target is None:
-            continue
-        resolved = results_by_id.get(cell.cell_id)
-        derived_shape_id = (
-            resolved.chosen.shape_id
-            if resolved is not None and resolved.chosen is not None
-            else None
-        )
-        source_cell = cells_by_id[cell.cell_id]
-        shape_id = (
-            _edge_shape_from_provenance(source_cell, resolved) or derived_shape_id
-        )
-        current.append(
-            CurrentEdge(
-                cell.cell_id,
-                shape_id,
-                raw.source_id,
-                raw.target_id,
-                source,
-                target,
-                _edge_label_for(source_cell),
-                _edge_visibility_for(source_cell),
-            )
-        )
-    return current
-
-
-def _match_edges(
-    existing_edges: list[ExistingEdge], current_edges: list[CurrentEdge]
-) -> dict[int, CurrentEdge]:
-    """Match the one allowed edge for each directed endpoint pair."""
-    existing_by_pair: dict[tuple[str, str], ExistingEdge] = {}
-    for existing_edge in existing_edges:
-        pair = (existing_edge.source_token, existing_edge.target_token)
-        if pair in existing_by_pair:
-            raise ValueError(
-                f"duplicate relationship {pair[0]} -> {pair[1]} in .mdg; "
-                "only one directed relationship may exist between the same nodes"
-            )
-        existing_by_pair[pair] = existing_edge
-
-    current_by_pair: dict[tuple[str, str], CurrentEdge] = {}
-    for current_edge in current_edges:
-        pair = (current_edge.source_node_id, current_edge.target_node_id)
-        if pair in current_by_pair:
-            raise ValueError(
-                f"duplicate relationship {pair[0]} -> {pair[1]} in draw.io; "
-                "only one directed relationship may exist between the same nodes"
-            )
-        current_by_pair[pair] = current_edge
-
-    matches: dict[int, CurrentEdge] = {}
-    consumed_cell_ids: set[str] = set()
-    for pair, existing in existing_by_pair.items():
-        current = current_by_pair.get(pair)
-        if current is None:
-            current = next(
-                (
-                    candidate
-                    for candidate in current_edges
-                    if (
-                        candidate.raw_source_id,
-                        candidate.raw_target_id,
-                    )
-                    == pair
-                ),
-                None,
-            )
-        if current is not None and current.cell_id not in consumed_cell_ids:
-            matches[existing.line_index] = current
-            consumed_cell_ids.add(current.cell_id)
-    return matches
-
-
-def _existing_parent_by_id(existing: ExistingIndex) -> dict[str, str | None] | None:
-    """``{node_id: parent_node_id}`` for every vertex the existing ``.mdg``
-    text currently declares, parsed the same way the real forward pipeline
-    would see it -- ``None`` if the text doesn't parse (defensive: sync must
-    never itself be the reason an otherwise-workable file becomes
-    unparseable to reason about; a caller that can't determine parentage
-    simply skips reparent detection for this run rather than crashing)."""
-    nodes = existing.parsed_nodes
-    if nodes is None:
-        return None
-    return {node.id: node.parent_id for node in nodes}
-
-
-def _surviving_node_label_rewrites(
-    existing: ExistingIndex,
-    cells: list[Cell],
-    surviving_ids: set[str],
-    result: DocumentResult | None = None,
-) -> dict[int, str]:
-    """Line rewrites for surviving nodes whose draw.io label was edited --
-    and, for a compound row (whose text and key tag live in its sub-cells,
-    see derive._resolve_rows), whose key tag was edited."""
-    nodes = existing.parsed_nodes
-    if nodes is None:
-        return {}
-
-    old_by_id = {node.id: node for node in nodes}
-    # A multi-page drawio's cell ids are page-prefixed; .mdg ids never are.
-    cells_by_id = {
-        strip_page_prefix(cell.cell_id): cell for cell in cells if not cell.is_edge
-    }
-    row_fields_by_id = {
-        strip_page_prefix(c.cell_id): c.row_fields
-        for c in (result.cells if result else [])
-        if c.row_fields
-    }
-    rewrites: dict[int, str] = {}
-    for node_id in surviving_ids:
-        cell = cells_by_id.get(node_id)
-        old = old_by_id.get(node_id)
-        if cell is None or old is None:
-            continue
-        row_fields = row_fields_by_id.get(node_id)
-        new_label = row_fields.get("text") or None if row_fields else _label_for(cell)
-        if new_label == old.label:
-            new_label = None
-        keywords: dict[str, str | None] = {}
-        if row_fields is not None:
-            new_key = row_fields.get("key") or None
-            old_key = old.extra.get(ROW_KEY_EXTRA)
-            if new_key != (str(old_key) if old_key else None):
-                keywords["key"] = (
-                    f'"{_escape_dsl_string(new_key)}"' if new_key else None
-                )
-        if new_label is None and not keywords:
-            continue
-        line_index = existing.node_line[node_id]
-        rewritten = _rewrite_node_label_line(
-            existing.lines[line_index],
-            existing.clean_lines[line_index],
-            new_label,
-            keywords,
-        )
-        if rewritten is not None:
-            rewrites[line_index] = rewritten
-    return rewrites
-
-
-def _reparented_survivor_ids(
-    existing: ExistingIndex,
-    current_cell_ids: set[str],
-    containments: dict[str, Containment],
-) -> set[str]:
-    """Existing node ids whose container in the CURRENT ``.drawio`` (per
-    *containments*) no longer matches what the existing ``.mdg`` text
-    currently declares -- e.g. a cell the user dragged into a different or
-    newly-created container without otherwise changing it. Its own cell_id
-    still matches, so ``plan_sync``'s "don't disturb what's already there"
-    contract would otherwise leave its declaration exactly where it is,
-    silently stale relative to where it now actually sits.
-    """
-    existing_parent_by_id = _existing_parent_by_id(existing)
-    if existing_parent_by_id is None:
-        return set()
-    # A multi-page drawio's cell ids are page-prefixed; .mdg ids never are.
-    containment_by_id = {
-        strip_page_prefix(cell_id): containment
-        for cell_id, containment in containments.items()
-    }
-    reparented = set()
-    for node_id, old_parent in existing_parent_by_id.items():
-        if node_id not in current_cell_ids:
-            continue  # genuinely gone -- the other removal path covers it
-        containment = containment_by_id.get(node_id)
-        new_parent = containment.container_node_id if containment else None
-        if new_parent != old_parent:
-            reparented.add(node_id)
-    return reparented
-
-
-def _cross_page_pairs(existing: ExistingIndex) -> set[tuple[str, str]]:
-    """The ``(source, target)`` of every edge the ``.mdg`` declares across
-    pages -- the edges the forward generator links instead of drawing.
-
-    Read from the ``.mdg`` itself, never from the drawing: an edge whose
-    endpoints only ended up on different pages in draw.io (a node cut and
-    pasted onto another page deletes its edges) is a same-page edge the user
-    removed, not a cross-page one. Empty when the text does not parse or has
-    one page.
-    """
-    document = existing.document
-    if not isinstance(document, MultiPageDocument):
-        return set()
-    declared = {node.id for page in document.pages for node in page.nodes}
-    drawn: set[tuple[str, str]] = set()
-    across: set[tuple[str, str]] = set()
-    for page in document.pages:
-        on_page = {node.id for node in page.nodes}
-        for edge in page.edges:
-            ends = (edge.source_id, edge.target_id)
-            if not all(end in declared for end in ends):
-                continue
-            (drawn if all(end in on_page for end in ends) else across).add(ends)
-    # A shared-section edge is copied onto every page and drawn where both
-    # endpoints are; that copy decides.
-    return across - drawn
-
-
-def _is_kept_cross_page(
-    edge: ExistingEdge, cross_page: set[tuple[str, str]], current_ids: set[str]
-) -> bool:
-    """True for an existing cross-page edge whose endpoints both still exist.
-
-    The forward generator does not draw it, so draw.io having no edge cell
-    for it is expected, not a deletion. It goes, like any edge, once either
-    endpoint is gone; otherwise it is changed or removed in the ``.mdg``.
-    """
-    return (
-        (edge.source_token, edge.target_token) in cross_page
-        and edge.source_token in current_ids
-        and edge.target_token in current_ids
-    )
-
-
-def plan_sync(
-    existing: ExistingIndex,
-    cells: list[Cell],
-    result: DocumentResult,
-    node_ids: dict[str, str],
-    containments: dict[str, Containment],
-    raw_cells: dict[str, RawCell],
-) -> SyncPlan:
-    """Compute :func:`plan_merge`'s usual additions PLUS removal of any
-    existing vertex or edge no longer present in the current ``.drawio``.
-
-    Existing declarations retain their formatting, comments, and compatible
-    extra arguments. Semantic edits made in draw.io are applied in place:
-    node labels and an edge's endpoints, label, type/variant, visibility, and
-    derived draw.io id. A vertex whose OWN cell_id is gone takes its whole
-    nested subtree with it (:func:`_block_range`). Edges match by their unique
-    directed endpoint pair. Any unmatched existing edge is removed and any
-    unmatched current edge is added.
-
-    A survivor whose CONTAINER changed (:func:`_reparented_survivor_ids`) --
-    still present, own id unchanged, just moved to sit under a different
-    parent in the current ``.drawio`` -- has its own declaration (and any
-    subtree nested under it) removed and re-derived too, same as a genuinely
-    new cell, so it lands back under its current container instead of
-    silently keeping a stale parent. Its OWN existing edges are deliberately
-    NOT swept up in that removal (only a truly-gone vertex forces its edges
-    out): they reference it by id, unaffected by where its declaration now
-    lives in the file.
-    """
-    current_cell_ids = {strip_page_prefix(c.cell_id) for c in cells}
-    truly_removed_roots = existing.node_ids() - current_cell_ids
-    reparented_roots = _reparented_survivor_ids(
-        existing, current_cell_ids, containments
-    )
-    removed_roots = truly_removed_roots | reparented_roots
-    vertex_ranges = [_block_range(existing, node_id) for node_id in removed_roots]
-
-    existing_edges = _existing_edges(existing)
-    current_edges = _current_edges(
-        cells, result, raw_cells, node_ids, existing.node_ids()
-    )
-    edge_matches = _match_edges(existing_edges, current_edges)
-    cross_page = _cross_page_pairs(existing)
-    removed_edge_lines = [
-        edge.line_index
-        for edge in existing_edges
-        if edge.line_index not in edge_matches
-        and not _is_kept_cross_page(edge, cross_page, current_cell_ids)
-    ]
-    edge_ranges = [(i, i + 1) for i in removed_edge_lines]
-
-    removed_ranges = _merge_ranges(vertex_ranges + edge_ranges)
-
-    # A node_id whose declaration falls inside a removed range must not
-    # block the add-phase from re-deriving a cell that individually still
-    # exists in the .drawio (e.g. a shape whose old parent container was
-    # deleted, now re-parented or top-level): its old declaration is gone,
-    # so it must look "new" again, not "already represented".
-    removed_line_set = {i for start, end in removed_ranges for i in range(start, end)}
-    surviving_ids = {
-        node_id
-        for node_id, line in existing.node_line.items()
-        if line not in removed_line_set
-    }
-    reduced_existing = ExistingIndex(
-        existing.lines,
-        existing.clean_lines,
-        {k: v for k, v in existing.node_line.items() if k in surviving_ids},
-        {k: v for k, v in existing.node_indent.items() if k in surviving_ids},
-    )
-
-    removed_edge_line_set = set(removed_edge_lines)
-    matched_cell_ids = {edge.cell_id for edge in edge_matches.values()}
-    reduced_cells = [
-        cell for cell in result.cells if cell.cell_id not in matched_cell_ids
-    ]
-    reduced_result = DocumentResult(
-        reduced_cells, result.library_scores, result.anchor_votes
-    )
-
-    merge_plan = plan_merge(
-        reduced_existing, cells, reduced_result, node_ids, containments, raw_cells
-    )
-    drawio_id_renames = dict(merge_plan.renamed_ids)
-    for current_edge in current_edges:
-        derived_id = derived_edge_id(
-            current_edge.source_node_id, current_edge.target_node_id
-        )
-        bare_cell_id = strip_page_prefix(current_edge.cell_id)
-        if bare_cell_id != derived_id:
-            drawio_id_renames[current_edge.cell_id] = derived_id
-
-    node_label_rewrites = _surviving_node_label_rewrites(
-        existing, cells, surviving_ids, result
-    )
-
-    edge_token_rewrites: dict[int, str] = {}
-    cells_by_id = {cell.cell_id: cell for cell in cells}
-    for existing_edge in existing_edges:
-        if existing_edge.line_index in removed_edge_line_set:
-            continue
-        current = edge_matches.get(existing_edge.line_index)
-        if current is None:
-            continue
-        cell = cells_by_id.get(current.cell_id)
-        if cell is None:
-            continue
-        rewritten = _rewrite_matched_edge(
-            existing_edge,
-            current,
-            cell,
-            existing.lines[existing_edge.line_index],
-            existing.clean_lines[existing_edge.line_index],
-        )
-        if (
-            rewritten is not None
-            and rewritten != existing.lines[existing_edge.line_index]
-        ):
-            edge_token_rewrites[existing_edge.line_index] = rewritten
-
-    return SyncPlan(
-        merge_plan,
-        removed_ranges,
-        len(removed_roots),
-        len(removed_edge_lines),
-        node_label_rewrites,
-        edge_token_rewrites,
-        drawio_id_renames,
-    )
-
-
-def render_sync(existing: ExistingIndex, plan: SyncPlan) -> str:
-    """The full synced text: existing lines minus every removed range, plus
-    :func:`plan_merge`'s usual insertions for genuinely new content.
-
-    Applies removal first -- computing a remap from old to new line indices
-    -- then reuses :func:`render_merge`'s own splice/colon-fix/tie-break
-    logic unchanged against the filtered lines and remapped insertions.
-    """
-    removed = {i for start, end in plan.removed_ranges for i in range(start, end)}
-    remap: dict[int, int] = {}
-    kept = 0
-    for i in range(len(existing.lines) + 1):
-        remap[i] = kept
-        if i < len(existing.lines) and i not in removed:
-            kept += 1
-
-    line_rewrites = {**plan.edge_token_rewrites, **plan.node_label_rewrites}
-    filtered_lines = [
-        line_rewrites.get(i, line)
-        for i, line in enumerate(existing.lines)
-        if i not in removed
-    ]
-    filtered_clean_lines = [
-        strip_inline_comment(line_rewrites[i])
-        if i in line_rewrites
-        else line
-        for i, line in enumerate(existing.clean_lines)
-        if i not in removed
-    ]
-    remapped_insertions = [
-        Insertion(
-            anchor_line=remap[insertion.anchor_line],
-            text=insertion.text,
-            colon_fix_line=(
-                None
-                if insertion.colon_fix_line is None
-                else remap[insertion.colon_fix_line]
-            ),
-            top_level=insertion.top_level,
-            anchor_depth=insertion.anchor_depth,
-        )
-        for insertion in plan.merge_plan.insertions
-    ]
-    filtered_existing = ExistingIndex(filtered_lines, filtered_clean_lines, {}, {})
-    remapped_plan = MergePlan(
-        remapped_insertions,
-        plan.merge_plan.skipped,
-        plan.merge_plan.new_edge_count,
-        plan.merge_plan.new_node_count,
-        plan.merge_plan.renamed_ids,
-    )
-    return render_merge(filtered_existing, remapped_plan)
 
 
 def validate(text: str) -> str | None:
