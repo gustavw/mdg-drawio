@@ -569,8 +569,11 @@ def _grow_parent_to_fit_children(
 ) -> None:
     max_right = max((child.x + child.width for child in children), default=0.0)
     max_bottom = max((child.y + child.height for child in children), default=0.0)
-    width = max(parent.width, max_right + right_pad)
-    height = max(parent.height, max_bottom + bottom_pad)
+    # A stacking shape laid out freely (a pool without lanes) has a palette
+    # size meant for its bands, not its flow: fit the flow instead.
+    fit = parent.extra.get("child_layout") == "free"
+    width = max(0.0 if fit else parent.width, max_right + right_pad)
+    height = max(0.0 if fit else parent.height, max_bottom + bottom_pad)
 
     # A container whose OWN title needs a minimum span (e.g. a swimlane with a
     # rotated header, sized in convert.py's ``_annotate_rotated_label_sizing``
@@ -769,7 +772,12 @@ def _layout_container_children(
         options.default_padding,
     )
     child_gap = float(parent.extra.get("child_gap", options.column_gap))
-    top = float(parent.extra.get("start_size", 0)) + top_pad
+    if parent.extra.get("start_side") == "left":
+        # Title band down the left edge: children start beside it.
+        left_pad += float(parent.extra.get("start_size", 0))
+        top = top_pad
+    else:
+        top = float(parent.extra.get("start_size", 0)) + top_pad
 
     if options.grid:
         # Document-level override (frontmatter `grid: true`, layered mode

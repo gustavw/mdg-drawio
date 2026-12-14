@@ -143,3 +143,20 @@ def test_convert_warns_by_default_and_fails_with_strict(
     output.unlink()
     assert convert(source, output, force=True, strict=True) == 1
     assert not output.exists()
+
+
+def test_unknown_shape_name_is_a_finding() -> None:
+    # A misspelt call parses as a plain box; the rules must say so.
+    source = _VALID.replace(
+        'bpmn2.MessageStartInterrupting(start', 'bpmn2.MessageStart(start'
+    )
+    assert any(
+        "bpmn2.MessageStart is not a shape" in m for m in _messages(source)
+    )
+
+
+def test_former_shape_name_is_not_an_unknown_shape() -> None:
+    source = _VALID.replace(
+        "bpmn2.DataAssociation(order", "bpmn2.DirectionalDirectedDataAssociation(order"
+    )
+    assert _messages(source) == []

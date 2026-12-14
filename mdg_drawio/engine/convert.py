@@ -33,6 +33,7 @@ from mdg_drawio.contracts import (
     SMALL_BOX_SCALER_TITLE_FONT_SIZE,
     SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
     SMALL_BOX_SCALER_VERTICAL_PADDING,
+    Anchor,
     PageLink,
     page_diagram_id,
 )
@@ -777,6 +778,10 @@ def _apply_layout_to_document(
     # to its children's now-final geometry so a manually-repositioned child
     # doesn't overflow (or leave dead space in) a stale-sized parent.
     regrow_containers_to_fit_children(page.nodes, padding_dict(config or Config()))
+    _align_stacked_bands(page.nodes)
+    _anchor_cross_container_flows(
+        page.nodes, page.edges, (config or Config()).rank_exclude_edge_types
+    )
 
     page_width, page_height = _resolve_page_size_for_final_content(
         page.nodes, page.edges,
@@ -932,20 +937,88 @@ def _annotate_stack_containers(
     instead of laying them out as free graph nodes. ``childLayout``/``startSize``
     are generic draw.io style primitives, so this stays notation-agnostic.
     """
+    children_of: dict[str, list[Node]] = {}
+    for node in nodes:
+        if node.parent_id is not None:
+            children_of.setdefault(node.parent_id, []).append(node)
     for node in nodes:
         style = style_of(node.type, node.variant)
         if not any(marker in style for marker in _STACKING_CHILD_LAYOUTS):
             continue
-        node.extra.setdefault("child_layout", "stack")
         tokens = dict(
             part.split("=", 1) for part in style.split(";") if "=" in part
         )
-        if tokens.get("horizontal") == "0" and tokens.get("horizontalStack") != "1":
+        band_left = (
+            tokens.get("horizontal") == "0" and tokens.get("horizontalStack") != "1"
+        )
+        if band_left:
             # Title band down the left side (a BPMN pool's usual layout).
             node.extra.setdefault("start_side", "left")
+        free = band_left and _holds_free_children(
+            children_of.get(node.id, []), style_of
+        )
+        node.extra.setdefault("child_layout", "free" if free else "stack")
         if "start_size" not in node.extra:
             match = _START_SIZE_RE.search(style)
             node.extra["start_size"] = float(match.group(1)) if match else 0.0
+
+
+def _holds_free_children(
+    children: list[Node], style_of: Callable[[str, int], str]
+) -> bool:
+    """Whether a left-banded stacking container holds anything but bands.
+
+    A pool stacks its lanes, but a pool WITHOUT lanes holds the process
+    itself -- tasks, events, gateways -- which must be laid out as a flow
+    beside the title band, not stacked into full-width rows. The generator
+    then drops the shape's ``childLayout`` so draw.io does not re-stack them
+    on the first edit.
+    """
+    return any("swimlane" not in style_of(c.type, c.variant) for c in children)
+
+
+def _align_stacked_bands(nodes: list[Node]) -> None:
+    """Give top-level left-banded containers stacked in one column one width.
+
+    BPMN draws the pools of a collaboration as equally wide bands; process
+    layout stacks them but sizes each to its own content.
+    """
+    columns: dict[float, list[Node]] = {}
+    for node in nodes:
+        if node.parent_id is None and node.extra.get("start_side") == "left":
+            columns.setdefault(node.x, []).append(node)
+    for column in columns.values():
+        if len(column) < 2:
+            continue
+        width = max(node.width for node in column)
+        for node in column:
+            node.width = width
+
+
+def _anchor_cross_container_flows(
+    nodes: list[Node], edges: list[Edge], edge_types: frozenset[str]
+) -> None:
+    """Run unranked flows between stacked containers straight up or down.
+
+    Such a flow (a BPMN message flow between pools) is left to draw.io's
+    router, which otherwise picks whichever sides it likes -- often a side
+    edge, running along the sequence flow. Leaving the bottom of the upper
+    shape and entering the top of the lower one keeps it vertical. An anchor
+    the source already set wins.
+    """
+    if not edge_types:
+        return
+    boxes = absolute_node_boxes(nodes)
+    for edge in edges:
+        if edge.type not in edge_types or edge.source_anchor or edge.target_anchor:
+            continue
+        source, target = boxes.get(edge.source_id), boxes.get(edge.target_id)
+        if source is None or target is None:
+            continue
+        if target[1] >= source[1] + source[3]:
+            edge.source_anchor, edge.target_anchor = Anchor(0.5, 1), Anchor(0.5, 0)
+        elif source[1] >= target[1] + target[3]:
+            edge.source_anchor, edge.target_anchor = Anchor(0.5, 0), Anchor(0.5, 1)
 
 
 def _annotate_rotated_label_sizing(

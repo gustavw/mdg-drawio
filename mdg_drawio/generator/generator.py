@@ -420,6 +420,10 @@ def _build_node_cell_attrs(
         full_style = (
             full_style.rstrip(";") + ";" + overrides if full_style else overrides
         )
+    if node.extra.get("child_layout") == "free":
+        # A stacking container laid out freely (a pool without lanes): drop
+        # draw.io's own child layout so it does not re-stack the flow.
+        full_style = _apply_corrections(full_style, {"childLayout": None})
     if isinstance(node.extra.get("dashed"), bool):
         full_style = _apply_corrections(
             full_style, {"dashed": 1 if node.extra["dashed"] else None}

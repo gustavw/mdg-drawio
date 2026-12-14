@@ -10,6 +10,7 @@ from ._core.dsl_engine import DslError, split_pages
 from ._core.registry import (
     LIBRARIES,
     NOTATION_DIR,
+    function_aliases,
     load_registry,
     set_registries,
     shapes_by_function,
@@ -26,6 +27,7 @@ __all__ = [
     "DslError",
     "RuleFinding",
     "check_bpmn_rules",
+    "function_aliases",
     "load_registry",
     "parse",
     "set_registries",

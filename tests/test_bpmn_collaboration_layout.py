@@ -76,3 +76,67 @@ def test_artifacts_on_one_task_float_side_by_side_clear_of_labels(
     # The annotation's text is drawn to the right of its bracket: the data
     # object must start beyond that text, not just beyond the bracket.
     assert order["x"] > note["x"] + note["width"] + 40
+
+
+_LANELESS = """\
+---
+mode: process
+---
+use bpmn2
+
+bpmn2.HorizontalPool(kund, "Customer", variant=2):
+    bpmn2.NoneStart(k_start, "Hungry")
+    bpmn2.Send(order, "Order")
+    bpmn2.End(k_end, "Fed")
+bpmn2.HorizontalPool(rest, "Restaurant", variant=2):
+    bpmn2.MessageStartInterrupting(r_start, "Order received")
+    bpmn2.Manual(cook, "Cook")
+    bpmn2.Manual(plate, "Plate")
+    bpmn2.End(r_end)
+
+bpmn2.SequenceFlow(k_start, order)
+bpmn2.SequenceFlow(order, k_end)
+bpmn2.SequenceFlow(r_start, cook)
+bpmn2.SequenceFlow(cook, plate)
+bpmn2.SequenceFlow(plate, r_end)
+bpmn2.MessageFlow(order, r_start)
+"""
+
+
+@pytest.fixture(scope="module")
+def laneless(tmp_path_factory: pytest.TempPathFactory) -> dict[str, ET.Element]:
+    tmp: Path = tmp_path_factory.mktemp("laneless")
+    source = tmp / "laneless.mdg"
+    source.write_text(_LANELESS, encoding="utf-8")
+    output = tmp / "laneless.drawio"
+    assert convert(source, output, force=True, strict=True) == 0
+    root = ET.parse(output).getroot()
+    return {cell.get("id", ""): cell for cell in root.iter("mxCell")}
+
+
+def test_pool_without_lanes_lays_its_flow_out_beside_the_title_band(
+    laneless: dict[str, ET.Element],
+) -> None:
+    start, cook, plate = (_geo(laneless[i]) for i in ("r_start", "cook", "plate"))
+    # One row, left to right, clear of the 20px band -- not stacked rows.
+    assert start["x"] >= 20
+    assert start["x"] < cook["x"] < plate["x"]
+    assert cook["y"] == plate["y"]
+    # ...and draw.io must not re-stack it on the first edit.
+    assert "childLayout" not in (laneless["rest"].get("style") or "")
+
+
+def test_laneless_pools_fit_their_flow_and_share_one_width(
+    laneless: dict[str, ET.Element],
+) -> None:
+    kund, rest = _geo(laneless["kund"]), _geo(laneless["rest"])
+    assert kund["width"] == rest["width"]
+    assert kund["height"] < 200  # fitted, not the 360px palette size
+
+
+def test_message_flow_runs_vertically_between_stacked_pools(
+    laneless: dict[str, ET.Element],
+) -> None:
+    style = laneless["order-r_start"].get("style") or ""
+    assert "exitX=0.5;exitY=1" in style
+    assert "entryX=0.5;entryY=0" in style

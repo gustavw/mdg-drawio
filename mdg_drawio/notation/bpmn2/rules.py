@@ -171,6 +171,22 @@ def _finding(subject: Node | Edge, message: str) -> RuleFinding:
     return RuleFinding(line=subject.line, subject=subject.id, message=message)
 
 
+def _unknown_shape(subject: Node | Edge) -> RuleFinding | None:
+    """A ``bpmn2.<Function>`` call naming no shape in the library.
+
+    The parser keeps such a call as a plain box (or line) rather than
+    failing, so a misspelt or invented name -- ``MessageStart`` for
+    ``MessageStartInterrupting`` -- would otherwise go unnoticed.
+    """
+    library, _, function = subject.type.partition(".")
+    if library != LIBRARY or function in shapes_by_function(LIBRARY):
+        return None
+    return _finding(subject, (
+        f"{LIBRARY}.{function} is not a shape in the {LIBRARY} library; it is "
+        "drawn as a plain shape"
+    ))
+
+
 # ---------------------------------------------------------------------------
 # Edge rules
 # ---------------------------------------------------------------------------
@@ -445,7 +461,12 @@ def check_bpmn_rules(doc: Document | MultiPageDocument) -> list[RuleFinding]:
     nodes = [node for page in pages for node in page.nodes]
     edges = [edge for page in pages for edge in page.edges]
     model = _Model(nodes)
-    findings: list[RuleFinding] = []
+    subjects: list[Node | Edge] = [*nodes, *edges]
+    findings: list[RuleFinding] = [
+        finding
+        for subject in subjects
+        if (finding := _unknown_shape(subject)) is not None
+    ]
     for node in model.nodes.values():
         findings.extend(_node_rules(model, node))
     for edge in edges:

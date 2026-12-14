@@ -45,8 +45,8 @@ from dataclasses import dataclass, field
 
 from mdg_drawio.contracts import Document, MultiPageDocument, derived_edge_id
 from mdg_drawio.markup import html_to_markdown
+from mdg_drawio.notation import function_aliases, shapes_by_function
 from mdg_drawio.notation import parse as parse_mdg
-from mdg_drawio.notation import shapes_by_function
 
 from .containment import Containment
 from .derive import RESOLVED_ROW_PART, Cell, CellResult, DocumentResult, RawCell
@@ -89,6 +89,28 @@ _CALL_LINE_RE = re.compile(
 )
 
 
+def _canonical_function(ns: str, func: str) -> str:
+    """*func* with a registry ``renamed_from`` alias resolved, as the parser
+    does -- so a line still using a shape's former name matches its shape."""
+    try:
+        return function_aliases(ns).get(func, func)
+    except (KeyError, FileNotFoundError):
+        return func
+
+
+def _canonical_call_line(line: str) -> str:
+    """*line* stripped, with a call's former function name resolved."""
+    match = _CALL_LINE_RE.match(line)
+    if not match or not match.group("ns"):
+        return line.strip()
+    ns, func = match.group("ns"), match.group("func")
+    canonical = _canonical_function(ns, func)
+    stripped = line.strip()
+    if canonical == func:
+        return stripped
+    return stripped.replace(f"{ns}.{func}(", f"{ns}.{canonical}(", 1)
+
+
 def _is_edge_call(ns: str | None, func: str) -> bool:
     """Whether ``ns.func`` names a registered EDGE-kind shape.
 
@@ -106,7 +128,7 @@ def _is_edge_call(ns: str | None, func: str) -> bool:
     if not ns:
         return False
     try:
-        entries = shapes_by_function(ns).get(func)
+        entries = shapes_by_function(ns).get(_canonical_function(ns, func))
     except (KeyError, FileNotFoundError):
         return False
     if not entries:
@@ -740,6 +762,9 @@ def _build_edge_insertion(
     does and does not catch.
     """
     lines: list[str] = []
+    # Compare against existing lines with former function names resolved, so
+    # an edge still written under a shape's old name counts as present.
+    present = {_canonical_call_line(line) for line in existing.clean_lines}
     for edge in new_edges:
         line = _render_edge_declaration(
             cells_by_id[edge.cell_id],
@@ -747,7 +772,7 @@ def _build_edge_insertion(
             edge.source_node_id,
             edge.target_node_id,
         )
-        if line is None or line in existing.clean_lines:
+        if line is None or _canonical_call_line(line) in present:
             continue
         lines.append(line)
     if not lines:
@@ -917,7 +942,8 @@ def _existing_edges(existing: ExistingIndex) -> list[ExistingEdge]:
             if kwarg:
                 variant = int(kwarg.group(1))
                 break
-        ns, function = match.group("ns"), match.group("function")
+        ns = match.group("ns")
+        function = _canonical_function(ns, match.group("function"))
         entry = registry_entry(f"{ns}.{function.lower()}.v{variant}")
         if entry is None or entry.get("kind") != "edge":
             continue
