@@ -53,6 +53,42 @@
         }
       }
     },
+    "semantic_color": {
+      "type": "boolean",
+      "description": "Colour carries meaning in this notation (a C4 Person vs Person_Ext, an ArchiMate layer): a colour edited by hand in draw.io is not kept on regenerate, so it cannot hide a type change made in the .mdg. Default false: colour is decorative and survives regeneration like text alignment."
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+$",
+      "description": "An older library this one is a newer version of (uml25 supersedes uml). Reverse sync prefers the newer one when a shape is ambiguous."
+    },
+    "text_sizing": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Library-wide parameters for text-driven sizing: how much room a shape marked `text_sizing` gets around its label. A parameter left out keeps the layout default.",
+      "properties": {
+        "horizontal_padding": { "type": "number", "minimum": 0 },
+        "vertical_padding": { "type": "number", "minimum": 0 },
+        "font_size": { "type": "number", "exclusiveMinimum": 0 },
+        "title_font_size": { "type": "number", "exclusiveMinimum": 0 },
+        "line_height": { "type": "number", "exclusiveMinimum": 0 },
+        "title_line_height": { "type": "number", "exclusiveMinimum": 0 },
+        "fragment_gap": { "type": "number", "minimum": 0 },
+        "extra_line_count": { "type": "number", "minimum": 0 },
+        "width_cushion": { "type": "number", "exclusiveMinimum": 0 },
+        "max_width": { "type": "number", "exclusiveMinimum": 0 },
+        "leading_extra_text_keys": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Node.extra keys whose text is drawn above the label (e.g. a C4 subtitle)."
+        },
+        "extra_text_keys": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Node.extra keys whose text is drawn below the label. Default: [technology]."
+        }
+      }
+    },
     "row_types": {
       "type": "array",
       "items": { "$ref": "#/$defs/row_type" },
@@ -195,6 +231,45 @@
           "type": "string",
           "enum": ["border"],
           "description": "How this vertex sits in its parent when nested under one. border: on the parent's edge (half outside), like a BPMN boundary event on its activity -- it is kept out of the parent's content layout and placed on the parent's bottom edge afterwards."
+        },
+        "corrections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason"],
+          "description": "Where the raw palette rendering reads wrong, how to draw it instead. Applied to every node of this function; a node's own style still wins.",
+          "properties": {
+            "reason": { "type": "string", "description": "Why the palette rendering is corrected." },
+            "style": {
+              "type": "object",
+              "description": "draw.io style tokens merged onto the palette style (null deletes a token).",
+              "additionalProperties": { "type": ["string", "number", "null"] }
+            },
+            "padding": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Extra inner inset (px) on top of the layout default, e.g. to clear a header.",
+              "properties": {
+                "top": { "type": "number" },
+                "right": { "type": "number" },
+                "bottom": { "type": "number" },
+                "left": { "type": "number" }
+              }
+            }
+          }
+        },
+        "text_sizing": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The shape grows to fit its label (and any extra text the library's `text_sizing` names), with the library-wide parameters. Shapes sharing a `group` are sized together to the largest member, so they stay symmetric.",
+          "properties": {
+            "group": { "type": "string", "description": "Size together with every shape of this group." },
+            "aspect_ratio": { "type": "number", "exclusiveMinimum": 0, "description": "Keep width/height at this ratio (set on every member of the group)." },
+            "height_scale": { "type": "number", "exclusiveMinimum": 0, "description": "Scale the required height by this factor (set on every member of the group)." }
+          }
+        },
+        "ranked": {
+          "type": "boolean",
+          "description": "false: the shape takes no part in the flow's ordering (process layout). A vertex floats beside the node it is connected to, like a BPMN data object or text annotation above its task; an edge connects without ordering its ends, like a BPMN message flow between stacked pools. Default true."
         },
         "containment": {
           "type": "object",

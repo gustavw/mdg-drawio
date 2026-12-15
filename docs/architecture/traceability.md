@@ -11,6 +11,7 @@ Verification traceability is coverage-derived via `make verification`.
 | CLI | CLI main() | `cli.py` |
 | Contracts | Constants | `contracts/constants.py` |
 | Contracts | Models | `contracts/models.py` |
+| Contracts | Style Strings | `contracts/style.py` |
 | Engine | Pre-load | `engine/preload.py` |
 | Engine | XML Validation | `engine/validate.py` |
 | Engine | convert() | `engine/convert.py` |
@@ -19,34 +20,45 @@ Verification traceability is coverage-derived via `make verification`.
 | Engine | notation() | `engine/notation_info.py` |
 | Engine | sync() | `engine/sync.py` |
 | Generator | Overlay | `generator/overlay.py` |
+| Generator | Style Provider | `generator/style_provider.py` |
 | Generator | XML Utils | `generator/xml_utils.py` |
 | Generator | generate() | `generator/generator.py` |
+| Layout Engine | Border Children | `layout/_border.py` |
 | Layout Engine | Config | `layout/config.py` |
 | Layout Engine | Container Layout | `layout/_container_layout.py` |
 | Layout Engine | LayeredLayout | `layout/layered.py` |
+| Layout Engine | Layout Hints | `layout/hints.py` |
 | Layout Engine | PaletteLayout | `layout/palette.py` |
 | Layout Engine | ProcessLayout | `layout/process.py` |
 | Layout Engine | SequenceLayout | `layout/sequence.py` |
+| Layout Engine | Sibling Ranking | `layout/_ranking.py` |
 | Layout Engine | Size Resolver | `layout/size_resolver.py` |
+| Layout Engine | Stack Rows | `layout/_stack.py` |
+| Layout Engine | Text Metrics | `layout/_text_metrics.py` |
 | Layout Engine | Types & BaseLayout | `layout/_types.py`<br>`layout/layout.py` |
 | Markup Conversion | HTML to Markdown | `markup/_to_markdown.py` |
 | Markup Conversion | Inline Conversion | `markup/_inline.py` |
 | Markup Conversion | Markdown to HTML | `markup/_to_html.py` |
 | Notation | BPMN Rules | `notation/bpmn2/rules.py` |
 | Notation | DSL Engine (_core) | `notation/_core/dsl_engine.py` |
+| Notation | DSL Syntax | `notation/_core/_syntax.py` |
 | Notation | Normalize | `notation/_core/normalize.py` |
 | Notation | Palette | `notation/_core/palette.py` |
 | Notation | Registry | `notation/_core/registry.py` |
+| Notation | Registry Calls | `notation/_core/_registry_calls.py` |
+| Notation | Source Preprocessing | `notation/_core/_preprocess.py` |
 | Notation | Styles | `notation/_core/styles.py` |
 | Reverse Derivation & Merge | Containment Resolution | `reverse/containment.py` |
 | Reverse Derivation & Merge | Derive CLI | `reverse/derive_cli.py` |
 | Reverse Derivation & Merge | Document-Level Ranking | `reverse/derive.py` |
 | Reverse Derivation & Merge | Fixture Synthesis | `reverse/fixtures.py` |
+| Reverse Derivation & Merge | MDG Text Editing | `reverse/mdg_text.py` |
 | Reverse Derivation & Merge | Merge CLI | `reverse/merge_cli.py` |
 | Reverse Derivation & Merge | Merge Planning | `reverse/merge.py` |
 | Reverse Derivation & Merge | Semantic Naming | `reverse/naming.py` |
 | Reverse Derivation & Merge | Style Index | `reverse/style_index.py` |
 | Reverse Derivation & Merge | Sync CLI | `reverse/sync_cli.py` |
+| Reverse Derivation & Merge | Sync Planning | `reverse/sync.py` |
 | Reverse Derivation & Merge | Weighted Style Match | `reverse/scoring.py` |
 
 ## Architecture decisions

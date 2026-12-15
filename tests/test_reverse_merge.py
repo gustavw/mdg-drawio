@@ -25,8 +25,9 @@ import pytest
 
 from mdg_drawio.contracts import Document
 from mdg_drawio.notation import parse as parse_mdg
+from mdg_drawio.notation import strip_inline_comment
 from mdg_drawio.reverse import fixtures as fx
-from mdg_drawio.reverse import merge
+from mdg_drawio.reverse import mdg_text, merge
 from mdg_drawio.reverse.containment import Containment, resolve_containment
 from mdg_drawio.reverse.derive import (
     Candidate,
@@ -38,7 +39,8 @@ from mdg_drawio.reverse.derive import (
     load_cells,
     parent_map,
 )
-from mdg_drawio.reverse.merge import ExistingIndex, Insertion, MergePlan
+from mdg_drawio.reverse.mdg_text import ExistingIndex
+from mdg_drawio.reverse.merge import Insertion, MergePlan
 from mdg_drawio.reverse.merge_cli import main as merge_main
 from mdg_drawio.reverse.naming import assign_semantic_ids, reserved_counters
 from mdg_drawio.reverse.style_index import StyleIndex
@@ -55,14 +57,14 @@ def test_index_existing_finds_node_ids_and_indent() -> None:
         'c4.System_Boundary(sys1, "X"):\n'
         '    c4.Container(web1, "Y")\n'
     )
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     assert existing.node_line == {"sys1": 0, "web1": 1}
     assert existing.node_indent == {"sys1": "", "web1": "    "}
 
 
 def test_index_existing_keeps_first_on_duplicate_id() -> None:
     text = 'c4.Person(dup, "A")\nc4.Person(dup, "B")\n'
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     assert existing.node_line == {"dup": 0}
 
 
@@ -72,7 +74,7 @@ def test_index_existing_does_not_treat_an_edges_line_as_a_vertex_declaration() -
     represented" forever, keyed off the edge line's own first argument --
     sync could then never re-derive and restore the missing vertex."""
     text = 'erd.ZeroToManyMandOne(orphan, e02, "omfattar")\nerd.EntityRect(e02, "B")\n'
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     assert "orphan" not in existing.node_ids()
     assert "e02" in existing.node_ids()
 
@@ -81,29 +83,29 @@ def test_index_existing_is_lenient_for_an_unregistered_namespace() -> None:
     """No registry to check against (an unknown/foreign namespace) -- keeps
     the existing, lenient generic-node treatment rather than erroring."""
     text = 'foreignlib.Whatever(x1, "A")\n'
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     assert "x1" in existing.node_ids()
 
 
 def test_is_edge_call_true_for_a_registered_edge_false_for_a_vertex() -> None:
-    assert merge._is_edge_call("erd", "ZeroToManyMandOne") is True
-    assert merge._is_edge_call("erd", "EntityRect") is False
-    assert merge._is_edge_call(None, "EntityRect") is False
-    assert merge._is_edge_call("erd", "NotARealFunction") is False
+    assert mdg_text._is_edge_call("erd", "ZeroToManyMandOne") is True
+    assert mdg_text._is_edge_call("erd", "EntityRect") is False
+    assert mdg_text._is_edge_call(None, "EntityRect") is False
+    assert mdg_text._is_edge_call("erd", "NotARealFunction") is False
 
 
 def test_first_arg_token_bare_and_quoted() -> None:
-    assert merge._first_arg_token('sys1, "label"') == "sys1"
-    assert merge._first_arg_token('"550e8400-e29b", "label"') == "550e8400-e29b"
+    assert mdg_text._first_arg_token('sys1, "label"') == "sys1"
+    assert mdg_text._first_arg_token('"550e8400-e29b", "label"') == "550e8400-e29b"
 
 
 def test_first_arg_token_respects_quoting_around_commas() -> None:
     # A comma inside the (quoted) label must not be mistaken for the arg split.
-    assert merge._first_arg_token('n1, "a, b, c"') == "n1"
+    assert mdg_text._first_arg_token('n1, "a, b, c"') == "n1"
 
 
 def test_first_arg_token_single_arg_no_comma() -> None:
-    assert merge._first_arg_token("solo") == "solo"
+    assert mdg_text._first_arg_token("solo") == "solo"
 
 
 def test_child_insertion_mirrors_existing_sibling_indent() -> None:
@@ -111,7 +113,7 @@ def test_child_insertion_mirrors_existing_sibling_indent() -> None:
         "box(b1):\n"
         "        leaf(c1)\n"  # unusually 8-space indented, hand-authored
     )
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     line, indent = merge._child_insertion(existing, "b1")
     assert line == 2
     assert indent == "        "
@@ -119,50 +121,50 @@ def test_child_insertion_mirrors_existing_sibling_indent() -> None:
 
 def test_child_insertion_falls_back_to_container_indent_plus_step_when_empty() -> None:
     text = "box(b1):\n"
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     line, indent = merge._child_insertion(existing, "b1")
     assert line == 1
-    assert indent == merge.INDENT_STEP
+    assert indent == mdg_text.INDENT_STEP
 
 
 def test_child_insertion_skips_blank_lines_within_the_block() -> None:
     text = "box(b1):\n    leaf(c1)\n\n    leaf(c2)\nafter(x)\n"
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     line, _ = merge._child_insertion(existing, "b1")
     assert line == 4  # right before "after(x)", past the blank line
 
 
 def test_needs_colon_true_for_a_childless_container() -> None:
-    existing = merge.index_existing("box(b1)\n")
-    assert merge._needs_colon(existing, "b1") is True
+    existing = mdg_text.index_existing("box(b1)\n")
+    assert mdg_text.needs_colon(existing, "b1") is True
 
 
 def test_needs_colon_false_when_container_already_has_children() -> None:
-    existing = merge.index_existing("box(b1):\n    leaf(c1)\n")
-    assert merge._needs_colon(existing, "b1") is False
+    existing = mdg_text.index_existing("box(b1):\n    leaf(c1)\n")
+    assert mdg_text.needs_colon(existing, "b1") is False
 
 
 def test_needs_colon_false_when_line_already_ends_in_colon() -> None:
-    existing = merge.index_existing("box(b1):\n")
-    assert merge._needs_colon(existing, "b1") is False
+    existing = mdg_text.index_existing("box(b1):\n")
+    assert mdg_text.needs_colon(existing, "b1") is False
 
 
 def test_render_merge_splices_and_fixes_colon() -> None:
-    existing = merge.index_existing("box(b1)\n")
+    existing = mdg_text.index_existing("box(b1)\n")
     plan = MergePlan([Insertion(1, "    leaf(c1)", colon_fix_line=0)], [], 0, 1, {})
     out = merge.render_merge(existing, plan)
     assert out == "box(b1):\n    leaf(c1)\n"
 
 
 def test_render_merge_top_level_append_adds_blank_line_separator() -> None:
-    existing = merge.index_existing('box(b1, "X")\n')
+    existing = mdg_text.index_existing('box(b1, "X")\n')
     plan = MergePlan([Insertion(1, 'box(b2, "Y")', top_level=True)], [], 0, 1, {})
     out = merge.render_merge(existing, plan)
     assert out == 'box(b1, "X")\n\nbox(b2, "Y")\n'
 
 
 def test_render_merge_top_level_append_no_extra_blank_after_blank_line() -> None:
-    existing = merge.index_existing("box(b1)\n\n")
+    existing = mdg_text.index_existing("box(b1)\n\n")
     plan = MergePlan([Insertion(2, "box(b2)", top_level=True)], [], 0, 1, {})
     out = merge.render_merge(existing, plan)
     assert out.count("\n\n") == 1  # no doubled-up blank line
@@ -190,50 +192,50 @@ def test_index_existing_sees_a_declaration_with_a_trailing_comment() -> None:
         'c4.System_Boundary(sys1, "X"):\n'
         '    c4.Container(web1, "Y")  # legacy, keep as-is\n'
     )
-    existing = merge.index_existing(text)
+    existing = mdg_text.index_existing(text)
     assert existing.node_line == {"sys1": 0, "web1": 1}
 
 
 def test_strip_inline_comment_respects_quoted_hashes() -> None:
-    assert merge._strip_inline_comment('c4.Person(p1, "a # not a comment")') == (
+    assert strip_inline_comment('c4.Person(p1, "a # not a comment")') == (
         'c4.Person(p1, "a # not a comment")'
     )
-    assert merge._strip_inline_comment("box(b1)  # real comment") == "box(b1)"
+    assert strip_inline_comment("box(b1)  # real comment") == "box(b1)"
 
 
 def test_add_colon_preserves_a_trailing_comment() -> None:
-    assert merge._add_colon("box(b1)  # note") == "box(b1): # note"
-    assert merge._add_colon("box(b1)") == "box(b1):"
+    assert mdg_text.add_colon("box(b1)  # note") == "box(b1): # note"
+    assert mdg_text.add_colon("box(b1)") == "box(b1):"
 
 
 def test_needs_colon_true_despite_indented_content_when_line_lacks_colon() -> None:
     """Regression: indentation alone is not evidence of real children -- only
     a trailing ':' is. A container missing its colon (a typo, or a stray
     indented comment) must still be flagged as needing one."""
-    existing = merge.index_existing(
+    existing = mdg_text.index_existing(
         'c4.System_Boundary(sys1, "X")\n    c4.Container(web1, "Y")\n'
     )
-    assert merge._needs_colon(existing, "sys1") is True
+    assert mdg_text.needs_colon(existing, "sys1") is True
 
-    existing2 = merge.index_existing(
+    existing2 = mdg_text.index_existing(
         'c4.System_Boundary(sys1, "X")\n    # TODO: add containers here\n'
     )
-    assert merge._needs_colon(existing2, "sys1") is True
+    assert mdg_text.needs_colon(existing2, "sys1") is True
 
 
 def test_child_insertion_ignores_orphaned_indentation_without_a_colon() -> None:
-    existing = merge.index_existing(
+    existing = mdg_text.index_existing(
         'c4.System_Boundary(sys1, "X")\n    c4.Container(web1, "Y")\n'
     )
     line, indent = merge._child_insertion(existing, "sys1")
     assert line == 1  # immediately after sys1's own line, not after web1
-    assert indent == merge.INDENT_STEP
+    assert indent == mdg_text.INDENT_STEP
 
 
 def test_escape_dsl_string_handles_quotes_backslashes_and_newlines() -> None:
-    assert merge._escape_dsl_string('Bad", "Extra') == 'Bad\\", \\"Extra'
-    assert merge._escape_dsl_string(r"C:\Users\bob") == r"C:\\Users\\bob"
-    assert merge._escape_dsl_string("line1\nline2") == "line1\\nline2"
+    assert mdg_text.escape_dsl_string('Bad", "Extra') == 'Bad\\", \\"Extra'
+    assert mdg_text.escape_dsl_string(r"C:\Users\bob") == r"C:\\Users\\bob"
+    assert mdg_text.escape_dsl_string("line1\nline2") == "line1\\nline2"
 
 
 def test_render_merge_orders_same_line_ties_by_anchor_depth() -> None:
@@ -241,7 +243,7 @@ def test_render_merge_orders_same_line_ties_by_anchor_depth() -> None:
     line must be spliced deepest-first, so the deeper block lands
     immediately after its own declaration rather than after the shallower
     anchor's appended content."""
-    existing = merge.index_existing(
+    existing = mdg_text.index_existing(
         'c4.System_Boundary(sysA, "A"):\n'
         '    c4.System_Boundary(sysB, "B"):\n'
     )
@@ -376,21 +378,21 @@ def test_label_for_converts_a_div_wrapped_html_value_instead_of_dropping_it() ->
         tokens={},
     )
     assert (
-        merge._label_for(cell)
+        merge.label_for(cell)
         == "Missar vi något här emellan??\n(spelregler/affärskrav)"
     )
 
 
 def test_label_for_leaves_plain_text_with_no_angle_bracket_untouched() -> None:
     cell = Cell(cell_id="n1", style="", value="Plain label", tokens={})
-    assert merge._label_for(cell) == "Plain label"
+    assert merge.label_for(cell) == "Plain label"
 
 
 def test_render_declaration_emits_the_converted_multiline_label(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        merge, "_shape_meta", lambda _shape_id: ("erd", "EntityRect", 1)
+        merge, "shape_meta", lambda _shape_id: ("erd", "EntityRect", 1)
     )
     cell = Cell(
         cell_id="n1",
@@ -408,7 +410,7 @@ def test_render_declaration_emits_the_converted_multiline_label(
 def test_render_edge_uses_c4_description_as_label(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(merge, "_shape_meta", lambda _shape_id: ("c4", "Rel", 1))
+    monkeypatch.setattr(merge, "shape_meta", lambda _shape_id: ("c4", "Rel", 1))
     cell = Cell(
         cell_id="edge1",
         style="edgeStyle=orthogonalEdgeStyle;",
@@ -417,7 +419,7 @@ def test_render_edge_uses_c4_description_as_label(
         object_attrs={"c4Description": "Calls API"},
     )
 
-    assert merge._render_edge_declaration(cell, "c4.rel.v1", "a", "b") == (
+    assert merge.render_edge_declaration(cell, "c4.rel.v1", "a", "b") == (
         'c4.Rel(a, b, "Calls API")'
     )
 
@@ -425,7 +427,7 @@ def test_render_edge_uses_c4_description_as_label(
 def test_render_edge_preserves_a_manual_visibility_override(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(merge, "_shape_meta", lambda _shape_id: ("c4", "Rel", 1))
+    monkeypatch.setattr(merge, "shape_meta", lambda _shape_id: ("c4", "Rel", 1))
     cell = Cell(
         cell_id="edge1",
         style="edgeStyle=orthogonalEdgeStyle;",
@@ -435,7 +437,7 @@ def test_render_edge_preserves_a_manual_visibility_override(
         actual_visible=False,
     )
 
-    assert merge._render_edge_declaration(cell, "c4.rel.v1", "a", "b") == (
+    assert merge.render_edge_declaration(cell, "c4.rel.v1", "a", "b") == (
         'c4.Rel(a, b, "calls", visible=False)'
     )
 
@@ -482,7 +484,7 @@ def test_build_forest_nests_a_new_cell_under_a_new_container() -> None:
 def _run_pipeline(
     existing_text: str, drawio_doc: str
 ) -> tuple[ExistingIndex, MergePlan, str]:
-    existing = merge.index_existing(existing_text)
+    existing = mdg_text.index_existing(existing_text)
     cells = load_cells(drawio_doc)
     result = derive(cells, INDEX)
     reserved = reserved_counters(existing.node_ids())
@@ -907,3 +909,13 @@ def test_merge_cli_returns_error_when_no_style_data(
     rc = merge_main([str(mdg_path), str(drawio_path)])
     assert rc == 2
     assert "make build-data" in capsys.readouterr().err
+
+
+def test_split_top_level_args_honours_an_escaped_quote() -> None:
+    # An escaped quote does not end the string, as in the parser -- the
+    # comma after it is still inside the label.
+    assert mdg_text.split_top_level_args(r'n1, "say \"hi, there\"", x') == [
+        "n1",
+        r'"say \"hi, there\""',
+        "x",
+    ]

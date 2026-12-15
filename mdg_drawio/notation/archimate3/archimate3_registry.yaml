@@ -27,6 +27,7 @@ grammar:
   - 'Any element may nest child elements (contains: ''*'', freeform layout), matching ArchiMate''s nesting
     convention for depicting structural relationships/decomposition -- except Junction and OrJunction,
     which are connector notation, not containers.'
+semantic_color: true
 shapes:
 - id: archimate3.genericactivestructure.v1
   menu_index: 1

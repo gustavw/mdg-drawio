@@ -12,6 +12,8 @@ uml.Package(contracts, "Contracts"):
         uml.Class(contracts_constants, "constants")
     uml.Package(models_contract_co, "Models"):
         uml.Class(contracts_models, "models")
+    uml.Package(style_contract_co, "Style Strings"):
+        uml.Class(contracts_style, "style")
 uml.Package(engine, "Engine"):
     uml.Package(engine_convert_co, "convert()"):
         uml.Class(engine_convert, "convert")
@@ -32,23 +34,35 @@ uml.Package(generator, "Generator"):
         uml.Class(generator_generator, "generator")
     uml.Package(overlay_co, "Overlay"):
         uml.Class(generator_overlay, "overlay")
+    uml.Package(style_provider_co, "Style Provider"):
+        uml.Class(generator_style_provider, "style_provider")
     uml.Package(xml_utils_co, "XML Utils"):
         uml.Class(generator_xml_utils, "xml_utils")
 uml.Package(layout, "Layout Engine"):
+    uml.Package(border_co, "Border Children"):
+        uml.Class(layout__border, "_border")
     uml.Package(config_co, "Config"):
         uml.Class(layout_config, "config")
     uml.Package(container_co, "Container Layout"):
         uml.Class(layout__container_layout, "_container_layout")
+    uml.Package(hints_co, "Layout Hints"):
+        uml.Class(layout_hints, "hints")
     uml.Package(layered_co, "LayeredLayout"):
         uml.Class(layout_layered, "layered")
     uml.Package(palettelayout_co, "PaletteLayout"):
         uml.Class(layout_palette, "palette")
     uml.Package(process_co, "ProcessLayout"):
         uml.Class(layout_process, "process")
+    uml.Package(ranking_co, "Sibling Ranking"):
+        uml.Class(layout__ranking, "_ranking")
     uml.Package(sequence_co, "SequenceLayout"):
         uml.Class(layout_sequence, "sequence")
     uml.Package(size_resolver_co, "Size Resolver"):
         uml.Class(layout_size_resolver, "size_resolver")
+    uml.Package(stack_co, "Stack Rows"):
+        uml.Class(layout__stack, "_stack")
+    uml.Package(text_metrics_co, "Text Metrics"):
+        uml.Class(layout__text_metrics, "_text_metrics")
     uml.Package(types_co, "Types & BaseLayout"):
         uml.Class(layout__types, "_types")
         uml.Class(layout_layout, "layout")
@@ -68,10 +82,16 @@ uml.Package(notation, "Notation"):
         uml.Class(notation__core_normalize, "normalize")
     uml.Package(palette_co, "Palette"):
         uml.Class(notation__core_palette, "palette")
+    uml.Package(preprocess_co, "Source Preprocessing"):
+        uml.Class(notation__core__preprocess, "_preprocess")
+    uml.Package(registry_calls_co, "Registry Calls"):
+        uml.Class(notation__core__registry_calls, "_registry_calls")
     uml.Package(registry_co, "Registry"):
         uml.Class(notation__core_registry, "registry")
     uml.Package(styles_co, "Styles"):
         uml.Class(notation__core_styles, "styles")
+    uml.Package(syntax_co, "DSL Syntax"):
+        uml.Class(notation__core__syntax, "_syntax")
 uml.Package(reverse, "Reverse Derivation & Merge"):
     uml.Package(reverse_containment_co, "Containment Resolution"):
         uml.Class(reverse_containment, "containment")
@@ -81,6 +101,8 @@ uml.Package(reverse, "Reverse Derivation & Merge"):
         uml.Class(reverse_derive, "derive")
     uml.Package(reverse_fixtures_co, "Fixture Synthesis"):
         uml.Class(reverse_fixtures, "fixtures")
+    uml.Package(reverse_mdg_text_co, "MDG Text Editing"):
+        uml.Class(reverse_mdg_text, "mdg_text")
     uml.Package(reverse_merge_cli_co, "Merge CLI"):
         uml.Class(reverse_merge_cli, "merge_cli")
     uml.Package(reverse_merge_co, "Merge Planning"):
@@ -93,6 +115,8 @@ uml.Package(reverse, "Reverse Derivation & Merge"):
         uml.Class(reverse_style_index, "style_index")
     uml.Package(reverse_sync_cli_co, "Sync CLI"):
         uml.Class(reverse_sync_cli, "sync_cli")
+    uml.Package(reverse_sync_co, "Sync Planning"):
+        uml.Class(reverse_sync, "sync")
 uml.Package(cli_co, "CLI main()"):
     uml.Class(cli, "cli")
 
@@ -110,14 +134,30 @@ uml.Dependency(engine_notation_info, notation)
 uml.Dependency(engine_preload, notation)
 uml.Dependency(engine_sync, reverse)
 uml.Dependency(generator_generator, contracts)
+uml.Dependency(generator_generator, generator_style_provider)
 uml.Dependency(generator_generator, generator_xml_utils)
 uml.Dependency(generator_overlay, contracts)
+uml.Dependency(generator_style_provider, contracts)
+uml.Dependency(layout__border, layout__container_layout)
+uml.Dependency(layout__border, layout__types)
+uml.Dependency(layout__container_layout, layout__ranking)
+uml.Dependency(layout__container_layout, layout__stack)
 uml.Dependency(layout__container_layout, layout__types)
+uml.Dependency(layout__ranking, layout__types)
+uml.Dependency(layout__stack, layout__text_metrics)
+uml.Dependency(layout__stack, layout__types)
 uml.Dependency(layout__types, contracts)
 uml.Dependency(layout__types, layout_config)
 uml.Dependency(layout_config, contracts)
+uml.Dependency(layout_hints, contracts)
+uml.Dependency(layout_hints, layout__container_layout)
+uml.Dependency(layout_hints, layout__text_metrics)
+uml.Dependency(layout_hints, layout__types)
+uml.Dependency(layout_hints, layout_config)
+uml.Dependency(layout_hints, layout_layered)
 uml.Dependency(layout_layered, contracts)
 uml.Dependency(layout_layered, layout__container_layout)
+uml.Dependency(layout_layered, layout__ranking)
 uml.Dependency(layout_layered, layout__types)
 uml.Dependency(layout_layered, layout_config)
 uml.Dependency(layout_layout, layout__types)
@@ -132,12 +172,19 @@ uml.Dependency(layout_sequence, contracts)
 uml.Dependency(layout_sequence, layout__types)
 uml.Dependency(layout_sequence, layout_config)
 uml.Dependency(layout_size_resolver, contracts)
-uml.Dependency(layout_size_resolver, layout__container_layout)
+uml.Dependency(layout_size_resolver, layout__text_metrics)
 uml.Dependency(layout_size_resolver, layout__types)
 uml.Dependency(layout_size_resolver, layout_config)
 uml.Dependency(markup__to_html, markup__inline)
 uml.Dependency(markup__to_markdown, markup__inline)
+uml.Dependency(notation__core__preprocess, contracts)
+uml.Dependency(notation__core__preprocess, notation__core__syntax)
+uml.Dependency(notation__core__registry_calls, contracts)
+uml.Dependency(notation__core__registry_calls, notation__core__syntax)
+uml.Dependency(notation__core__registry_calls, notation__core_registry)
 uml.Dependency(notation__core_dsl_engine, contracts)
+uml.Dependency(notation__core_dsl_engine, notation__core__registry_calls)
+uml.Dependency(notation__core_dsl_engine, notation__core__syntax)
 uml.Dependency(notation__core_dsl_engine, notation__core_registry)
 uml.Dependency(notation__core_registry, contracts)
 uml.Dependency(notation_bpmn2_rules, contracts)
@@ -152,24 +199,38 @@ uml.Dependency(reverse_derive_cli, reverse_containment)
 uml.Dependency(reverse_derive_cli, reverse_derive)
 uml.Dependency(reverse_derive_cli, reverse_naming)
 uml.Dependency(reverse_derive_cli, reverse_style_index)
+uml.Dependency(reverse_fixtures, contracts)
 uml.Dependency(reverse_fixtures, reverse_derive)
 uml.Dependency(reverse_fixtures, reverse_style_index)
-uml.Dependency(reverse_merge, contracts)
+uml.Dependency(reverse_mdg_text, contracts)
+uml.Dependency(reverse_mdg_text, notation)
 uml.Dependency(reverse_merge, markup)
 uml.Dependency(reverse_merge, notation)
 uml.Dependency(reverse_merge, reverse_containment)
 uml.Dependency(reverse_merge, reverse_derive)
+uml.Dependency(reverse_merge, reverse_mdg_text)
 uml.Dependency(reverse_merge, reverse_style_index)
 uml.Dependency(reverse_merge_cli, reverse_containment)
 uml.Dependency(reverse_merge_cli, reverse_derive)
+uml.Dependency(reverse_merge_cli, reverse_mdg_text)
 uml.Dependency(reverse_merge_cli, reverse_merge)
 uml.Dependency(reverse_merge_cli, reverse_naming)
 uml.Dependency(reverse_merge_cli, reverse_style_index)
 uml.Dependency(reverse_naming, reverse_derive)
+uml.Dependency(reverse_scoring, contracts)
 uml.Dependency(reverse_style_index, notation)
 uml.Dependency(reverse_style_index, reverse_scoring)
+uml.Dependency(reverse_sync, contracts)
+uml.Dependency(reverse_sync, notation)
+uml.Dependency(reverse_sync, reverse_containment)
+uml.Dependency(reverse_sync, reverse_derive)
+uml.Dependency(reverse_sync, reverse_mdg_text)
+uml.Dependency(reverse_sync, reverse_merge)
+uml.Dependency(reverse_sync, reverse_style_index)
 uml.Dependency(reverse_sync_cli, reverse_containment)
 uml.Dependency(reverse_sync_cli, reverse_derive)
+uml.Dependency(reverse_sync_cli, reverse_mdg_text)
 uml.Dependency(reverse_sync_cli, reverse_merge)
 uml.Dependency(reverse_sync_cli, reverse_naming)
 uml.Dependency(reverse_sync_cli, reverse_style_index)
+uml.Dependency(reverse_sync_cli, reverse_sync)

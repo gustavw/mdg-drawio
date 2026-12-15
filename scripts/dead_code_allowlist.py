@@ -40,21 +40,21 @@ from __future__ import annotations
 ALLOWLIST: dict[str, str] = {
     # --- typing.Protocol contracts: structural types, never called directly.
     # The concrete implementation (PaletteStyleProvider) is what runs.
-    "mdg_drawio.generator.generator:StyleProvider":
+    "mdg_drawio.generator.style_provider:StyleProvider":
         "typing.Protocol; concrete impl is PaletteStyleProvider",
-    "mdg_drawio.generator.generator:StyleProvider.resolve_style":
+    "mdg_drawio.generator.style_provider:StyleProvider.resolve_style":
         "typing.Protocol method; concrete impl runs",
-    "mdg_drawio.generator.generator:StyleProvider.resolve_edge_style":
+    "mdg_drawio.generator.style_provider:StyleProvider.resolve_edge_style":
         "typing.Protocol method; concrete impl runs",
-    "mdg_drawio.generator.generator:StyleProvider.label_template":
+    "mdg_drawio.generator.style_provider:StyleProvider.label_template":
         "typing.Protocol method; concrete impl runs",
-    "mdg_drawio.generator.generator:StyleProvider.style_corrections":
+    "mdg_drawio.generator.style_provider:StyleProvider.style_corrections":
         "typing.Protocol method; concrete impl runs",
-    "mdg_drawio.generator.generator:StyleProvider.type_padding":
+    "mdg_drawio.generator.style_provider:StyleProvider.type_padding":
         "typing.Protocol method; concrete impl runs",
-    "mdg_drawio.generator.generator:StyleProvider.row_type_entry":
+    "mdg_drawio.generator.style_provider:StyleProvider.row_type_entry":
         "typing.Protocol method; concrete impl runs",
-    "mdg_drawio.generator.generator:StyleProvider.edge_label_templates":
+    "mdg_drawio.generator.style_provider:StyleProvider.edge_label_templates":
         "typing.Protocol method; concrete impl runs",
     "mdg_drawio.layout._types:SizeResolver":
         "typing.Protocol; concrete resolver is injected",
@@ -80,10 +80,13 @@ ALLOWLIST: dict[str, str] = {
     # --- public registry/layout API, exercised outside a traced CLI action.
     "mdg_drawio.layout:modes":
         "public registry API; called while permutations are built, before tracing",
+    "mdg_drawio.generator.generator:generate":
+        "public single-page API (tests, library use); convert assembles "
+        "pages with generate_element",
+    "mdg_drawio.notation._core.registry:reset_registries":
+        "test hook: forget pre-loaded registries and their derived caches",
     "mdg_drawio.layout:register_layout":
         "self-registration runs at import, before tracing starts",
-    "mdg_drawio.notation._core.registry:registry_path":
-        "file-fallback for standalone parse(); convert injects preloaded registries",
     # --- notation build-data pipeline (scripts/build_notation_styles.py and
     #     scripts/migrate_registry_v2.py), not the convert path.
     "mdg_drawio.notation._core.normalize:normalize_style":
@@ -98,11 +101,6 @@ ALLOWLIST: dict[str, str] = {
         "build-data palette pipeline only",
     "mdg_drawio.notation._core.palette:top_level":
         "build-data palette pipeline only",
-    # --- inert callback: c4 passes ``diagram_title_call=""`` to
-    #     parse_block_source, so this handler can never fire (no DSL call has an
-    #     empty name). Scaffolding for a DiagramTitle statement not yet wired.
-    "mdg_drawio.notation.c4:_parse_diagram_title":
-        "wired as a callback but diagram_title_call='' disables it",
     # --- reverse-derivation test fixtures: synthesize .drawio XML for
     #     tests/test_reverse_*.py only, never called from production code
     #     (merge/derive/containment/naming/scoring/style_index). This sweep's
@@ -196,9 +194,9 @@ ALLOWLIST: dict[str, str] = {
         "dataclass; self-inspection blind spot + merge sweep always diffs zero-delta",
     "mdg_drawio.reverse.merge:NewEdge":
         "dataclass; self-inspection blind spot + merge sweep always diffs zero-delta",
-    "mdg_drawio.reverse.merge:CurrentEdge":
+    "mdg_drawio.reverse.sync:CurrentEdge":
         "dataclass; self-inspection blind spot + sync sweep always diffs zero-delta",
-    "mdg_drawio.reverse.merge:ExistingEdge":
+    "mdg_drawio.reverse.sync:ExistingEdge":
         "dataclass; self-inspection blind spot + sync sweep always diffs zero-delta",
     # --- same self-inspection blind spot: Weights is only ever built once, as
     #     the DEFAULT_WEIGHTS module constant (scoring.py), which runs at

@@ -43,7 +43,7 @@ from pathlib import Path
 from types import ModuleType
 
 from mdg_drawio.contracts import Document, MultiPageDocument, Node
-from mdg_drawio.notation import DslError, parse
+from mdg_drawio.notation import DslError, parse, strip_inline_comment
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PKG_DIR = REPO_ROOT / "mdg_drawio"
@@ -65,7 +65,14 @@ MODULE_TO_LABEL: dict[str, str] = {
     "engine/validate.py": "XML Validation",
     "contracts/models.py": "Models",
     "contracts/constants.py": "Constants",
+    "contracts/style.py": "Style Strings",
+    "layout/hints.py": "Layout Hints",
+    "layout/_ranking.py": "Sibling Ranking",
+    "layout/_stack.py": "Stack Rows",
+    "layout/_border.py": "Border Children",
+    "layout/_text_metrics.py": "Text Metrics",
     "generator/generator.py": "generate()",
+    "generator/style_provider.py": "Style Provider",
     "generator/overlay.py": "Overlay",
     "generator/xml_utils.py": "XML Utils",
     "layout/_types.py": "Types & BaseLayout",
@@ -77,6 +84,9 @@ MODULE_TO_LABEL: dict[str, str] = {
     "layout/sequence.py": "SequenceLayout",
     "layout/palette.py": "PaletteLayout",
     "notation/_core/dsl_engine.py": "DSL Engine",
+    "notation/_core/_syntax.py": "DSL Syntax",
+    "notation/_core/_preprocess.py": "Source Preprocessing",
+    "notation/_core/_registry_calls.py": "Registry Calls",
     "notation/_core/registry.py": "Registry",
     "notation/_core/styles.py": "Styles",
     "notation/_core/normalize.py": "Normalize",
@@ -88,6 +98,8 @@ MODULE_TO_LABEL: dict[str, str] = {
     "reverse/derive_cli.py": "Derive CLI",
     "reverse/fixtures.py": "Fixture Synthesis",
     "reverse/merge.py": "Merge Planning",
+    "reverse/mdg_text.py": "MDG Text Editing",
+    "reverse/sync.py": "Sync Planning",
     "reverse/merge_cli.py": "Merge CLI",
     "reverse/naming.py": "Semantic Naming",
     "reverse/scoring.py": "Weighted Style Match",
@@ -114,7 +126,6 @@ SKIP_FILES: set[str] = {
     "__init__.py",
     "__main__.py",
     "layout/layout.py",  # re-export shim for _types
-    "generator/style_overrides.yaml",  # generation-time style config (not a module)
     "reverse/__main__.py",  # POC standalone `derive` CLI entry point, not modeled
 }
 
@@ -161,10 +172,29 @@ EXPECTED_RELATION_COUNTS: dict[str, int] = {
     # reverse_derive_co -> contracts_co_boundary.
     # +2: the BPMN Rules component (notation/bpmn2/rules.py) reads the
     # registry and uses contracts.
-    "Component": 84,
+    # +2: reverse/scoring.py and reverse/fixtures.py tokenise styles with
+    # the shared contracts style helpers.
+    # +1: layout/hints.py (moved out of engine/convert.py) uses contracts.
+    # +2: generator/style_provider.py (split out of generator.py) uses
+    # contracts and is used by generate().
+    # +4: dsl_engine's split: _preprocess -> contracts, _registry_calls ->
+    # contracts and registry, dsl_engine -> _syntax.
+    # +12: merge.py's split into mdg_text and sync: their own relations,
+    # and the CLIs and merge now reaching them.
+    "Component": 105,
     # +1: the same import on the Code page.
     # +2: notation_bpmn2_rules -> contracts / notation__core_registry.
-    "Code": 77,
+    # +2: reverse_scoring / reverse_fixtures -> contracts.
+    # +5: layout_hints -> contracts, _container_layout, _types, config,
+    # layered.
+    # +2: generator_style_provider -> contracts; generator_generator ->
+    # generator_style_provider.
+    # +9: _container_layout's split (ranking, stack, border, text metrics):
+    # their own imports of _types/_text_metrics/_container_layout plus the
+    # importers now pointing at them.
+    # +7: dsl_engine's split into _syntax, _preprocess, _registry_calls.
+    # +12: merge.py's split into mdg_text, merge and sync.
+    "Code": 114,
 }
 
 CONTEXT_RELATION_TYPES: set[str] = {
@@ -420,29 +450,9 @@ class SourceCall:
     line: int
 
 
-def _strip_inline_comment(line: str) -> str:
-    in_quote: str | None = None
-    i = 0
-    while i < len(line):
-        ch = line[i]
-        if in_quote:
-            if ch == "\\" and in_quote != "'":
-                i += 2
-                continue
-            if ch == in_quote:
-                in_quote = None
-        else:
-            if ch in ('"', "'"):
-                in_quote = ch
-            elif ch == "#":
-                return line[:i].rstrip()
-        i += 1
-    return line
-
-
 def _iter_source_calls(source: str) -> Iterable[SourceCall]:
     for line_number, raw_line in enumerate(source.splitlines(), start=1):
-        stripped = _strip_inline_comment(raw_line.rstrip()).strip()
+        stripped = strip_inline_comment(raw_line.rstrip()).strip()
         if (
             not stripped
             or stripped in {"---"}

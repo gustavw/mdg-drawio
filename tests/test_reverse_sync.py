@@ -1,11 +1,11 @@
-"""Tests for `mdg sync` (:func:`mdg_drawio.reverse.merge.plan_sync`/
-:func:`~mdg_drawio.reverse.merge.render_sync`) and its CLI
+"""Tests for `mdg sync` (:func:`mdg_drawio.reverse.sync.plan_sync`/
+:func:`~mdg_drawio.reverse.sync.render_sync`) and its CLI
 (:mod:`mdg_drawio.reverse.sync_cli`).
 
 Two groups:
 
-* pure text-scanning unit tests (no data) -- ``_split_top_level_args``,
-  ``_block_range``, ``_merge_ranges``, independent of any real registry data;
+* pure text-scanning unit tests (no data) -- ``split_top_level_args``,
+  ``block_range``, ``merge_ranges``, independent of any real registry data;
 * data-gated end-to-end tests against the real C4 registry and palette --
   every removal scenario (top-level vertex, a container's whole subtree, an
   edge whose pair is gone, an edge cascading from a removed endpoint) plus
@@ -24,7 +24,7 @@ from mdg_drawio import main as convert_main
 from mdg_drawio.contracts import Document, MultiPageDocument
 from mdg_drawio.notation import parse as parse_mdg
 from mdg_drawio.reverse import fixtures as fx
-from mdg_drawio.reverse import merge
+from mdg_drawio.reverse import mdg_text, merge, sync
 from mdg_drawio.reverse.containment import resolve_containment
 from mdg_drawio.reverse.derive import derive, load_cells, parent_map
 from mdg_drawio.reverse.naming import assign_semantic_ids, reserved_counters
@@ -41,58 +41,58 @@ needs_data = pytest.mark.skipif(
 
 
 def test_split_top_level_args_respects_quoting_and_nesting() -> None:
-    assert merge._split_top_level_args('a, "b, c", d') == ["a", '"b, c"', "d"]
-    assert merge._split_top_level_args("") == []
-    assert merge._split_top_level_args("only_one") == ["only_one"]
+    assert mdg_text.split_top_level_args('a, "b, c", d') == ["a", '"b, c"', "d"]
+    assert mdg_text.split_top_level_args("") == []
+    assert mdg_text.split_top_level_args("only_one") == ["only_one"]
 
 
 def test_merge_ranges_collapses_overlapping_and_adjacent() -> None:
-    assert merge._merge_ranges([(0, 2), (2, 4)]) == [(0, 4)]
-    assert merge._merge_ranges([(5, 8), (1, 3)]) == [(1, 3), (5, 8)]
-    assert merge._merge_ranges([(0, 5), (1, 2)]) == [(0, 5)]
-    assert merge._merge_ranges([]) == []
+    assert mdg_text.merge_ranges([(0, 2), (2, 4)]) == [(0, 4)]
+    assert mdg_text.merge_ranges([(5, 8), (1, 3)]) == [(1, 3), (5, 8)]
+    assert mdg_text.merge_ranges([(0, 5), (1, 2)]) == [(0, 5)]
+    assert mdg_text.merge_ranges([]) == []
 
 
 def test_block_range_is_single_line_for_a_leaf_node() -> None:
-    existing = merge.index_existing('c4.Person(alice, "Alice")\n')
-    assert merge._block_range(existing, "alice") == (0, 1)
+    existing = mdg_text.index_existing('c4.Person(alice, "Alice")\n')
+    assert mdg_text.block_range(existing, "alice") == (0, 1)
 
 
 def test_block_range_spans_a_containers_nested_children() -> None:
-    existing = merge.index_existing(
+    existing = mdg_text.index_existing(
         'c4.System_Boundary(b1, "B"):\n'
         '    c4.Container(web, "Web")\n'
         '    c4.Container(api, "API")\n'
         'c4.Person(user, "User")\n'
     )
-    assert merge._block_range(existing, "b1") == (0, 3)
+    assert mdg_text.block_range(existing, "b1") == (0, 3)
 
 
 # ── end-to-end (real registry + palette) ─────────────────────────────────────
 def _run_sync_pipeline(
     existing_text: str, drawio_doc: str
-) -> tuple[merge.ExistingIndex, merge.SyncPlan, str]:
+) -> tuple[mdg_text.ExistingIndex, sync.SyncPlan, str]:
     # Mirrors sync_cli._plan's real node_ids construction (an already-
     # existing cell keeps its own id, never a freshly-minted one) so this
     # test helper exercises the same path the CLI actually runs. A
     # multi-page drawio's cell_id is page-prefixed ("N:..."), .mdg text
     # never is, so the "already declared" check compares the BARE id (see
-    # merge.strip_page_prefix).
-    existing = merge.index_existing(existing_text)
+    # mdg_text.strip_page_prefix).
+    existing = mdg_text.index_existing(existing_text)
     cells = load_cells(drawio_doc)
     result = derive(cells, INDEX)
     reserved = reserved_counters(existing.node_ids())
     existing_ids = existing.node_ids()
     node_ids = {}
     for s in assign_semantic_ids(result, reserved):
-        bare_id = merge.strip_page_prefix(s.cell_id)
+        bare_id = mdg_text.strip_page_prefix(s.cell_id)
         node_ids[s.cell_id] = bare_id if bare_id in existing_ids else s.node_id
     raw_cells = parent_map(drawio_doc)
     containments = {
         c.cell_id: c for c in resolve_containment(result, raw_cells, node_ids)
     }
-    plan = merge.plan_sync(existing, cells, result, node_ids, containments, raw_cells)
-    synced = merge.render_sync(existing, plan)
+    plan = sync.plan_sync(existing, cells, result, node_ids, containments, raw_cells)
+    synced = sync.render_sync(existing, plan)
     return existing, plan, synced
 
 
@@ -1050,9 +1050,9 @@ def test_rewrite_node_label_line_leaves_a_block_reference_label_alone() -> None:
     """Replacing a ``block`` reference with an inline string would silently
     detach the node from its block."""
     line = "general.Text(legend, legend_text)"
-    assert merge._rewrite_node_label_line(line, line, "inline text") is None
+    assert sync._rewrite_node_label_line(line, line, "inline text") is None
     kwarg_line = "general.Text(legend, label=legend_text)"
-    assert merge._rewrite_node_label_line(kwarg_line, kwarg_line, "x") is None
+    assert sync._rewrite_node_label_line(kwarg_line, kwarg_line, "x") is None
 
 
 # ── former function names (registry ``renamed_from``) ────────────────────────
@@ -1086,3 +1086,25 @@ def test_sync_and_merge_treat_former_names_as_their_shape(tmp_path: Path) -> Non
     assert sync_main([str(mdg_path), str(drawio_path), "--write"]) == 0
     assert merge_main([str(mdg_path), str(drawio_path), "--write"]) == 0
     assert mdg_path.read_text(encoding="utf-8") == _FORMER_NAMES_MDG
+
+
+@needs_data
+def test_sync_multi_page_applies_a_label_edit_on_a_later_page(
+    tmp_path: Path,
+) -> None:
+    """Sync must rewrite a renamed node on ANY page of a multi-page file --
+    label rewrites (and reparent detection) used to run on single-page
+    documents only, so an edit on a multi-page diagram was silently dropped."""
+    mdg_path = _write(tmp_path, "existing.mdg", _TWO_PAGE_MDG)
+    drawio_path = tmp_path / "diagram.drawio"
+    assert convert_main([str(mdg_path), str(drawio_path)]) == 0
+    tree = ET.parse(drawio_path)
+    for element in tree.getroot().iter():
+        if element.get("c4Name") == "Bob":  # a C4 shape keeps its name here
+            element.set("c4Name", "Robert")
+    tree.write(drawio_path, encoding="utf-8")
+
+    assert sync_main([str(mdg_path), str(drawio_path), "--write"]) == 0
+    synced = mdg_path.read_text(encoding="utf-8")
+    assert 'c4.Person(bob, "Robert")' in synced
+    assert merge.validate(synced) is None

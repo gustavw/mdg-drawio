@@ -11,16 +11,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from mdg_drawio.notation import load_registry, shapes_by_id
+from mdg_drawio.notation import LIBRARIES, load_registry, shapes_by_id
 
 from .scoring import DEFAULT_WEIGHTS, Weights, parse_style, similarity
-
-# Notation families that ship in more than one version. The value is the
-# version rank (higher = newer). Used only as a small tie-breaking prior, so a
-# solitary ambiguous shape defaults to the latest version -- e.g. a lone UML
-# lifeline resolves to uml25 rather than uml. Extend as versioned pairs appear.
-VERSION_RANK: dict[str, int] = {"uml": 1, "uml25": 2}
-
 
 # Scaled well below one anchor vote (weight 1.0) so the recency prior only
 # ever breaks a tie the document evidence left open -- it can never override
@@ -28,9 +21,26 @@ VERSION_RANK: dict[str, int] = {"uml": 1, "uml25": 2}
 _DEFAULT_RECENCY_SCALE = 0.1
 
 
+def version_rank(library: str) -> int:
+    """A library's place in its version family, from the registries'
+    ``supersedes``: 0 outside any family, 1 for the oldest version, one more
+    for each version after it (uml 1, uml25 2)."""
+    if library not in LIBRARIES:
+        return 0
+    older = load_registry(library).get("supersedes")
+    if older:
+        return version_rank(older) + 1
+    superseded = any(
+        load_registry(other).get("supersedes") == library for other in LIBRARIES
+    )
+    return 1 if superseded else 0
+
+
 def recency_prior(library: str, scale: float = _DEFAULT_RECENCY_SCALE) -> float:
-    """A tiny per-library prior favouring the newest version of a family."""
-    return VERSION_RANK.get(library, 0) * scale
+    """A tiny per-library prior favouring the newest version of a family, so
+    a solitary ambiguous shape (a lone UML lifeline) resolves to the latest
+    version (uml25 rather than uml)."""
+    return version_rank(library) * scale
 
 
 def registry_entry(shape_id: str) -> dict[str, Any] | None:

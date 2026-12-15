@@ -40,6 +40,11 @@ row_types:
     required: false
     passing: positional
   summary: Swimlane cell within a pool or table row.
+text_sizing:
+  horizontal_padding: 24
+  vertical_padding: 20
+  title_font_size: 12
+  title_line_height: 16
 shapes:
 - id: bpmn2.dataobject.v1
   menu_index: 1
@@ -84,6 +89,7 @@ shapes:
     classification:
       group: data
       collection: 'false'
+  ranked: false
 - id: bpmn2.dataobjectcollection.v1
   menu_index: 2
   kind: vertex
@@ -126,6 +132,7 @@ shapes:
     classification:
       group: data
       collection: 'true'
+  ranked: false
 - id: bpmn2.datainput.v1
   menu_index: 3
   kind: vertex
@@ -167,6 +174,7 @@ shapes:
     classification:
       group: data
       collection: 'false'
+  ranked: false
 - id: bpmn2.datainputcollection.v1
   menu_index: 4
   kind: vertex
@@ -208,6 +216,7 @@ shapes:
     classification:
       group: data
       collection: 'true'
+  ranked: false
 - id: bpmn2.dataoutput.v1
   menu_index: 5
   kind: vertex
@@ -249,6 +258,7 @@ shapes:
     classification:
       group: data
       collection: 'false'
+  ranked: false
 - id: bpmn2.dataoutputcollection.v1
   menu_index: 6
   kind: vertex
@@ -290,6 +300,7 @@ shapes:
     classification:
       group: data
       collection: 'true'
+  ranked: false
 - id: bpmn2.datastore.v1
   menu_index: 7
   kind: vertex
@@ -331,6 +342,7 @@ shapes:
     - BaseElement
     classification:
       group: data
+  ranked: false
 - id: bpmn2.dataobject.v2
   menu_index: 8
   kind: vertex
@@ -377,6 +389,7 @@ shapes:
       group: data
       collection: 'false'
       spec_valid: 'false'
+  ranked: false
 - id: bpmn2.textannotation.v1
   menu_index: 9
   kind: vertex
@@ -417,6 +430,8 @@ shapes:
     - BaseElement
     classification:
       group: artifact
+  ranked: false
+  text_sizing: {}
 - id: bpmn2.horizontallane.v1
   menu_index: 10
   kind: vertex
@@ -897,6 +912,7 @@ shapes:
     - BaseElement
     classification:
       group: artifact
+  ranked: false
 - id: bpmn2.crossfunctionalflowchart.v1
   menu_index: 21
   kind: vertex
@@ -1496,6 +1512,7 @@ shapes:
     - BaseElement
     classification:
       group: connector
+  ranked: false
 - id: bpmn2.sequenceflow.v1
   menu_index: 34
   kind: edge
@@ -1668,6 +1685,13 @@ shapes:
     - BaseElement
     classification:
       group: connector
+  ranked: false
+  corrections:
+    reason: BPMN 2.0 draws a message flow with an open arrowhead; the palette fills it, which reads as
+      a sequence flow. Message flows run between stacked pools, so draw.io routes them orthogonally.
+    style:
+      endFill: 0
+      edgeStyle: orthogonalEdgeStyle
 - id: bpmn2.initiatingmessageflowwithdecorator.v1
   menu_index: 38
   kind: edge
@@ -1710,6 +1734,7 @@ shapes:
     - BaseElement
     classification:
       group: connector
+  ranked: false
 - id: bpmn2.noninitiatingmessageflowwithdecorator.v1
   menu_index: 39
   kind: edge
@@ -1752,6 +1777,7 @@ shapes:
     - BaseElement
     classification:
       group: connector
+  ranked: false
 - id: bpmn2.generictask.v1
   menu_index: 40
   kind: vertex

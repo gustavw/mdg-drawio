@@ -47,3 +47,9 @@ Full model rules: `read("skill://architect")`.
   by injecting its data, not a `set_*`/global. — `tests/test_container_view.py`;
   detail in `skill://generator`.
 - No `# type: ignore` — fix the type instead. — `tests/test_type_hygiene.py`
+- Notation names (`"erd.Row"`, `"bpmn2"`) appear only in `notation/`; other
+  packages get notation rules as registry data. Styles are parsed only by
+  `contracts/style.py`; an `extra` key shared by two packages is a contracts
+  constant; per-notation data files live only under `notation/`; no
+  duplicate function bodies; modules over 800 lines may not
+  grow. — `tests/test_architecture_drift.py`

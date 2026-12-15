@@ -364,15 +364,13 @@ def test_aspect_ratio_only_expands_margin_adjusted_page() -> None:
 def test_load_registry_unknown_library_reports_expected_set() -> None:
     import mdg_drawio.notation._core.registry as reg
 
-    load_registry.cache_clear()
     set_registries({"c4": {"shapes": []}})
     try:
         with pytest.raises(KeyError, match="expected one of"):
             load_registry("nope")
     finally:
         # Reset the module-global cache so other tests re-read from disk.
-        reg._registries = None
-        load_registry.cache_clear()
+        reg.reset_registries()
 
 
 def test_registry_alias_resolves_to_canonical_function() -> None:

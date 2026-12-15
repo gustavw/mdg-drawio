@@ -11,15 +11,17 @@ consumers import from here, never from submodules.
 from __future__ import annotations
 
 from . import layered, palette, process, sequence
-from ._container_layout import (
+from ._border import (
     BorderDetachment,
+    detach_border_children,
+    reattach_border_children,
+)
+from ._container_layout import (
     absolute_node_boxes,
     build_parent_map,
-    detach_border_children,
-    estimate_text_width,
-    reattach_border_children,
     regrow_containers_to_fit_children,
 )
+from ._text_metrics import estimate_text_width
 from ._types import (
     BaseLayout,
     Edge,
@@ -29,6 +31,7 @@ from ._types import (
     Waypoint,
 )
 from .config import Config, ShapeScalingConfig, resolve_page_size
+from .hints import annotate_style_hints, finish_page_layout
 from .layered import padding_dict
 from .size_resolver import create_size_resolver, create_style_resolver, scale_node_sizes
 
@@ -68,12 +71,14 @@ __all__ = [
     "SizeResolver",
     "Waypoint",
     "absolute_node_boxes",
+    "annotate_style_hints",
     "build_parent_map",
     "create_size_resolver",
     "create_style_resolver",
     "detach_border_children",
     "dispatch_layout",
     "estimate_text_width",
+    "finish_page_layout",
     "modes",
     "padding_dict",
     "reattach_border_children",

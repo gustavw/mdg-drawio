@@ -193,3 +193,24 @@ def test_single_word_wider_than_box_still_scales() -> None:
     )
 
     assert height > 20
+
+
+def test_registry_text_sizing_drives_the_scaling_config() -> None:
+    """Text sizing is declared in each registry (`text_sizing`), not coded
+    per notation in the engine: grouped shapes share a group, libraries that
+    mark no shape are not scaled."""
+    from mdg_drawio.engine.convert import _shape_scaling
+    from mdg_drawio.notation import load_registry
+
+    c4 = _shape_scaling("c4", load_registry("c4"))
+    assert c4.enabled
+    assert c4.type_groups["c4.Person"] == c4.type_groups["c4.Person_Ext"]
+    assert c4.leading_extra_text_keys == ("c4Subtitle",)
+    assert c4.extra_text_keys == ()
+    assert "c4.person" in c4.aspect_ratio_groups
+
+    erd = _shape_scaling("erd", load_registry("erd"))
+    assert "erd.EntityRect" in erd.node_types and "erd.Table" not in erd.node_types
+    assert erd.extra_text_keys == ("technology",)  # the layout default
+
+    assert not _shape_scaling("archimate3", load_registry("archimate3")).enabled

@@ -22,7 +22,7 @@ import argparse
 import difflib
 import sys
 
-from . import merge
+from . import mdg_text, merge, sync
 from .containment import resolve_containment
 from .derive import derive, load_cells, parent_map, rewrite_cell_ids
 from .naming import assign_semantic_ids, reserved_counters
@@ -31,8 +31,8 @@ from .style_index import StyleIndex
 
 def _plan(
     existing_text: str, drawio_path: str, index: StyleIndex
-) -> tuple[merge.SyncPlan, str]:
-    existing = merge.index_existing(existing_text)
+) -> tuple[sync.SyncPlan, str]:
+    existing = mdg_text.index_existing(existing_text)
     cells = load_cells(drawio_path)
     result = derive(cells, index)
     reserved = reserved_counters(existing.node_ids())
@@ -48,21 +48,21 @@ def _plan(
     # churn its own containment never actually had.
     #
     # A multi-page .drawio's cell_id carries a "N:" page-index prefix (see
-    # merge.strip_page_prefix); .mdg text never does, so the "already
+    # mdg_text.strip_page_prefix); .mdg text never does, so the "already
     # declared" check -- and the id we keep when it matches -- must compare
     # and use the BARE id, not the page-prefixed one.
     existing_ids = existing.node_ids()
     node_ids = {}
     for s in assign_semantic_ids(result, reserved):
-        bare_id = merge.strip_page_prefix(s.cell_id)
+        bare_id = mdg_text.strip_page_prefix(s.cell_id)
         node_ids[s.cell_id] = bare_id if bare_id in existing_ids else s.node_id
     raw_cells = parent_map(drawio_path)
     containments = {
         c.cell_id: c for c in resolve_containment(result, raw_cells, node_ids)
     }
 
-    plan = merge.plan_sync(existing, cells, result, node_ids, containments, raw_cells)
-    synced_text = merge.render_sync(existing, plan)
+    plan = sync.plan_sync(existing, cells, result, node_ids, containments, raw_cells)
+    synced_text = sync.render_sync(existing, plan)
     return plan, synced_text
 
 

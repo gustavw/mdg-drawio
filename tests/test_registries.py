@@ -46,8 +46,7 @@ def _registries_from_disk() -> None:
     ``finally`` — an omission there would otherwise make these tests silently
     validate injected in-memory data instead. Reset it explicitly.
     """
-    _registry_module.load_registry.cache_clear()
-    _registry_module._registries = None
+    _registry_module.reset_registries()
 
 
 def _example_calls(example: str) -> list[str]:
@@ -302,3 +301,4 @@ def test_renamed_from_never_shadows_a_function(library: str) -> None:
                 f"{shape['id']}: renamed_from {alias!r} is also a function name"
             assert seen.setdefault(alias, shape["function"]) == shape["function"], \
                 f"{shape['id']}: renamed_from {alias!r} claimed by {seen[alias]!r} too"
+

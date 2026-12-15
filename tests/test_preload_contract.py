@@ -15,17 +15,15 @@ from typing import Any
 
 import pytest
 
-import mdg_drawio.generator.generator as gen
 from mdg_drawio.contracts import Document, Node
 from mdg_drawio.engine.preload import preload_core
 from mdg_drawio.generator import create_style_provider, generate
-from mdg_drawio.notation import parse
+from mdg_drawio.notation import load_registry, parse
 from mdg_drawio.notation._core import registry as registry_module
 
 
 def _reset_registry_state() -> None:
-    registry_module.load_registry.cache_clear()
-    registry_module._registries = None
+    registry_module.reset_registries()
 
 
 def test_preloaded_registries_do_not_touch_filesystem(
@@ -55,15 +53,14 @@ def test_generation_is_filesystem_free_given_a_provider(
     The provider *is* the generator's preloaded data (built by the composition
     root). Generation uses only the injected, in-memory provider.
     """
-    provider = create_style_provider(  # build reads the committed config once
-        registries={}, styles={}, overrides=gen.load_style_overrides()
+    provider = create_style_provider(  # corrections come from the registry
+        registries={"uml": load_registry("uml")}, styles={}
     )
 
     def _deny(*_args: Any, **_kwargs: Any) -> Any:
         raise AssertionError("generation touched the filesystem")
 
     monkeypatch.setattr(registry_module, "registry_path", _deny)
-    monkeypatch.setattr(gen, "load_style_overrides", _deny)
 
     doc = Document(nodes=[Node(id="p", type="uml.Package", label="P")])
     xml = generate(doc, provider)

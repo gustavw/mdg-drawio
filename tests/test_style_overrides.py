@@ -10,16 +10,26 @@ from __future__ import annotations
 
 import re
 
-import pytest
-
 import mdg_drawio.generator.generator as gen
 import mdg_drawio.layout._container_layout as clayout
-from mdg_drawio.contracts import PALETTE_MODE, Diagram, Document, Edge, Node
+from mdg_drawio.contracts import (
+    PALETTE_MODE,
+    Diagram,
+    Document,
+    Edge,
+    Node,
+    merge_style,
+)
 from mdg_drawio.engine.convert import _annotate_type_padding
-from mdg_drawio.generator import create_style_provider, generate
+from mdg_drawio.generator import (
+    PaletteStyleProvider,
+    create_style_provider,
+    generate,
+)
+from mdg_drawio.notation import load_registry
 
 
-def _provider(overrides: dict) -> gen.PaletteStyleProvider:
+def _provider(overrides: dict) -> PaletteStyleProvider:
     """A StyleProvider with no palette data — isolates override behaviour."""
     return create_style_provider(registries={}, styles={}, overrides=overrides)
 
@@ -34,9 +44,11 @@ def _tokens(style: str) -> dict[str, str | None]:
     return out
 
 
-def test_committed_config_pins_uml_package_top_left() -> None:
-    """The seeded config aligns the UML Package header to the top-left."""
-    provider = create_style_provider(registries={}, styles={})  # committed config
+def test_uml_package_correction_pins_its_label_top_left() -> None:
+    """The uml registry's correction aligns the Package header top-left."""
+    provider = create_style_provider(
+        registries={"uml": load_registry("uml")}, styles={}
+    )
 
     assert provider.style_corrections("uml.Package") == {
         "align": "left",
@@ -44,14 +56,16 @@ def test_committed_config_pins_uml_package_top_left() -> None:
     }
     base = "shape=folder;fontStyle=1;tabPosition=left;html=1;whiteSpace=wrap;"
     corrections = provider.style_corrections("uml.Package")
-    result = _tokens(gen._apply_corrections(base, corrections))
+    result = _tokens(merge_style(base, corrections))
     assert result["align"] == "left"
     assert result["verticalAlign"] == "top"
 
 
-def test_committed_config_gives_uml_package_top_clearance() -> None:
-    """The seeded config adds top padding so inner shapes clear the header."""
-    provider = create_style_provider(registries={}, styles={})
+def test_uml_package_correction_gives_top_clearance() -> None:
+    """The correction adds top padding so inner shapes clear the header."""
+    provider = create_style_provider(
+        registries={"uml": load_registry("uml")}, styles={}
+    )
 
     assert provider.type_padding("uml.Package").get("top") == 24
     assert provider.type_padding("uml.Class") == {}  # untargeted type
@@ -61,7 +75,7 @@ def test_override_replaces_an_existing_token() -> None:
     """An override for an attribute already in the base replaces it cleanly."""
     provider = _provider({"uml.Class": {"style": {"align": "left"}}})
     corrections = provider.style_corrections("uml.Class")
-    result = gen._apply_corrections(
+    result = merge_style(
         "swimlane;align=center;verticalAlign=top;", corrections
     )
 
@@ -74,7 +88,7 @@ def test_null_value_deletes_a_token() -> None:
     """A ``null`` override value removes the attribute from the base style."""
     provider = _provider({"x.Widget": {"style": {"collapsible": None}}})
     corrections = provider.style_corrections("x.Widget")
-    result = gen._apply_corrections("swimlane;collapsible=1;html=1;", corrections)
+    result = merge_style("swimlane;collapsible=1;html=1;", corrections)
 
     assert "collapsible" not in result
     assert "swimlane" in result and "html=1" in result
@@ -84,7 +98,7 @@ def test_untargeted_type_is_unchanged() -> None:
     provider = _provider({"uml.Package": {"style": {"align": "left"}}})
     base = "swimlane;align=center;verticalAlign=top;"
 
-    assert gen._apply_corrections(base, provider.style_corrections("uml.Class")) == base
+    assert merge_style(base, provider.style_corrections("uml.Class")) == base
 
 
 def test_mechanism_is_notation_agnostic() -> None:
@@ -92,7 +106,7 @@ def test_mechanism_is_notation_agnostic() -> None:
     provider = _provider(
         {"c4.Container": {"style": {"align": "left"}, "padding": {"top": 12}}}
     )
-    result = gen._apply_corrections(
+    result = merge_style(
         "rounded=1;align=center;", provider.style_corrections("c4.Container")
     )
 
@@ -121,11 +135,13 @@ def test_non_palette_mode_applies_style_overrides() -> None:
     assert "align=left" in generate(doc, provider)
 
 
-def test_has_alignment_tokens_detects_align_or_vertical_align() -> None:
-    assert gen._has_alignment_tokens("align=left;verticalAlign=top;")
-    assert gen._has_alignment_tokens("rounded=1;align=center;")
-    assert gen._has_alignment_tokens("rounded=1;verticalAlign=bottom;")
-    assert not gen._has_alignment_tokens("rounded=1;whiteSpace=wrap;")
+def test_container_label_position_keeps_a_style_that_aligns_itself() -> None:
+    for style in (
+        "align=left;verticalAlign=top;",
+        "rounded=1;align=center;",
+        "rounded=1;verticalAlign=bottom;",
+    ):
+        assert gen._apply_container_label_position(style) == style
 
 
 def test_apply_container_label_position_appends_top_left_tokens() -> None:
@@ -189,52 +205,18 @@ def test_layout_adds_extra_padding_on_top_of_the_default() -> None:
     assert (right, bottom, left) == (20.0, 20.0, 20.0)
 
 
-def test_committed_config_validates_clean() -> None:
-    gen._validate_overrides(
-        {"overrides": {"uml.Package": {"style": {"align": "left"},
-                                       "padding": {"top": 24}}}}
+def test_registry_corrections_reach_the_style_provider() -> None:
+    """Rendering corrections are declared on registry shapes and become the
+    provider's per-type style and padding."""
+    provider = create_style_provider(
+        {lib: load_registry(lib) for lib in ("uml", "bpmn2")}, {}
     )
-
-
-def _pkg(entry: object) -> dict[str, object]:
-    return {"overrides": {"uml.Package": entry}}
-
-
-@pytest.mark.parametrize(
-    ("bad", "message"),
-    [
-        ("not a mapping", "top level must be a mapping"),
-        ({"overides": {}}, "unknown top-level key"),
-        ({"overrides": ["uml.Package"]}, "'overrides' must be a mapping"),
-        (_pkg("not a mapping"), "must be a mapping of sections"),
-        (_pkg({"stlye": {"align": "left"}}), "unknown section"),
-        (_pkg({"style": "align=left"}), "style must be a mapping"),
-        (_pkg({"padding": "top=5"}), "padding must be a mapping"),
-        (_pkg({"padding": {"topp": 5}}), "unknown side"),
-        (_pkg({"padding": {"top": "big"}}), "must be a number"),
-        (_pkg({"padding": {"top": True}}), "must be a number"),
-    ],
-)
-def test_malformed_config_is_rejected(bad: object, message: str) -> None:
-    with pytest.raises(ValueError, match=message):
-        gen._validate_overrides(bad)
-
-
-def test_style_only_entry_without_padding_validates() -> None:
-    """An entry with a style block but no padding is valid (padding optional)."""
-    gen._validate_overrides(
-        {"overrides": {"uml.Package": {"style": {"align": "left"}}}}
-    )
-
-
-def test_load_style_overrides_reads_committed_config() -> None:
-    """The committed override config loads + validates via the real file path."""
-    gen.load_style_overrides.cache_clear()  # force the read path, not a cache hit
-    loaded = gen.load_style_overrides()
-    assert isinstance(loaded, dict)
-    # Each entry maps sections to attr dicts (the shape the factory consumes).
-    for entry in loaded.values():
-        assert all(isinstance(attrs, dict) for attrs in entry.values())
+    assert provider.style_corrections("uml.Package") == {
+        "align": "left", "verticalAlign": "top",
+    }
+    assert provider.type_padding("uml.Package") == {"top": 24}
+    assert provider.style_corrections("bpmn2.MessageFlow")["endFill"] == 0
+    assert provider.type_padding("bpmn2.MessageFlow") == {}
 
 
 def test_coerce_variant_falls_back_on_non_numeric() -> None:

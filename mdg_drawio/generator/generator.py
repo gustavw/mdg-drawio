@@ -8,22 +8,23 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from functools import cache
 from html import escape
-from pathlib import Path
-from typing import Any, Protocol
-
-import yaml
+from typing import Any
 
 from mdg_drawio.contracts import (
     BORDER_ATTACHED_KEY,
     CANVAS_DX,
     CANVAS_DY,
+    CHILD_LAYOUT_FREE,
+    CHILD_LAYOUT_KEY,
     DEFAULT_NODE_HEIGHT,
     DEFAULT_NODE_WIDTH,
+    EDGE_VARIANT_KEY,
+    KEY_CELL_WIDTH_KEY,
     PAGE_CELL_ID,
     PALETTE_MODE,
     ROOT_CELL_ID,
+    ROW_KEY_EXTRA,
     Anchor,
     ChildCell,
     Document,
@@ -31,128 +32,18 @@ from mdg_drawio.contracts import (
     GeometryChild,
     Node,
     NodeChildCell,
+    StyleValue,
     derived_edge_id,
-    index_shapes_by_function,
+    format_style,
+    merge_style,
     page_links_html,
+    parse_style,
+    remove_style_keys,
+    style_value,
 )
 
+from .style_provider import StyleProvider
 from .xml_utils import to_string
-
-DEFAULT_VERTEX_STYLE = "whiteSpace=wrap;html=1;"
-
-
-DEFAULT_EDGE_STYLE = "rounded=0;orthogonalLoop=1;jettySize=auto;html=1;"
-
-_StyleValue = str | int | float | None
-
-
-# Per-type rendering overrides, keyed by node type. Each entry may carry a
-# ``style`` block (draw.io tokens) and a ``padding`` block (extra inner insets
-# consumed by the layout). Loaded once from the committed config file and passed
-# into a ``StyleProvider`` — the generator holds no module-global state.
-_STYLE_OVERRIDES_PATH = Path(__file__).parent / "style_overrides.yaml"
-_TypeOverrides = dict[str, dict[str, dict[str, _StyleValue]]]
-
-_OVERRIDE_SECTIONS = ("style", "padding")
-_PADDING_SIDES = ("top", "right", "bottom", "left")
-
-
-def _validate_overrides(raw: Any) -> None:
-    """Validate the parsed override config, raising ValueError on any problem.
-
-    The config is developer-authored and committed, so a typo (an unknown
-    section, a misspelled padding side, a non-numeric inset) should fail loudly
-    at load time rather than silently no-op during generation.
-    """
-    name = _STYLE_OVERRIDES_PATH.name
-    if not isinstance(raw, dict):
-        raise ValueError(f"{name}: top level must be a mapping")
-    unknown_top = set(raw) - {"overrides"}
-    if unknown_top:
-        raise ValueError(f"{name}: unknown top-level key(s): {sorted(unknown_top)}")
-    overrides = raw.get("overrides") or {}
-    if not isinstance(overrides, dict):
-        raise ValueError(f"{name}: 'overrides' must be a mapping")
-
-    for node_type, entry in overrides.items():
-        where = f"{name}: overrides.{node_type}"
-        if not isinstance(entry, dict):
-            raise ValueError(f"{where} must be a mapping of sections")
-        unknown = set(entry) - set(_OVERRIDE_SECTIONS)
-        if unknown:
-            raise ValueError(
-                f"{where}: unknown section(s) {sorted(unknown)}; "
-                f"allowed: {list(_OVERRIDE_SECTIONS)}"
-            )
-        style = entry.get("style")
-        if style is not None and not isinstance(style, dict):
-            raise ValueError(f"{where}.style must be a mapping")
-        _validate_padding(entry.get("padding"), f"{where}.padding")
-
-
-def _validate_padding(padding: Any, where: str) -> None:
-    if padding is None:
-        return
-    if not isinstance(padding, dict):
-        raise ValueError(f"{where} must be a mapping")
-    bad_sides = set(padding) - set(_PADDING_SIDES)
-    if bad_sides:
-        raise ValueError(
-            f"{where}: unknown side(s) {sorted(bad_sides)}; "
-            f"allowed: {list(_PADDING_SIDES)}"
-        )
-    for side, value in padding.items():
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{where}.{side} must be a number, got {value!r}")
-
-
-@cache
-def load_style_overrides() -> _TypeOverrides:
-    """Read + validate the committed override config (used by the factory; cached)."""
-    if not _STYLE_OVERRIDES_PATH.exists():
-        return {}
-    raw = yaml.safe_load(_STYLE_OVERRIDES_PATH.read_text(encoding="utf-8")) or {}
-    _validate_overrides(raw)
-    overrides = raw.get("overrides") or {}
-    return {
-        str(node_type): {
-            section: dict(attrs) for section, attrs in entry.items()
-        }
-        for node_type, entry in overrides.items()
-    }
-
-
-def _strip_style_tokens(style: str, tokens: set[str]) -> str:
-    """Remove style tokens matching *tokens* from the style string."""
-    parts = style.split(";")
-    kept = [p for p in parts if p.split("=", 1)[0] not in tokens]
-    return ";".join(kept)
-
-
-def _apply_corrections(style: str, corrections: dict[str, _StyleValue]) -> str:
-    """Merge type-level style overrides onto *style*.
-
-    Any attribute in *corrections* replaces its palette value (a ``null`` value
-    deletes it). Overridden tokens are stripped first so the result stays clean
-    rather than relying on draw.io's last-wins parsing.
-    """
-    if not corrections:
-        return style
-    stripped = _strip_style_tokens(style, set(corrections)).rstrip(";")
-    tokens = [f"{k}={v}" for k, v in corrections.items() if v is not None]
-    parts = [p for p in (stripped, *tokens) if p]
-    return ";".join(parts) + ";" if parts else ""
-
-
-def _has_alignment_tokens(style: str) -> bool:
-    """Whether *style* already sets its own ``align``/``verticalAlign``.
-
-    Checked against the fully-resolved style so a shape whose own palette
-    style already bakes in label positioning (e.g. ``c4.System_Boundary``'s
-    ``align=left;verticalAlign=bottom;``) is never double-styled.
-    """
-    tokens = {part.split("=", 1)[0] for part in style.split(";") if part}
-    return "align" in tokens or "verticalAlign" in tokens
 
 
 def _apply_container_label_position(style: str) -> str:
@@ -163,166 +54,18 @@ def _apply_container_label_position(style: str) -> str:
     BPMN pool or lane) keeps draw.io's centred title: the text is rotated,
     so "top-left" would push it to the bottom of the band.
     """
-    if _has_alignment_tokens(style):
+    tokens = parse_style(style)
+    # Checked against the fully-resolved style so a shape whose own palette
+    # style already bakes in label positioning (e.g. ``c4.System_Boundary``'s
+    # ``align=left;verticalAlign=bottom;``) is never double-styled.
+    if "align" in tokens or "verticalAlign" in tokens:
         return style
-    tokens = dict(part.split("=", 1) for part in style.split(";") if "=" in part)
-    if tokens.get("horizontal") == "0" and "swimlane" in style:
+    swimlane = "swimlane" in tokens or tokens.get("shape") == "swimlane"
+    if tokens.get("horizontal") == "0" and swimlane:
         return style
     return (
         style.rstrip(";")
         + ";align=left;verticalAlign=top;spacingLeft=4;spacingTop=4;"
-    )
-
-
-def _split_type(node_type: str) -> tuple[str, str]:
-    """Split a namespaced type like ``c4.person`` into ``(library, function)``."""
-    parts = node_type.split(".", 1)
-    if len(parts) == 2:
-        return parts[0], parts[1]
-    return "", parts[0]
-
-
-class StyleProvider(Protocol):
-    """Port: resolves draw.io styles, label templates, and per-type overrides.
-
-    Injected into ``generate`` (the composition root builds it), mirroring how
-    ``SizeResolver`` is injected into layout — the generator holds no global
-    state and never touches the filesystem itself.
-    """
-
-    def resolve_style(self, node_type: str, variant: int = 1) -> str: ...
-    def resolve_edge_style(self, edge_type: str, variant: int = 1) -> str: ...
-    def label_template(self, node_type: str, variant: int = 1) -> tuple[str, bool]: ...
-    def style_corrections(self, node_type: str) -> dict[str, _StyleValue]: ...
-    def type_padding(self, node_type: str) -> dict[str, _StyleValue]: ...
-    def row_type_entry(self, type_str: str) -> dict | None: ...
-    def edge_label_templates(self, edge_type: str, variant: int = 1) -> list[dict]: ...
-
-
-@dataclass(frozen=True)
-class PaletteStyleProvider:
-    """Palette-backed ``StyleProvider`` built from preloaded registry/style data."""
-
-    registries: dict[str, dict]  # {library: {function: [shape_entry, ...]}}
-    styles: dict[str, dict]      # {library: {shape_id: entry}}
-    overrides: _TypeOverrides    # {node_type: {"style"/"padding": {...}}}
-
-    def resolve_style(self, node_type: str, variant: int = 1) -> str:
-        return self._registry_style(node_type, variant) or DEFAULT_VERTEX_STYLE
-
-    def resolve_edge_style(self, edge_type: str, variant: int = 1) -> str:
-        return self._registry_style(edge_type, variant) or DEFAULT_EDGE_STYLE
-
-    def _registry_style(self, type_str: str, variant: int = 1) -> str | None:
-        """Style string from the palette, gated by a known registry function.
-
-        A function family's variants can have genuinely different geometry
-        (e.g. bpmn2 Pool v1 vs v2 orientation) -- resolving without the
-        requested variant would silently render every variant as v1.
-
-        Row types (e.g. uml25's Item/Header/Divider) have no independent
-        registry function of their own -- they only exist nested inside a
-        composite shape -- so they fall back to the row-type sidecar instead.
-        """
-        library, function = _split_type(type_str)
-        if not library:
-            return None
-        if self.registries.get(library, {}).get(function):
-            entry = self._palette_entry(library, function, variant)
-            return (str(entry.get("style", "")) if entry else "") or None
-        row_entry = self.row_type_entry(type_str)
-        return (str(row_entry.get("style", "")) if row_entry else "") or None
-
-    def row_type_entry(self, type_str: str) -> dict | None:
-        """Palette-derived style/geometry for a row type (e.g. uml25.Item).
-
-        Distinct from ``_palette_entry``: row types have no shape id and no
-        variant, only a single canonical entry per (library, function).
-        """
-        library, function = _split_type(type_str)
-        if not library:
-            return None
-        row_types = self.styles.get(library, {}).get("_row_types")
-        if not isinstance(row_types, dict):
-            return None
-        entry = row_types.get(function)
-        return entry if isinstance(entry, dict) else None
-
-    def _palette_entry(
-        self, library: str, function: str, variant: int = 1
-    ) -> dict | None:
-        """Palette sidecar entry for a shape, preferring the exact variant."""
-        styles_for_lib = self.styles.get(library, {})
-        exact = styles_for_lib.get(f"{library}.{function.lower()}.v{variant}")
-        if exact is not None:
-            return exact
-        for shape_id, entry in styles_for_lib.items():
-            if shape_id.startswith(f"{library}.{function.lower()}."):
-                return entry
-        return None
-
-    def label_template(self, node_type: str, variant: int = 1) -> tuple[str, bool]:
-        """Inherit a shape's label from its palette entry.
-
-        Returns ``(template, uses_placeholders)``. Placeholder-based anchor cells
-        (draw.io ``placeholders=1``) carry the exact ``%attr%`` template, emitted
-        verbatim so rendering matches the shape library 1:1. Generic — no
-        library-specific knowledge here.
-        """
-        library, function = _split_type(node_type)
-        if not library:
-            return "", False
-        entry = self._palette_entry(library, function, variant)
-        if not entry:
-            return "", False
-        cells = entry.get("cells") or []
-        if not cells:
-            return "", False
-        attrs = cells[0].get("object_attrs") or {}
-        if attrs.get("placeholders") != "1":
-            return "", False
-        return str(cells[0].get("value", "")), True
-
-    def edge_label_templates(self, edge_type: str, variant: int = 1) -> list[dict]:
-        """Endpoint label-cell templates (source/target cardinality) from the palette.
-
-        The palette's first captured cell is the edge line itself; any cells
-        after it are label markers anchored near one endpoint via geometry
-        ``x`` (negative = source side, positive = target side). Only their
-        position/style is reused here -- the label text comes from the
-        authored call's ``source_label``/``target_label``.
-        """
-        library, function = _split_type(edge_type)
-        if not library:
-            return []
-        entry = self._palette_entry(library, function, variant)
-        cells = (entry or {}).get("cells") or []
-        return [cell for cell in cells[1:] if isinstance(cell, dict)]
-
-    def style_corrections(self, node_type: str) -> dict[str, _StyleValue]:
-        return self.overrides.get(node_type, {}).get("style", {})
-
-    def type_padding(self, node_type: str) -> dict[str, _StyleValue]:
-        return self.overrides.get(node_type, {}).get("padding", {})
-
-
-def create_style_provider(
-    registries: dict[str, dict],
-    styles: dict[str, dict],
-    overrides: _TypeOverrides | None = None,
-) -> PaletteStyleProvider:
-    """Build a ``StyleProvider`` from preloaded data (composition-root factory).
-
-    *registries* is the raw ``{library: parsed_yaml_doc}`` (indexed by function
-    here). *overrides* defaults to the committed config.
-    """
-    return PaletteStyleProvider(
-        registries={
-            lib: index_shapes_by_function(reg.get("shapes", []))
-            for lib, reg in registries.items()
-        },
-        styles=dict(styles),
-        overrides=dict(overrides) if overrides is not None else load_style_overrides(),
     )
 
 
@@ -373,30 +116,6 @@ def _node_geometry(node: Node) -> tuple[float, float, float, float]:
     h = node.height or DEFAULT_NODE_HEIGHT
     return node.x or 0.0, node.y or 0.0, w, h
 
-def _style_tokens(overrides: dict[str, _StyleValue]) -> list[str]:
-    """Render a style-override mapping as draw.io style tokens.
-
-    A ``None`` value means a bare flag token (``rounded``) rather than a
-    ``key=value`` pair. The single source for this rendering — node styles,
-    edge styles and child-cell styles all went through their own copy of this
-    loop before, which is how they drifted apart on the empty-input case.
-    """
-    return [
-        key if value is None else f"{key}={value}"
-        for key, value in overrides.items()
-    ]
-
-
-def _tokens_to_style(tokens: list[str]) -> str:
-    """Join style tokens into a trailing-semicolon style string ("" if empty)."""
-    return ";".join(tokens) + ";" if tokens else ""
-
-
-def _style_token_set(style: str) -> set[str]:
-    """The ``key=value`` tokens of *style*, for an exact token test."""
-    return {token.strip() for token in style.split(";") if token.strip()}
-
-
 def _build_node_cell_attrs(
     node: Node,
     node_id: str,
@@ -414,27 +133,27 @@ def _build_node_cell_attrs(
     if node.style_overrides:
         # Strip any token the override also sets (e.g. a palette shape's own
         # align=) first, rather than relying on draw.io's last-wins parsing
-        # of a duplicated key -- same discipline as _apply_corrections.
-        full_style = _strip_style_tokens(full_style, set(node.style_overrides))
-        overrides = _tokens_to_style(_style_tokens(node.style_overrides))
+        # of a duplicated key -- same discipline as merge_style.
+        full_style = remove_style_keys(full_style, set(node.style_overrides))
+        overrides = format_style(node.style_overrides)
         full_style = (
             full_style.rstrip(";") + ";" + overrides if full_style else overrides
         )
-    if node.extra.get("child_layout") == "free":
+    if node.extra.get(CHILD_LAYOUT_KEY) == CHILD_LAYOUT_FREE:
         # A stacking container laid out freely (a pool without lanes): drop
         # draw.io's own child layout so it does not re-stack the flow.
-        full_style = _apply_corrections(full_style, {"childLayout": None})
+        full_style = merge_style(full_style, {"childLayout": None})
     if isinstance(node.extra.get("dashed"), bool):
-        full_style = _apply_corrections(
+        full_style = merge_style(
             full_style, {"dashed": 1 if node.extra["dashed"] else None}
         )
     value = node.label if label is None else label
     if node.page_links:
         # The links are HTML in the label, which draw.io only reads as HTML
         # with html=1. A label that was plain text must then stay plain text.
-        if "html=1" not in _style_token_set(full_style):
+        if style_value(full_style, "html") != "1":
             value = escape(value).replace("\n", "<br>")
-            full_style = _apply_corrections(full_style, {"html": 1})
+            full_style = merge_style(full_style, {"html": 1})
         value += page_links_html(node.page_links)
 
     attrs: dict[str, str] = {
@@ -478,16 +197,9 @@ def _build_node_geometry(
         ET.SubElement(geometry, tag, child_attrs)
 
 
-def _style_string_to_overrides(style: str) -> dict[str, str | int | float | None]:
-    """Parse a raw draw.io style string into a style_overrides-shaped dict."""
-    overrides: dict[str, str | int | float | None] = {}
-    for token in style.split(";"):
-        token = token.strip()
-        if not token:
-            continue
-        key, sep, value = token.partition("=")
-        overrides[key] = value if sep else None
-    return overrides
+def _overrides_of(style: str) -> dict[str, StyleValue]:
+    """A raw style string as a ``style_overrides`` mapping."""
+    return dict(parse_style(style))
 
 
 def _child_geometry(
@@ -546,9 +258,9 @@ def _compound_row_override(
         text_cell.get("geometry")
     )
     # Fit the two cells to the row the layout sized (see
-    # layout._container_layout.erd_key_cell_width): the palette template's
+    # layout's key_cell_width): the palette template's
     # fixed widths would clip long keys ("PK,FK") and long row labels.
-    key_width = node.extra.get("key_cell_width")
+    key_width = node.extra.get(KEY_CELL_WIDTH_KEY)
     if key_width and node.width:
         key_geometry = {**key_geometry, "width": _geometry_number(key_width)}
         text_geometry = {
@@ -558,16 +270,16 @@ def _compound_row_override(
         }
     leaf_cells = [
         NodeChildCell(
-            label=str(node.extra.get("key", "")),
+            label=str(node.extra.get(ROW_KEY_EXTRA, "")),
             geometry_attributes=key_geometry,
             geometry_children=key_geometry_children,
-            style_overrides=_style_string_to_overrides(key_cell.get("style", "")),
+            style_overrides=_overrides_of(key_cell.get("style", "")),
         ),
         NodeChildCell(
             label=node.label,
             geometry_attributes=text_geometry,
             geometry_children=text_geometry_children,
-            style_overrides=_style_string_to_overrides(text_cell.get("style", "")),
+            style_overrides=_overrides_of(text_cell.get("style", "")),
         ),
     ]
     row_style = str((entry or {}).get("style", ""))
@@ -585,7 +297,7 @@ def _compound_row_override(
         if (value := (entry or {}).get(key)) is not None
     }
     row_cell = NodeChildCell(
-        style_overrides=_style_string_to_overrides(row_style),
+        style_overrides=_overrides_of(row_style),
         geometry_attributes=row_geometry,
         child_cells=leaf_cells,
     )
@@ -606,7 +318,7 @@ def _append_node(mx_root: ET.Element, node: Node, ctx: _GenCtx) -> None:
         child_cells = node.child_cells
         outer_label = None
     if ctx.apply_overrides:
-        base_style = _apply_corrections(
+        base_style = merge_style(
             base_style, ctx.styles.style_corrections(node.type)
         )
     cell_attrs = _build_node_cell_attrs(
@@ -693,7 +405,7 @@ def _maybe_wrap_object(
     )
 
 
-def _non_null_attrs(attrs: dict[str, _StyleValue]) -> dict[str, str]:
+def _non_null_attrs(attrs: dict[str, StyleValue]) -> dict[str, str]:
     """Convert non-null style-like attributes to XML string attrs."""
     return {key: str(value) for key, value in attrs.items() if value is not None}
 
@@ -702,7 +414,7 @@ def _wrap_child_object(
     mx_root: ET.Element,
     child_id: str,
     label: str,
-    object_attributes: dict[str, _StyleValue],
+    object_attributes: dict[str, StyleValue],
 ) -> ET.Element | None:
     """Wrap a child cell in a <UserObject> element when object attrs exist."""
     obj_attrs = _non_null_attrs(object_attributes)
@@ -733,7 +445,7 @@ def _build_node_child_cell_attrs(
         cell_attrs.pop("value", None)
     cell_attrs.update(_non_null_attrs(child.cell_attributes))
 
-    style = _overrides_to_style(child.style_overrides)
+    style = format_style(child.style_overrides)
     if style:
         cell_attrs["style"] = style
     return cell_attrs
@@ -795,9 +507,9 @@ def _build_edge_style(edge: Edge, ctx: _GenCtx, variant: int) -> str:
     base_style = ctx.styles.resolve_edge_style(edge.type, variant)
     # Strip orthogonal routing tokens — only allowed for container edges
     # (or when a type-level correction below asks for them explicitly).
-    full_style = _strip_style_tokens(base_style, {"edgeStyle", "elbow"})
+    full_style = remove_style_keys(base_style, {"edgeStyle", "elbow"})
     if ctx.apply_overrides:
-        full_style = _apply_corrections(
+        full_style = merge_style(
             full_style, ctx.styles.style_corrections(edge.type)
         )
     if edge.source_id in ctx.border_ids:
@@ -821,7 +533,7 @@ def _coerce_variant(edge: Edge) -> int:
     ``edge.extra`` is untyped notation-supplied data, so a non-numeric variant
     must not abort the whole generation with a bare ``ValueError``.
     """
-    raw = edge.extra.get("variant", 1)
+    raw = edge.extra.get(EDGE_VARIANT_KEY, 1)
     try:
         return int(raw)
     except (TypeError, ValueError):
@@ -986,7 +698,7 @@ def _edge_endpoint_label_cells(
         value = edge.extra.get(slot)
         if not value:
             continue
-        overrides = _style_string_to_overrides(str(template.get("style", "")))
+        overrides = _overrides_of(str(template.get("style", "")))
         if vertical_align:
             overrides["verticalAlign"] = vertical_align
         cells.append(
@@ -1023,7 +735,7 @@ def _append_edge_child(
         if value is not None:
             cell_attrs[key] = str(value)
 
-    style = _overrides_to_style(child.style_overrides)
+    style = format_style(child.style_overrides)
     if style:
         cell_attrs["style"] = style
 
@@ -1044,14 +756,15 @@ def _append_edge_child(
 
 def _style_overrides_for_edge(edge: Edge) -> str:
     """Build style override tokens for an edge."""
-    tokens = _style_tokens(edge.style_overrides)
-    anchor_tokens = _anchor_tokens("exit", edge.source_anchor)
-    if anchor_tokens:
-        tokens.append(anchor_tokens)
-    anchor_tokens = _anchor_tokens("entry", edge.target_anchor)
-    if anchor_tokens:
-        tokens.append(anchor_tokens)
-    return _tokens_to_style(tokens)
+    anchors = [
+        tokens
+        for tokens in (
+            _anchor_tokens("exit", edge.source_anchor),
+            _anchor_tokens("entry", edge.target_anchor),
+        )
+        if tokens
+    ]
+    return format_style(edge.style_overrides) + "".join(f"{t};" for t in anchors)
 
 
 def _anchor_tokens(prefix: str, anchor: str | Anchor) -> str:
@@ -1080,11 +793,6 @@ def _anchor_tokens(prefix: str, anchor: str | Anchor) -> str:
     return ";".join(tokens)
 
 
-def _overrides_to_style(overrides: dict[str, _StyleValue]) -> str:
-    """Convert a style-override dict to a semicolon-delimited style string."""
-    return _tokens_to_style(_style_tokens(overrides))
-
-
 def generate(
     document: Document,
     styles: StyleProvider,
@@ -1096,6 +804,16 @@ def generate(
     so the generator holds no global state. Returns a complete ``<mxfile>``
     document as a pretty-printed string.
     """
+    return to_string(generate_element(document, styles, diagram_id))
+
+
+def generate_element(
+    document: Document,
+    styles: StyleProvider,
+    diagram_id: str = "generated-diagram",
+) -> ET.Element:
+    """The ``<mxfile>`` element :func:`generate` serialises, for a caller
+    that assembles several pages into one file without a parse round trip."""
     root = ET.Element("mxfile", {"host": "app.diagrams.net"})
 
     diagram_attrs: dict[str, str] = {
@@ -1161,4 +879,4 @@ def generate(
     for edge in document.edges:
         _append_edge(mx_root, edge, ctx)
 
-    return to_string(root)
+    return root

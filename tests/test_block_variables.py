@@ -13,7 +13,7 @@ import pytest
 
 from mdg_drawio.contracts import Document, MultiPageDocument
 from mdg_drawio.notation import DslError, parse
-from mdg_drawio.notation._core.dsl_engine import extract_block_variables
+from mdg_drawio.notation._core import extract_block_variables
 
 # ---------------------------------------------------------------------------
 # extract_block_variables — the pre-pass in isolation

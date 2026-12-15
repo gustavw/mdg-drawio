@@ -10,30 +10,13 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 from mdg_drawio.contracts import (
-    C4_SCALER_EXTRA_LINE_COUNT,
-    C4_SCALER_FRAGMENT_GAP,
-    C4_SCALER_HORIZONTAL_PADDING,
-    C4_SCALER_LINE_HEIGHT,
-    C4_SCALER_MAX_WIDTH,
-    C4_SCALER_PERSON_ASPECT_RATIO,
-    C4_SCALER_RECTANGULAR_HEIGHT_SCALE,
-    C4_SCALER_SUBTITLE_KEY,
-    C4_SCALER_TITLE_LINE_HEIGHT,
-    C4_SCALER_VERTICAL_PADDING,
-    C4_SCALER_WIDTH_CUSHION,
+    PADDING_EXTRA_KEY_PREFIX,
     PALETTE_MODE,
-    ROTATED_LABEL_PADDING,
-    SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-    SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-    SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    SMALL_BOX_SCALER_VERTICAL_PADDING,
-    Anchor,
     PageLink,
     page_diagram_id,
 )
@@ -46,7 +29,7 @@ from mdg_drawio.generator import (
     Node,
     StyleProvider,
     create_style_provider,
-    generate,
+    generate_element,
     read_overlay,
     to_string,
 )
@@ -55,20 +38,18 @@ from mdg_drawio.layout import (
     Config,
     ShapeScalingConfig,
     SizeResolver,
-    absolute_node_boxes,
+    annotate_style_hints,
     build_parent_map,
     create_size_resolver,
     create_style_resolver,
     detach_border_children,
     dispatch_layout,
-    estimate_text_width,
-    padding_dict,
+    finish_page_layout,
     reattach_border_children,
-    regrow_containers_to_fit_children,
-    resolve_page_size,
     scale_node_sizes,
 )
 from mdg_drawio.notation import (
+    DEFAULT_LIBRARY,
     LIBRARIES,
     DslError,
     check_bpmn_rules,
@@ -84,7 +65,6 @@ from .validate import validate_generated_xml
 # ---------------------------------------------------------------------------
 
 _USE_RE = re.compile(r"^\s*use\s+(\w+)", re.MULTILINE)
-_DEFAULT_NOTATION = "c4"
 
 
 def _detect_notation(source: str) -> str:
@@ -99,7 +79,7 @@ def _detect_notation(source: str) -> str:
     """
     m = _USE_RE.search(source)
     if m is None:
-        return _DEFAULT_NOTATION
+        return DEFAULT_LIBRARY
     notation = m.group(1)
     if notation not in LIBRARIES:
         raise ValueError(
@@ -109,328 +89,52 @@ def _detect_notation(source: str) -> str:
     return notation
 
 
-# ---------------------------------------------------------------------------
-# Layout mode detection from frontmatter
-# ---------------------------------------------------------------------------
-
-_FRONTMATTER_RE = re.compile(
-    r"^---\s*$(.*?)^---\s*$", re.MULTILINE | re.DOTALL
-)
-# Every real .mdg uses "mode:" for the layout algorithm (layered/process/
-# sequence/palette) -- see GRAMMAR.md and every committed fixture.
-_LAYOUT_MODE_RE = re.compile(r"^mode:\s*(\S+)", re.MULTILINE)
+# The layout algorithm when a page's frontmatter names no ``mode:``.
 _DEFAULT_LAYOUT_MODE = "layered"
 _VALID_DIRECTIONS = ("TB", "LR")
 
 
-def _c4_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing policy for the C4 notation.
+def _shape_scaling(library: str, registry: dict[str, Any]) -> ShapeScalingConfig:
+    """Text-driven sizing for *library*, as its registry declares it.
 
-    Node types are grouped so every shape in a category scales symmetrically:
-    people keep a fixed aspect ratio, while boxed shapes (system/container/
-    component) share width and a reduced height relative to their text.
+    Shapes with a ``text_sizing`` entry grow to fit their label, with the
+    library-wide ``text_sizing`` parameters; shapes sharing a ``group`` are
+    sized together. A library that marks no shape is not scaled (archimate3:
+    its default variants are roomy, and its compact variant is small on
+    purpose).
     """
-    shape_scale_groups: dict[str, str] = {
-        "c4.Person": "c4.person",
-        "c4.Person_Ext": "c4.person",
-        "c4.System": "c4.system",
-        "c4.System_Ext": "c4.system",
-        "c4.Container": "c4.container",
-        "c4.ContainerDb": "c4.container",
-        "c4.ContainerMicroservice": "c4.container",
-        "c4.ContainerQueue": "c4.container",
-        "c4.ContainerWebBrowser": "c4.container",
-        "c4.Component": "c4.component",
+    marked = [
+        (f"{library}.{shape['function']}", shape["text_sizing"])
+        for shape in registry.get("shapes", [])
+        if isinstance(shape.get("text_sizing"), dict)
+    ]
+    if not marked:
+        return ShapeScalingConfig()
+    grouped = [
+        (node_type, f"{library}.{sizing['group']}", sizing)
+        for node_type, sizing in marked
+        if "group" in sizing
+    ]
+    params: dict[str, Any] = {
+        key: tuple(value) if isinstance(value, list) else value
+        for key, value in registry.get("text_sizing", {}).items()
     }
-    rectangular_groups = ("c4.system", "c4.container", "c4.component")
-    return ShapeScalingConfig(
+    scaling = ShapeScalingConfig(
         enabled=True,
-        type_groups=shape_scale_groups,
-        aspect_ratio_groups={"c4.person": C4_SCALER_PERSON_ASPECT_RATIO},
-        height_scale_groups={
-            group_id: C4_SCALER_RECTANGULAR_HEIGHT_SCALE
-            for group_id in rectangular_groups
+        node_types={node_type for node_type, _ in marked},
+        type_groups={node_type: group for node_type, group, _ in grouped},
+        aspect_ratio_groups={
+            group: float(sizing["aspect_ratio"])
+            for _, group, sizing in grouped
+            if "aspect_ratio" in sizing
         },
-        leading_extra_text_keys=(C4_SCALER_SUBTITLE_KEY,),
-        extra_text_keys=(),
-        horizontal_padding=C4_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=C4_SCALER_VERTICAL_PADDING,
-        line_height=C4_SCALER_LINE_HEIGHT,
-        title_line_height=C4_SCALER_TITLE_LINE_HEIGHT,
-        fragment_gap=C4_SCALER_FRAGMENT_GAP,
-        extra_line_count=C4_SCALER_EXTRA_LINE_COUNT,
-        width_cushion=C4_SCALER_WIDTH_CUSHION,
-        max_width=C4_SCALER_MAX_WIDTH,
+        height_scale_groups={
+            group: float(sizing["height_scale"])
+            for _, group, sizing in grouped
+            if "height_scale" in sizing
+        },
     )
-
-
-# ERD vertex functions with no rows of their own (rows.allowed == []) --
-# Table/RowKey/Row/EntityTable are deliberately excluded: those already size
-# correctly from their row content via the childLayout=tableLayout/
-# stackLayout container path (_stack_children), so scaling them again here
-# would be redundant rather than wrong, but adds nothing.
-_ERD_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "erd.EntityRect",
-        "erd.EntityRounded",
-        "erd.WeakEntity",
-        "erd.Attribute",
-        "erd.KeyAttribute",
-        "erd.WeakKeyAttribute",
-        "erd.DerivedAttribute",
-        "erd.MultivalueAttribute",
-        "erd.AssociativeEntity",
-        "erd.Relationship",
-        "erd.IdentifyingRelationship",
-        "erd.Cloud",
-        "erd.Note",
-    }
-)
-
-
-def _erd_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for ERD's row-less shapes.
-
-    Every one of these has a small, fixed palette default (e.g. 100x40 for
-    EntityRect/EntityRounded) sized for a short single word, and no
-    mechanism grows it for a longer or multi-line label (e.g. "Employee\\n
-    (source system: SuccessFactors)") -- it silently overflows the box.
-    Padding/line-height are tuned down from C4's defaults: ERD entities are
-    small, tight boxes with plain (non-bold, ~12px) labels, not C4's bold
-    title-card style.
-    """
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_ERD_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# Plain (non-bold, ~12px label) small-box leaf shapes in the general-purpose
-# shape library. List/ListItem are deliberately excluded: List already has
-# childLayout=stackLayout, so ListItem already sizes correctly via the same
-# _stack_children path Table/RowKey use in ERD.
-_GENERAL_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "general.Rectangle",
-        "general.RoundedRectangle",
-        "general.Process",
-        "general.Parallelogram",
-        "general.Trapezoid",
-        "general.Text",
-    }
-)
-
-
-def _general_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for the general-purpose shape library's leaf boxes.
-
-    These carry arbitrary user text more often than any other notation --
-    Rectangle/RoundedRectangle/etc. are the generic building blocks reached
-    for when no specialized notation fits -- yet had the smallest, most
-    generic palette defaults (120x60) and no growth mechanism at all.
-    """
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_GENERAL_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# UML 2.5's leaf shapes most likely to carry a real (not structural-marker)
-# label. Ports, pseudostate nodes (InitialPseudoState, FinalState,
-# ShallowHistory, Junction, ...) are deliberately excluded: those are small
-# by design in the UML spec itself (unlabeled or a single glyph), not an
-# oversight -- growing them to fit a hypothetical long label would misrender
-# standard notation.
-_UML25_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "uml25.Comment",
-        "uml25.Instance",
-        "uml25.Property",
-    }
-)
-
-
-def _uml25_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for UML 2.5's free-text-bearing leaf shapes."""
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_UML25_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# The legacy "uml" library's leaf shapes with rows.allowed == [] and a real
-# label. Item/Title/Divider/Spacer/SelfCall/LollipopNotation are row-like or
-# structural helpers for other composite shapes, not directly-placed leaf
-# vertices, so they're excluded here.
-_UML_LEAF_SHAPE_TYPES = frozenset(
-    {
-        "uml.Object",
-        "uml.Interface",
-        "uml.Module",
-        "uml.Package",
-    }
-)
-
-
-def _uml_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for the legacy UML library's leaf shapes."""
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_UML_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# BPMN2's free-text annotation. Every other small-boxed bpmn2 shape is either
-# a choreography-specific band meant to nest inside a composite activity
-# (Participant*, part=1) or a niche Conversation-family hexagon -- both
-# conventionally carry short labels and have no confirmed overflow bug, so
-# they're left alone rather than speculatively widened.
-_BPMN2_LEAF_SHAPE_TYPES = frozenset({"bpmn2.TextAnnotation"})
-
-
-def _bpmn2_shape_scaling() -> ShapeScalingConfig:
-    """Text-driven sizing for BPMN2's free-text annotation shape."""
-    return ShapeScalingConfig(
-        enabled=True,
-        node_types=set(_BPMN2_LEAF_SHAPE_TYPES),
-        horizontal_padding=SMALL_BOX_SCALER_HORIZONTAL_PADDING,
-        vertical_padding=SMALL_BOX_SCALER_VERTICAL_PADDING,
-        title_font_size=SMALL_BOX_SCALER_TITLE_FONT_SIZE,
-        title_line_height=SMALL_BOX_SCALER_TITLE_LINE_HEIGHT,
-    )
-
-
-# Notation → default shape-scaling factory. The engine is the only layer
-# allowed to bridge notation and layout (see the cross-package import rule in
-# the architecture tests), so notation-specific layout policy is wired here.
-# Adding scaling support for a new notation is a single declarative entry —
-# no new control flow.
-#
-# archimate3 is deliberately absent: every element's default (.v1) variant
-# already has a comfortable 150x75 palette size. Only the opt-in compact
-# icon variant (variant=2, ~60x35) is small, and that's the point of
-# choosing it -- growing it back up would defeat the denser look the author
-# asked for.
-_SHAPE_SCALING_BY_NOTATION: dict[str, Callable[[], ShapeScalingConfig]] = {
-    "c4": _c4_shape_scaling,
-    "erd": _erd_shape_scaling,
-    "general": _general_shape_scaling,
-    "uml25": _uml25_shape_scaling,
-    "uml": _uml_shape_scaling,
-    "bpmn2": _bpmn2_shape_scaling,
-}
-
-
-def _apply_default_shape_scaling(notation: str, config: Config) -> Config:
-    """Apply a notation's default scaler unless one is already configured."""
-    if config.shape_scaling.enabled:
-        return config
-    factory = _SHAPE_SCALING_BY_NOTATION.get(notation)
-    if factory is None:
-        return config
-    return replace(config, shape_scaling=factory())
-
-
-# BPMN data artifacts: annotations linked by association, not sequence flow --
-# excluded from ranking so ProcessLayout floats them above whichever task
-# they're associated with (see mdg_drawio.layout.process) instead of slotting
-# them into the ranked sequence. Matched by DSL function name (the part of
-# Node.type after the library prefix), not registry lookup: this is a fixed,
-# well-known BPMN vocabulary, not something a registry edit should silently
-# change the meaning of here.
-_BPMN2_DATA_ARTIFACT_FUNCTIONS = frozenset(
-    {
-        "DataObject",
-        "DataObjectCollection",
-        "DataInput",
-        "DataInputCollection",
-        "DataOutput",
-        "DataOutputCollection",
-        "DataStore",
-        # Text annotations, linked by association.
-        "Annotation",
-        "TextAnnotation",
-    }
-)
-
-
-def _bpmn2_rank_exclude_ids(nodes: list[Node]) -> frozenset[str]:
-    return frozenset(
-        node.id
-        for node in nodes
-        if node.type.rsplit(".", 1)[-1] in _BPMN2_DATA_ARTIFACT_FUNCTIONS
-    )
-
-
-# Notation → rank-exclusion detector, same bridging pattern as shape scaling.
-_RANK_EXCLUDE_BY_NOTATION: dict[str, Callable[[list[Node]], frozenset[str]]] = {
-    "bpmn2": _bpmn2_rank_exclude_ids,
-}
-
-
-# Notation → edge types that connect without ordering (see
-# Config.rank_exclude_edge_types). BPMN message flows run between pools,
-# which stack; ranking along them would put one pool after the other.
-_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION: dict[str, frozenset[str]] = {
-    "bpmn2": frozenset(
-        {
-            "bpmn2.MessageFlow",
-            "bpmn2.InitiatingMessageFlowWithDecorator",
-            "bpmn2.NonInitiatingMessageFlowWithDecorator",
-            "bpmn2.ConversationLink",
-        }
-    ),
-}
-
-
-def _resolve_rank_exclude_ids(notation: str, nodes: list[Node]) -> frozenset[str]:
-    factory = _RANK_EXCLUDE_BY_NOTATION.get(notation)
-    if factory is None:
-        return frozenset()
-    return factory(nodes)
-
-
-def _resolve_layout_config(notation: str, mode: str) -> Config:
-    """Import the notation's ``layout.py`` and call ``get_layout_config(mode)``.
-
-    Falls back to ``Config()`` defaults when the notation has no
-    ``layout.py`` module, then layers on the notation's default shape scaling.
-    """
-    try:
-        mod = __import__(
-            f"mdg_drawio.notation.{notation}.layout", fromlist=["get_layout_config"]
-        )
-        config = mod.get_layout_config(mode)
-    except (ImportError, AttributeError):
-        config = Config()
-    return _apply_default_shape_scaling(notation, config)
-
-
-def _detect_layout_mode(source: str) -> str:
-    """Extract the layout mode from YAML frontmatter."""
-    m = _FRONTMATTER_RE.search(source)
-    if not m:
-        return _DEFAULT_LAYOUT_MODE
-    lm = _LAYOUT_MODE_RE.search(m.group(1))
-    if lm:
-        return lm.group(1)
-    return _DEFAULT_LAYOUT_MODE
+    return replace(scaling, **params)
 
 
 def _normalize_direction(raw: str) -> str | None:
@@ -578,20 +282,9 @@ def _hide_implied_containment_edges(nodes: list[Node], edges: list[Edge]) -> Non
 
 
 # draw.io colour style keys read into the overlay (see generator/overlay.py's
-# _PRESERVED_NODE_STYLE_KEYS) but excluded from a node whose library is in
-# _COLOR_SEMANTIC_LIBRARIES below.
+# _PRESERVED_NODE_STYLE_KEYS) but dropped for a node whose library declares
+# ``semantic_color: true`` in its registry.
 _COLOR_STYLE_KEYS = frozenset({"fillColor", "strokeColor", "fontColor"})
-
-# Notations where colour routinely encodes a real, .mdg-driven distinction
-# (a C4 Person vs Person_Ext, an ArchiMate layer convention, a UML
-# stereotype) rather than a purely decorative choice -- a manual colour
-# tweak there is deliberately NOT preserved across a plain regenerate, so it
-# can never mask an intentional type/variant change made in the .mdg.
-# Every other notation's colour (erd, general, bpmn2, ...) is treated as
-# decorative and preserved the same way text alignment already is. Extend
-# this set, never the exclusion logic itself, if another notation turns out
-# to encode meaning in colour too.
-_COLOR_SEMANTIC_LIBRARIES = frozenset({"archimate3", "c4", "uml", "uml25"})
 
 
 def _node_library(node_type: str) -> str:
@@ -599,7 +292,9 @@ def _node_library(node_type: str) -> str:
 
 
 def _inject_node_overlay(
-    nodes: list[Node], overlay: GeometryOverlay | None
+    nodes: list[Node],
+    overlay: GeometryOverlay | None,
+    semantic_color: frozenset[str] = frozenset(),
 ) -> None:
     """Apply existing node positions and preserved style tokens from overlay.
 
@@ -607,7 +302,8 @@ def _inject_node_overlay(
     last, so a manual edit made directly in draw.io always wins over the
     palette/config default on the next plain regenerate -- the same "what's
     already there survives" contract geometry already gets. Colour keys are
-    dropped first for a node in a _COLOR_SEMANTIC_LIBRARIES notation.
+    dropped first for a node of a library in *semantic_color*, where colour
+    encodes a .mdg-driven distinction that a manual tweak must not mask.
     """
     if not overlay:
         return
@@ -620,7 +316,7 @@ def _inject_node_overlay(
             node.height = geo.get("height", node.height)
         if node.id in overlay.node_styles:
             style = overlay.node_styles[node.id]
-            if _node_library(node.type) in _COLOR_SEMANTIC_LIBRARIES:
+            if _node_library(node.type) in semantic_color:
                 style = {
                     k: v for k, v in style.items() if k not in _COLOR_STYLE_KEYS
                 }
@@ -683,59 +379,13 @@ def _inject_edge_overlay(
                 ]
 
 
-def _content_size_for_page(
-    nodes: list[Node],
-    edges: list[Edge],
-) -> tuple[float, float]:
-    """Return final absolute content width/height after layout mutations."""
-    xs: list[float] = []
-    ys: list[float] = []
-    rights: list[float] = []
-    bottoms: list[float] = []
-
-    for x, y, width, height in absolute_node_boxes(nodes).values():
-        xs.append(x)
-        ys.append(y)
-        rights.append(x + width)
-        bottoms.append(y + height)
-
-    for edge in edges:
-        for waypoint in edge.waypoints:
-            xs.append(waypoint.x)
-            ys.append(waypoint.y)
-            rights.append(waypoint.x)
-            bottoms.append(waypoint.y)
-
-    if not xs:
-        return 0.0, 0.0
-
-    return max(rights) - min(xs), max(bottoms) - min(ys)
-
-
-def _resolve_page_size_for_final_content(
-    nodes: list[Node],
-    edges: list[Edge],
-    *,
-    config: Config | None = None,
-) -> tuple[int, int]:
-    """Resolve page size from the final (post-layout) content bounds."""
-    cfg = config or Config()
-    content_width, content_height = _content_size_for_page(nodes, edges)
-    return resolve_page_size(
-        content_width=content_width,
-        content_height=content_height,
-        margin_x=cfg.margin_x,
-        margin_y=cfg.margin_y,
-        aspect_ratio=cfg.aspect_ratio,
-    )
-
-
 def _apply_layout_to_document(
     page: Document,
     size_of: SizeResolver,
     layout_mode: str,
     config: Config | None = None,
     border_attached_ids: frozenset[str] = frozenset(),
+    semantic_color: frozenset[str] = frozenset(),
 ) -> Document:
     """Run layout on a page, mutating nodes and edges in-place.
 
@@ -748,7 +398,7 @@ def _apply_layout_to_document(
     _deduplicate_nodes(page)
     if page.diagram.mode != PALETTE_MODE:
         _hide_implied_containment_edges(page.nodes, page.edges)
-    _inject_node_overlay(page.nodes, overlay)
+    _inject_node_overlay(page.nodes, overlay, semantic_color)
     _resolve_node_sizes(page.nodes, size_of)
     scale_node_sizes(page.nodes, config)
 
@@ -772,20 +422,13 @@ def _apply_layout_to_document(
         result.nodes, result.edges, detached
     )
 
-    _inject_node_overlay(page.nodes, overlay)
+    _inject_node_overlay(page.nodes, overlay, semantic_color)
     # The overlay above can move a container's children away from the
     # positions layout grew the container to fit -- re-fit every container
     # to its children's now-final geometry so a manually-repositioned child
     # doesn't overflow (or leave dead space in) a stale-sized parent.
-    regrow_containers_to_fit_children(page.nodes, padding_dict(config or Config()))
-    _align_stacked_bands(page.nodes)
-    _anchor_cross_container_flows(
-        page.nodes, page.edges, (config or Config()).rank_exclude_edge_types
-    )
-
-    page_width, page_height = _resolve_page_size_for_final_content(
-        page.nodes, page.edges,
-        config=config,
+    page_width, page_height = finish_page_layout(
+        page.nodes, page.edges, config or Config()
     )
     page.diagram = replace(page.diagram, page_width=page_width, page_height=page_height)
     _inject_edge_overlay(page.edges, overlay)
@@ -802,7 +445,7 @@ def _generate_multipage(
     size_of: SizeResolver,
     styles: StyleProvider,
     overlays: list[GeometryOverlay] | None = None,
-    border_attached_types: frozenset[str] = frozenset(),
+    types: _RegistryLayoutTypes | None = None,
 ) -> str:
     """Generate a multi-diagram mxfile from parsed pages.
 
@@ -829,36 +472,41 @@ def _generate_multipage(
             f"— {detail}",
             file=sys.stderr,
         )
+    types = types or _RegistryLayoutTypes()
     for _i, (page_doc, page_source) in enumerate(pages):
         if _i < len(ovs):
             page_doc.geometry_overlay = ovs[_i]
-        # Prefer the mode the parser already recorded on the page itself --
-        # only fall back to re-deriving it from raw text when a notation's
-        # parse_page() left it unset.
-        layout_mode = page_doc.diagram.mode or _detect_layout_mode(page_source)
+        # The parser records the page's frontmatter ``mode:``.
+        layout_mode = page_doc.diagram.mode or _DEFAULT_LAYOUT_MODE
         notation = _detect_notation(page_source)
-        layout_config = _resolve_layout_config(notation, layout_mode)
+        layout_config = replace(
+            Config(),
+            shape_scaling=types.shape_scaling.get(notation, ShapeScalingConfig()),
+        )
         direction = _normalize_direction(page_doc.diagram.direction)
         if direction is not None:
             layout_config = replace(layout_config, direction=direction)
-        rank_exclude_ids = _resolve_rank_exclude_ids(notation, page_doc.nodes)
         layout_config = replace(
             layout_config,
-            rank_exclude_ids=rank_exclude_ids,
-            rank_exclude_edge_types=_RANK_EXCLUDE_EDGE_TYPES_BY_NOTATION.get(
-                notation, frozenset()
+            rank_exclude_ids=frozenset(
+                node.id for node in page_doc.nodes if node.type in types.unranked
             ),
+            rank_exclude_edge_types=types.unranked,
         )
         if page_doc.diagram.grid:
             layout_config = replace(layout_config, grid=True)
         border_attached_ids = frozenset(
-            node.id for node in page_doc.nodes if node.type in border_attached_types
+            node.id for node in page_doc.nodes if node.type in types.border_attached
         )
         page_doc = _apply_layout_to_document(
-            page_doc, size_of, layout_mode, layout_config, border_attached_ids
+            page_doc,
+            size_of,
+            layout_mode,
+            layout_config,
+            border_attached_ids,
+            types.semantic_color,
         )
-        page_xml = generate(page_doc, styles)
-        page_elem = ET.fromstring(page_xml)
+        page_elem = generate_element(page_doc, styles)
 
         # The generator wraps everything in <mxfile>; extract its children
         # and assign per-page IDs so draw.io doesn't reject duplicates.
@@ -909,181 +557,18 @@ def _normalize_pages(
 # ---------------------------------------------------------------------------
 
 
-_START_SIZE_RE = re.compile(r"startSize=(\d+)")
-
-
-_STACKING_CHILD_LAYOUTS = ("childLayout=stackLayout", "childLayout=tableLayout")
-
-
-def _annotate_stack_containers(
-    nodes: list[Node], style_of: Callable[[str, int], str]
-) -> None:
-    """Flag nodes whose palette shape stacks its children tightly.
-
-    draw.io has two child-layout primitives that both mean "children are
-    fixed-size rows/bands stacked with no gap, starting right after the
-    title band": ``childLayout=stackLayout`` (BPMN pools, UML classifier
-    members) and ``childLayout=tableLayout`` (ERD tables and their RowKey/Row
-    entries, the BPMN cross-functional flowchart, the C4 legend, the UML
-    activity partition). Without this, such a container's rows fall through
-    to the generic ranked-graph layout, which inserts a full
-    ``column_gap``/``row_gap`` between "siblings" that have no edges between
-    them -- rows that should be flush end up floating apart with dead space,
-    and their own border-line decorations (drawn flush against the row's own
-    edges) visibly stop short of the next row instead of meeting it.
-
-    Records ``extra['child_layout']='stack'`` and the title-band ``start_size``
-    so the container layout stacks their children tightly (matching draw.io)
-    instead of laying them out as free graph nodes. ``childLayout``/``startSize``
-    are generic draw.io style primitives, so this stays notation-agnostic.
-    """
-    children_of: dict[str, list[Node]] = {}
-    for node in nodes:
-        if node.parent_id is not None:
-            children_of.setdefault(node.parent_id, []).append(node)
-    for node in nodes:
-        style = style_of(node.type, node.variant)
-        if not any(marker in style for marker in _STACKING_CHILD_LAYOUTS):
-            continue
-        tokens = dict(
-            part.split("=", 1) for part in style.split(";") if "=" in part
-        )
-        band_left = (
-            tokens.get("horizontal") == "0" and tokens.get("horizontalStack") != "1"
-        )
-        if band_left:
-            # Title band down the left side (a BPMN pool's usual layout).
-            node.extra.setdefault("start_side", "left")
-        free = band_left and _holds_free_children(
-            children_of.get(node.id, []), style_of
-        )
-        node.extra.setdefault("child_layout", "free" if free else "stack")
-        if "start_size" not in node.extra:
-            match = _START_SIZE_RE.search(style)
-            node.extra["start_size"] = float(match.group(1)) if match else 0.0
-
-
-def _holds_free_children(
-    children: list[Node], style_of: Callable[[str, int], str]
-) -> bool:
-    """Whether a left-banded stacking container holds anything but bands.
-
-    A pool stacks its lanes, but a pool WITHOUT lanes holds the process
-    itself -- tasks, events, gateways -- which must be laid out as a flow
-    beside the title band, not stacked into full-width rows. The generator
-    then drops the shape's ``childLayout`` so draw.io does not re-stack them
-    on the first edit.
-    """
-    return any("swimlane" not in style_of(c.type, c.variant) for c in children)
-
-
-def _align_stacked_bands(nodes: list[Node]) -> None:
-    """Give top-level left-banded containers stacked in one column one width.
-
-    BPMN draws the pools of a collaboration as equally wide bands; process
-    layout stacks them but sizes each to its own content.
-    """
-    columns: dict[float, list[Node]] = {}
-    for node in nodes:
-        if node.parent_id is None and node.extra.get("start_side") == "left":
-            columns.setdefault(node.x, []).append(node)
-    for column in columns.values():
-        if len(column) < 2:
-            continue
-        width = max(node.width for node in column)
-        for node in column:
-            node.width = width
-
-
-def _anchor_cross_container_flows(
-    nodes: list[Node], edges: list[Edge], edge_types: frozenset[str]
-) -> None:
-    """Run unranked flows between stacked containers straight up or down.
-
-    Such a flow (a BPMN message flow between pools) is left to draw.io's
-    router, which otherwise picks whichever sides it likes -- often a side
-    edge, running along the sequence flow. Leaving the bottom of the upper
-    shape and entering the top of the lower one keeps it vertical. An anchor
-    the source already set wins.
-    """
-    if not edge_types:
-        return
-    boxes = absolute_node_boxes(nodes)
-    for edge in edges:
-        if edge.type not in edge_types or edge.source_anchor or edge.target_anchor:
-            continue
-        source, target = boxes.get(edge.source_id), boxes.get(edge.target_id)
-        if source is None or target is None:
-            continue
-        if target[1] >= source[1] + source[3]:
-            edge.source_anchor, edge.target_anchor = Anchor(0.5, 1), Anchor(0.5, 0)
-        elif source[1] >= target[1] + target[3]:
-            edge.source_anchor, edge.target_anchor = Anchor(0.5, 0), Anchor(0.5, 1)
-
-
-def _annotate_rotated_label_sizing(
-    nodes: list[Node], style_of: Callable[[str, int], str]
-) -> None:
-    """Ensure a swimlane/pool container is long enough to fit its OWN title
-    on one line.
-
-    draw.io's ``swimlane`` shape draws its title in a narrow ``startSize``
-    band; when the container is too short along the title's reading axis,
-    ``whiteSpace=wrap`` breaks it into sub-lines that don't fit the band's
-    thickness and render as overlapping text. Setting a ``min_width``/
-    ``min_height`` hint (consumed by ``_grow_parent_to_fit_children``) keeps
-    the container at least as long as its own label needs, independent of
-    how much room its children require. ``horizontal=0`` rotates the title
-    onto the left edge (reading along the container's height); otherwise it
-    reads normally along the width. Notation-agnostic: any library's
-    swimlane-shaped container benefits identically.
-    """
-    for node in nodes:
-        if not node.label:
-            continue
-        style = style_of(node.type, node.variant)
-        if "swimlane" not in style:
-            continue
-        required = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
-        axis = "min_height" if "horizontal=0" in style else "min_width"
-        node.extra.setdefault(axis, required)
-
-
-def _annotate_outside_labels(
-    nodes: list[Node], style_of: Callable[[str, int], str]
-) -> None:
-    """Record how much width a label drawn outside its shape takes up.
-
-    A ``labelPosition=right`` shape (e.g. a BPMN text annotation's bracket,
-    its text to the right) reaches past its geometry by the text's width
-    (``extra['outside_label_width']``); a ``verticalLabelPosition=bottom``
-    shape (a data object, an event) is as wide as the wider of itself and
-    its caption (``extra['label_width']``). Layout uses both to keep a
-    neighbour off the text. Notation-agnostic: keyed on the style tokens.
-    """
-    for node in nodes:
-        if not node.label:
-            continue
-        style = style_of(node.type, node.variant)
-        text = estimate_text_width(node.label) + ROTATED_LABEL_PADDING
-        if "labelPosition=right" in style:
-            node.extra.setdefault("outside_label_width", text)
-        elif "verticalLabelPosition=bottom" in style:
-            node.extra.setdefault("label_width", text)
-
-
 def _annotate_type_padding(nodes: list[Node], styles: StyleProvider) -> None:
-    """Inject per-type extra inner padding from the override config.
+    """Inject per-type extra inner padding from the registry corrections.
 
-    A shape whose type declares a ``padding`` block (see generator
-    ``style_overrides.yaml``) gets that clearance added to its children's inset,
-    e.g. so inner shapes clear a top header. Notation-agnostic.
+    A shape whose registry entry declares ``corrections.padding`` gets that
+    clearance added to its children's inset, e.g. so inner shapes clear a top
+    header. Notation-agnostic.
     """
     for node in nodes:
         for side, value in styles.type_padding(node.type).items():
             if value is None:
                 continue
-            node.extra.setdefault(f"padding_extra_{side}", float(value))
+            node.extra.setdefault(f"{PADDING_EXTRA_KEY_PREFIX}{side}", float(value))
 
 
 def _read_overlays(output_path: Path, force: bool) -> list[GeometryOverlay]:
@@ -1105,14 +590,47 @@ def _read_overlays(output_path: Path, force: bool) -> list[GeometryOverlay]:
         return []
 
 
-def _border_attached_types(registries: dict[str, dict[str, Any]]) -> frozenset[str]:
-    """``<lib>.<Function>`` types whose registry entry sits on its parent's
-    border when nested (``attach: border``, e.g. BPMN boundary events)."""
-    return frozenset(
-        f"{library}.{shape['function']}"
+@dataclass(frozen=True)
+class _RegistryLayoutTypes:
+    """``<lib>.<Function>`` types whose registry entry asks layout for
+    special handling.
+
+    ``border_attached``: sits on its parent's border when nested
+    (``attach: border``, e.g. BPMN boundary events). ``unranked``: takes no
+    part in the flow's ordering (``ranked: false``, e.g. BPMN data objects,
+    text annotations and message flows).
+    """
+
+    border_attached: frozenset[str] = frozenset()
+    unranked: frozenset[str] = frozenset()
+    # Libraries whose colour carries meaning (``semantic_color``).
+    semantic_color: frozenset[str] = frozenset()
+    # Library -> its text-driven sizing (``text_sizing`` in the registry).
+    shape_scaling: dict[str, ShapeScalingConfig] = field(default_factory=dict)
+
+
+def _registry_layout_types(
+    registries: dict[str, dict[str, Any]],
+) -> _RegistryLayoutTypes:
+    shapes = [
+        (f"{library}.{shape['function']}", shape)
         for library, registry in registries.items()
         for shape in registry.get("shapes", [])
-        if shape.get("attach") == "border"
+    ]
+    return _RegistryLayoutTypes(
+        border_attached=frozenset(
+            t for t, shape in shapes if shape.get("attach") == "border"
+        ),
+        unranked=frozenset(t for t, shape in shapes if shape.get("ranked") is False),
+        semantic_color=frozenset(
+            library
+            for library, registry in registries.items()
+            if registry.get("semantic_color") is True
+        ),
+        shape_scaling={
+            library: _shape_scaling(library, registry)
+            for library, registry in registries.items()
+        },
     )
 
 
@@ -1165,15 +683,15 @@ def convert(
     style_of = create_style_resolver(styles=styles, registries=registries)
     style_provider = create_style_provider(registries, styles)
     for page_doc, _page_src in pages:
-        _annotate_stack_containers(page_doc.nodes, style_of)
-        _annotate_rotated_label_sizing(page_doc.nodes, style_of)
-        _annotate_outside_labels(page_doc.nodes, style_of)
+        annotate_style_hints(
+            page_doc.nodes, style_of, style_provider.row_type_entry
+        )
         # Palette/golden pages render verbatim — no type-level padding overrides.
         if page_doc.diagram.mode != PALETTE_MODE:
             _annotate_type_padding(page_doc.nodes, style_provider)
     xml_output = _generate_multipage(
         pages, size_of, style_provider, overlays,
-        _border_attached_types(registries),
+        _registry_layout_types(registries),
     )
 
     # Pre-write validation guardrail

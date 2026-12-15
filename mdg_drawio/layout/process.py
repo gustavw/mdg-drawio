@@ -11,25 +11,18 @@ from math import ceil
 
 from ._container_layout import absolute_node_boxes
 from ._types import (
+    PADDING_EXTRA_KEY_PREFIX,
     BaseLayout,
     Edge,
     Node,
     Result,
     SizeResolver,
-    resolve_node_size,
+    fill_missing_sizes,
 )
 from .config import Config
 from .layered import LayeredLayout
 
-
-def _resolve_missing_sizes(nodes: list[Node], size_of: SizeResolver) -> None:
-    """Fill missing dimensions for nodes that bypass layered layout."""
-    for node in nodes:
-        width, height = resolve_node_size(size_of, node)
-        if not node.width:
-            node.width = float(width)
-        if not node.height:
-            node.height = float(height)
+_PADDING_EXTRA_TOP = f"{PADDING_EXTRA_KEY_PREFIX}top"
 
 
 def _reserve_headroom_for_excluded(
@@ -73,15 +66,15 @@ def _reserve_headroom_for_excluded(
     for parent_id, extra in needed_top.items():
         parent = node_by_id.get(parent_id)
         if parent is not None:
-            raw_existing = parent.extra.get("padding_extra_top", 0.0)
+            raw_existing = parent.extra.get(_PADDING_EXTRA_TOP, 0.0)
             try:
                 existing = float(raw_existing)
             except (TypeError, ValueError) as exc:
                 raise ValueError(
-                    f"node {parent.id!r}: padding 'padding_extra_top' "
+                    f"node {parent.id!r}: padding {_PADDING_EXTRA_TOP!r} "
                     f"must be numeric, got {raw_existing!r}"
                 ) from exc
-            parent.extra["padding_extra_top"] = max(existing, extra)
+            parent.extra[_PADDING_EXTRA_TOP] = max(existing, extra)
 
 
 def _extra_float(node: Node, key: str) -> float:
@@ -223,7 +216,7 @@ class ProcessLayout(BaseLayout):
             rank_edge_ids = {id(e) for e in rank_edges}
             passthrough_edges = [e for e in edges if id(e) not in rank_edge_ids]
 
-        _resolve_missing_sizes(excluded_nodes, size_of)
+        fill_missing_sizes(excluded_nodes, size_of)
         _reserve_headroom_for_excluded(
             ranked_nodes, excluded_nodes, passthrough_edges, gap=cfg.column_gap
         )

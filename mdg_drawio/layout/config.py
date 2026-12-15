@@ -1,9 +1,9 @@
 """Layout configuration — notation-modifiable parameters.
 
 A ``Config`` is the single source of truth for margins, gaps, direction,
-aspect ratio, and boundary padding. Each notation module exports a
-``get_layout_config(mode: str) -> Config`` function. The CLI resolves the
-config for the active notation/mode and passes it to ``BaseLayout.apply()``.
+aspect ratio, and boundary padding. The engine resolves the config for each
+page (defaults plus the notation's shape scaling, rank exclusions and the
+frontmatter direction) and passes it to ``BaseLayout.apply()``.
 
 Layout algorithms read from ``config`` exclusively — they carry no hard-coded
 defaults of their own.
@@ -55,8 +55,9 @@ class ShapeScalingConfig:
 class Config:
     """Notation-adjustable layout parameters.
 
-    Every field has a sensible default.  Per-notation overrides go in
-    ``mdg_drawio/notation/<lib>/layout.py``.
+    Every field has a sensible default. The engine fills in the per-page
+    parts (the notation's text sizing from its registry, rank exclusions,
+    the frontmatter direction).
     """
 
     margin_x: float = DEFAULT_MARGIN_X

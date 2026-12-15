@@ -161,6 +161,13 @@ children MEAN depends on the registry entry of the parent function:
   bpmn2.SequenceFlow(timeout, remind)
   ```
 
+  A shape whose entry has **`ranked: false`** takes no part in the flow's
+  ordering in `mode: process`. Such a vertex floats above the node it is
+  connected to (BPMN data objects and text annotations sit above their
+  task, side by side), and such an edge connects without ordering its ends
+  (a BPMN message flow lets the pools it joins stack instead of being
+  ranked one after the other).
+
 - Parent declares **neither** → it cannot take a block; a trailing colon is an
   error.
 
@@ -197,6 +204,27 @@ association touches data; pools are not nested; boundary events are nested
 under the activity they sit on. Findings print as line-numbered warnings;
 `mdg <file> --strict` turns them into errors. Palette (`mode: palette`) pages
 are catalogues, not models, and are not checked.
+
+## Rendering policy in the registry
+
+How a notation is drawn is declared in its registry, not in code, so every
+package other than `notation/` treats all notations alike:
+
+- **`text_sizing`** (per shape): the shape grows to fit its label. Shapes
+  sharing a `group` get one size (the largest member), optionally with an
+  `aspect_ratio` or `height_scale`. The library-level `text_sizing` block
+  sets the paddings, line heights and maximum width.
+- **`ranked: false`** (per shape): see Nesting above.
+- **`corrections`** (per shape): where the raw palette rendering reads
+  wrong, a `style` block (draw.io tokens merged onto the palette style,
+  `null` deletes one) and a `padding` block (extra inner inset, e.g. to
+  clear a header), with the `reason`. A node's own style still wins.
+- **`semantic_color: true`** (library): colour carries meaning (C4, UML,
+  ArchiMate), so a colour edited by hand in draw.io is not kept on
+  regenerate. Otherwise colour is decorative and survives.
+- **`supersedes: <library>`** (library): this library is a newer version of
+  another (`uml25` supersedes `uml`); reverse sync prefers it when a shape
+  could belong to either.
 
 ## Labels
 

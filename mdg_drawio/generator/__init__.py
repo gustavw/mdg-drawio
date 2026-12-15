@@ -18,14 +18,13 @@ from mdg_drawio.contracts import (
     Node,
 )
 
-from .generator import (
+from .generator import generate, generate_element
+from .overlay import read_overlay, read_overlay_xml
+from .style_provider import (
     PaletteStyleProvider,
     StyleProvider,
     create_style_provider,
-    generate,
-    load_style_overrides,
 )
-from .overlay import read_overlay, read_overlay_xml
 from .xml_utils import to_string
 
 __all__ = [
@@ -42,7 +41,7 @@ __all__ = [
     "StyleProvider",
     "create_style_provider",
     "generate",
-    "load_style_overrides",
+    "generate_element",
     "read_overlay",
     "read_overlay_xml",
     "to_string",

@@ -92,6 +92,13 @@ row_types:
     required: false
     passing: positional
   summary: partialRectangle swimlane cell (Activity Partition, Lifeline timing lanes).
+semantic_color: true
+supersedes: uml
+text_sizing:
+  horizontal_padding: 24
+  vertical_padding: 20
+  title_font_size: 12
+  title_line_height: 16
 shapes:
 - id: uml25.diagram.v1
   menu_index: 1
@@ -165,6 +172,7 @@ shapes:
   metamodel:
     spec: uml-2.5
     element: Comment
+  text_sizing: {}
 - id: uml25.templatesignature.v1
   menu_index: 3
   kind: vertex
@@ -645,6 +653,7 @@ shapes:
     - NamedElement
     - PackageableElement
     - DeployedArtifact
+  text_sizing: {}
 - id: uml25.classifier.v5
   menu_index: 12
   kind: vertex
@@ -891,6 +900,7 @@ shapes:
     - MultiplicityElement
     - Feature
     - RedefinableElement
+  text_sizing: {}
 - id: uml25.property.v2
   menu_index: 16
   kind: vertex
@@ -948,6 +958,7 @@ shapes:
     - MultiplicityElement
     - Feature
     - RedefinableElement
+  text_sizing: {}
 - id: uml25.port.v1
   menu_index: 17
   kind: vertex

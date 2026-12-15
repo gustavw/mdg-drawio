@@ -77,7 +77,7 @@ def test_touched_union_covers_the_core_pipeline(results: list[TraceResult]) -> N
         "mdg_drawio.cli:main",
         "mdg_drawio.engine.convert:convert",
         "mdg_drawio.engine.preload:preload_core",
-        "mdg_drawio.generator.generator:generate",
+        "mdg_drawio.generator.generator:generate_element",
     ):
         assert expected in touched, f"expected live symbol not traced: {expected}"
 
@@ -90,7 +90,7 @@ def test_touched_union_covers_every_pipeline_cli_action(
         "mdg_drawio.reverse.derive_cli:main",
         "mdg_drawio.reverse.merge_cli:main",
         "mdg_drawio.reverse.sync_cli:main",
-        "mdg_drawio.reverse.merge:plan_sync",
+        "mdg_drawio.reverse.sync:plan_sync",
     ):
         assert expected in touched, f"expected CLI action not traced: {expected}"
 

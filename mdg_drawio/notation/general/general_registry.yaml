@@ -18,6 +18,11 @@ grammar:
   - Function names are UpperCamelCase since v2; pre-v2 lowercase names are kept in aliases.
   - Container, HorizontalContainer and VerticalContainer contain child nodes.
   - Only the first palette page ('general') is registered; 'misc' and 'advanced' are not.
+text_sizing:
+  horizontal_padding: 24
+  vertical_padding: 20
+  title_font_size: 12
+  title_line_height: 16
 shapes:
 - id: general.rectangle.v1
   menu_index: 1
@@ -51,6 +56,7 @@ shapes:
     see_also: []
   example: |
     general.Rectangle(n1, "")
+  text_sizing: {}
 - id: general.roundedrectangle.v1
   menu_index: 2
   kind: vertex
@@ -83,6 +89,7 @@ shapes:
     see_also: []
   example: |
     general.RoundedRectangle(n1, "")
+  text_sizing: {}
 - id: general.text.v1
   menu_index: 3
   kind: vertex
@@ -115,6 +122,7 @@ shapes:
     see_also: []
   example: |
     general.Text(n1, "Text")
+  text_sizing: {}
 - id: general.textbox.v1
   menu_index: 4
   kind: vertex
@@ -278,6 +286,7 @@ shapes:
     see_also: []
   example: |
     general.Process(n1, "")
+  text_sizing: {}
 - id: general.diamond.v1
   menu_index: 9
   kind: vertex
@@ -342,6 +351,7 @@ shapes:
     see_also: []
   example: |
     general.Parallelogram(n1, "")
+  text_sizing: {}
 - id: general.hexagon.v1
   menu_index: 11
   kind: vertex
@@ -630,6 +640,7 @@ shapes:
     see_also: []
   example: |
     general.Trapezoid(n1, "")
+  text_sizing: {}
 - id: general.tape.v1
   menu_index: 20
   kind: vertex

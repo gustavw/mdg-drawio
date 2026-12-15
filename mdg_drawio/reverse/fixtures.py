@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from xml.sax.saxutils import escape
 
+from mdg_drawio.contracts import merge_style
+
 from .derive import Cell, derive
 from .style_index import ShapeEntry, StyleIndex
 
@@ -33,10 +35,7 @@ def perturb(style: str, **overrides: str) -> str:
     Used to simulate a user editing cosmetic tokens in the UI, e.g.
     ``perturb(s, fillColor="#FF0000", fontFamily="Comic Sans MS")``.
     """
-    tokens = [t for t in style.split(";") if t.strip()]
-    kept = [t for t in tokens if t.split("=", 1)[0] not in overrides]
-    added = [f"{key}={value}" for key, value in overrides.items()]
-    return ";".join(kept + added) + ";"
+    return merge_style(style, overrides)
 
 
 def cell_xml(

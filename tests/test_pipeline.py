@@ -17,14 +17,12 @@ import pytest
 
 from mdg_drawio import main
 from mdg_drawio.contracts import (
-    C4_SCALER_MAX_WIDTH,
-    C4_SCALER_PERSON_ASPECT_RATIO,
     Edge,
     Node,
 )
 from mdg_drawio.engine.convert import _hide_implied_containment_edges
 from mdg_drawio.engine.validate import _iter_edge_cells
-from mdg_drawio.notation import DATA_DIR
+from mdg_drawio.notation import DATA_DIR, load_registry
 
 # Tests that render palette-driven styling need the generated style sidecars
 # (built by `make build-data`); skip them gracefully when absent, as
@@ -41,6 +39,14 @@ _CODE_ARCH_MDG = (
     Path(__file__).parent.parent
     / "docs" / "architecture" / "code_architecture.mdg"
 )
+
+
+def _c4_text_sizing(function: str) -> dict[str, object]:
+    """A c4 shape's per-shape ``text_sizing`` entry from its registry."""
+    shape = next(
+        s for s in load_registry("c4")["shapes"] if s["function"] == function
+    )
+    return dict(shape["text_sizing"])
 
 
 def _run_convert(input_path: Path, output_path: Path) -> int:
@@ -626,7 +632,7 @@ def test_c4_category_shapes_scale_symmetrically(tmp_path: Path) -> None:
     person_width, person_height = _node_size(root, "person_short")
     assert (person_width, person_height) == _node_size(root, "person_long")
     assert person_width / person_height == pytest.approx(
-        C4_SCALER_PERSON_ASPECT_RATIO,
+        _c4_text_sizing("Person")["aspect_ratio"],
         rel=1e-4,
     )
     assert _node_size(root, "sys_short") == _node_size(root, "sys_long")
@@ -643,11 +649,23 @@ def test_architecture_component_shapes_have_header_room(tmp_path: Path) -> None:
     root = ET.parse(str(out)).getroot()
     models_width, models_height = _node_size(root, "models_contract_co")
     # Long-text component is capped at the max width (not grown past it).
-    assert models_width == C4_SCALER_MAX_WIDTH
-    # Enough height for the C4 header band plus body text (regression guard on
-    # the rendered height for this known component).
-    assert models_height == pytest.approx(204.0)
-    # A sibling component with equally long text resolves to the same box.
+    assert models_width == load_registry("c4")["text_sizing"]["max_width"]
+    # Enough height for the C4 header band plus its own body text: at least
+    # what the same component needs when drawn alone. (Components are sized
+    # as one group, so the box follows the model's longest description.)
+    line = next(
+        text
+        for text in _ARCH_MDG.read_text(encoding="utf-8").splitlines()
+        if "c4.Component(models_contract_co," in text
+    )
+    alone_src = tmp_path / "alone.mdg"
+    alone_src.write_text(line.strip() + "\n", encoding="utf-8")
+    alone_out = tmp_path / "alone.drawio"
+    assert _run_convert(alone_src, alone_out) == 0
+    alone_root = ET.parse(str(alone_out)).getroot()
+    _, alone_height = _node_size(alone_root, "models_contract_co")
+    assert models_height >= alone_height
+    # Every component in the group resolves to the same box.
     assert _node_size(root, "container_co") == (models_width, models_height)
 
 
@@ -789,7 +807,7 @@ def test_overlay_does_not_preserve_fill_color_for_a_color_semantic_notation(
     plain regenerate -- C4 (and ArchiMate/UML/UML2.5) use colour to encode a
     real .mdg-driven type distinction (e.g. Person vs Person_Ext), so
     freezing a manual colour there could mask an intentional variant
-    change (see convert.py's _COLOR_SEMANTIC_LIBRARIES)."""
+    change (see the registries' semantic_color)."""
     src = tmp_path / "rt.mdg"
     out = tmp_path / "rt.drawio"
     src.write_text('c4.Person(a, "A")\n', encoding="utf-8")

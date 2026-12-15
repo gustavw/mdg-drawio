@@ -205,14 +205,16 @@ def test_preload_caches_exist() -> None:
 def test_generator_uses_injected_style_provider() -> None:
     """Generator is globals-free: it exposes a StyleProvider port + factory and
     holds no module-global data cache (data is injected, like layout)."""
-    assert _has_function("generator/generator.py", "create_style_provider"), (
-        "generator/generator.py: missing create_style_provider factory"
+    assert _has_function("generator/style_provider.py", "create_style_provider"), (
+        "generator/style_provider.py: missing create_style_provider factory"
     )
-    for cache in ("_styles", "_registries", "_overrides"):
-        assert not _has_module_level_attr("generator/generator.py", cache), (
-            f"generator/generator.py: unexpected global cache '{cache}' "
-            "(data should be injected via StyleProvider)"
-        )
+    modules = ("generator/generator.py", "generator/style_provider.py")
+    for path in modules:
+        for cache in ("_styles", "_registries", "_overrides"):
+            assert not _has_module_level_attr(path, cache), (
+                f"{path}: unexpected global cache '{cache}' "
+                "(data should be injected via StyleProvider)"
+            )
 
 
 # Only the notation parse path may hold mutable module-global state (it pre-loads
@@ -264,20 +266,26 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     # --- Generator ---
     "generator/generator.py": {
         "mdg_drawio.contracts": {
-            "BORDER_ATTACHED_KEY", "CANVAS_DX", "CANVAS_DY",
+            "BORDER_ATTACHED_KEY", "EDGE_VARIANT_KEY", "CANVAS_DX", "CANVAS_DY",
+            "CHILD_LAYOUT_FREE", "CHILD_LAYOUT_KEY", "KEY_CELL_WIDTH_KEY",
             "DEFAULT_NODE_HEIGHT", "DEFAULT_NODE_WIDTH",
-            "PAGE_CELL_ID", "PALETTE_MODE", "ROOT_CELL_ID",
+            "PAGE_CELL_ID", "PALETTE_MODE", "ROOT_CELL_ID", "ROW_KEY_EXTRA",
             "Anchor", "ChildCell", "Document", "Edge", "GeometryChild", "Node",
             "NodeChildCell",
             "derived_edge_id",
-            "index_shapes_by_function",
             "page_links_html",
+            "StyleValue", "format_style", "merge_style", "parse_style",
+            "remove_style_keys", "style_value",
         },
+    },
+    "generator/style_provider.py": {
+        "mdg_drawio.contracts": {"StyleValue", "index_shapes_by_function"},
     },
     "generator/overlay.py": {
         "mdg_drawio.contracts": {
             "PAGE_CELL_ID", "ROOT_CELL_ID",
             "EdgeAnchorOverlay", "GeometryOverlay",
+            "parse_style",
         },
     },
 
@@ -285,6 +293,14 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     "layout/_types.py": {
         "mdg_drawio.contracts": {
             "BORDER_ATTACHED_KEY", "Edge", "GeometryPoint", "Node",
+            "CHILD_LAYOUT_FREE", "CHILD_LAYOUT_KEY", "CHILD_LAYOUT_STACK",
+            "KEY_CELL_WIDTH_KEY", "PADDING_EXTRA_KEY_PREFIX",
+        },
+    },
+    "layout/hints.py": {
+        "mdg_drawio.contracts": {
+            "ROTATED_LABEL_PADDING", "ROW_KEY_EXTRA", "Anchor", "parse_style",
+            "CHILD_LAYOUT_FREE", "CHILD_LAYOUT_KEY", "CHILD_LAYOUT_STACK",
         },
     },
     "layout/config.py": {
@@ -316,9 +332,15 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     # --- Notation ---
     "notation/_core/dsl_engine.py": {
         "mdg_drawio.contracts": {
-            "PAGE_PREFIX_LENGTH", "QUOTE_OFFSET",
             "Diagram", "Document", "Edge", "MultiPageDocument", "Node",
-            "derived_edge_id",
+        },
+    },
+    "notation/_core/_preprocess.py": {
+        "mdg_drawio.contracts": {"PAGE_PREFIX_LENGTH", "QUOTE_OFFSET"},
+    },
+    "notation/_core/_registry_calls.py": {
+        "mdg_drawio.contracts": {
+            "EDGE_VARIANT_KEY", "Edge", "Node", "derived_edge_id",
         },
     },
     "notation/_core/registry.py": {
@@ -326,14 +348,14 @@ SYMBOL_ALLOWLIST: dict[str, dict[str, set[str]]] = {
     },
     "notation/bpmn2/rules.py": {
         "mdg_drawio.contracts": {
-            "PALETTE_MODE", "Document", "Edge", "MultiPageDocument", "Node",
+            "EDGE_VARIANT_KEY", "PALETTE_MODE",
+            "Document", "Edge", "MultiPageDocument", "Node",
         },
     },
     "notation/c4/__init__.py": {
         "mdg_drawio.contracts": {
-            "C4_SCALER_SUBTITLE_KEY",
             "Diagram", "Document", "Edge", "MultiPageDocument", "Node",
-            "derived_edge_id",
+            "EDGE_VARIANT_KEY", "derived_edge_id",
         },
     },
 }

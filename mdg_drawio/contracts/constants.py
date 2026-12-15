@@ -45,6 +45,36 @@ DEFAULT_BOUNDARY_PADDING = 20.0
 # label and is never grown around it.
 BORDER_ATTACHED_KEY = "attach_border"
 
+# Node.extra key set by layout on a container whose shape stacks its
+# children (draw.io childLayout=stackLayout/tableLayout): CHILD_LAYOUT_STACK
+# when it stacks them, CHILD_LAYOUT_FREE when it holds a free flow instead
+# (a BPMN pool without lanes) -- the generator then drops the shape's own
+# childLayout so draw.io does not re-stack the flow on the first edit.
+CHILD_LAYOUT_KEY = "child_layout"
+CHILD_LAYOUT_STACK = "stack"
+CHILD_LAYOUT_FREE = "free"
+
+# Node.extra key set by layout on a compound table row: the width of its key
+# cell (e.g. an erd "PK,FK" cell), shared by every row of one table so the
+# columns line up. The generator emits the row's cells with it.
+KEY_CELL_WIDTH_KEY = "key_cell_width"
+
+# Edge.extra key for an edge's palette variant (Edge has no variant field;
+# Node does). Notation sets it when the author picks variant=N; the
+# generator resolves the edge style with it.
+EDGE_VARIANT_KEY = "variant"
+
+# Node.extra key holding a compound table row's key-cell text (e.g. an erd
+# row's "PK,FK"), as the registry's `key=` argument delivers it. Layout sizes
+# the key cell from it; the generator writes it into the cell; reverse sync
+# reads it back from a drawn row.
+ROW_KEY_EXTRA = "key"
+
+# Node.extra key prefix (+ "top"/"right"/"bottom"/"left") for extra inner
+# padding on one side of a container, added to the resolved inset by layout.
+# The engine sets it from the generator's per-type style overrides.
+PADDING_EXTRA_KEY_PREFIX = "padding_extra_"
+
 # ---------------------------------------------------------------------------
 # Layout config defaults (dataclass field defaults in LayoutConfig)
 # ---------------------------------------------------------------------------
@@ -60,41 +90,11 @@ DEFAULT_BOTTOM_PADDING = 30
 # sizing the container to fit its own rotated or unrotated header on one line.
 ROTATED_LABEL_PADDING = 16.0
 
-# ---------------------------------------------------------------------------
-# C4 text-driven shape scaling defaults
-# ---------------------------------------------------------------------------
-C4_SCALER_HORIZONTAL_PADDING = 96
-C4_SCALER_VERTICAL_PADDING = 44
-C4_SCALER_LINE_HEIGHT = 15
-C4_SCALER_TITLE_LINE_HEIGHT = 21
-C4_SCALER_FRAGMENT_GAP = 5
-C4_SCALER_EXTRA_LINE_COUNT = 1
-C4_SCALER_RECTANGULAR_WIDTH_SCALE = 0.8
-C4_SCALER_RECTANGULAR_HEIGHT_SCALE = 0.8
-C4_SCALER_BASE_WIDTH_CUSHION = 1.35
-C4_SCALER_BASE_MAX_WIDTH = 460
-C4_SCALER_WIDTH_CUSHION = (
-    C4_SCALER_BASE_WIDTH_CUSHION * C4_SCALER_RECTANGULAR_WIDTH_SCALE
-)
-C4_SCALER_MAX_WIDTH = C4_SCALER_BASE_MAX_WIDTH * C4_SCALER_RECTANGULAR_WIDTH_SCALE
-C4_SCALER_PERSON_ASPECT_RATIO = 200 / 180
-C4_SCALER_SUBTITLE_KEY = "c4Subtitle"
-
-# ---------------------------------------------------------------------------
-# Text-driven scaling defaults for small, plain (non-bold ~12px label) boxes
-# shared across several notations' row-less leaf shapes (ERD entities, plain
-# general-purpose boxes, UML/UML25 free-text shapes, BPMN2's text annotation
-# -- see the corresponding _<notation>_shape_scaling factories in
-# engine/convert.py). Row/stack-based containers (ERD Table, general List,
-# ...) size from their own row content instead and are excluded there.
-# ---------------------------------------------------------------------------
-SMALL_BOX_SCALER_HORIZONTAL_PADDING = 24
-SMALL_BOX_SCALER_VERTICAL_PADDING = 20
-SMALL_BOX_SCALER_TITLE_FONT_SIZE = 12
-SMALL_BOX_SCALER_TITLE_LINE_HEIGHT = 16
+# Text-driven shape sizing is notation policy, declared in each registry's
+# `text_sizing` (library parameters) and per-shape `text_sizing` entries.
 
 # Character-width estimates deliberately do NOT live here: they are read by
-# ``layout/_container_layout.estimate_text_width`` and nothing else, so they
+# ``layout/_text_metrics.estimate_text_width`` and nothing else, so they
 # stay named next to that algorithm. Duplicating them here once produced two
 # sets of values that disagreed (the copies here were also misnamed -- 6.5 is
 # the AVERAGE character width, not the narrow one) with nothing importing

@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import json
 
-import yaml
-
 from mdg_drawio.notation import (
     DATA_DIR,
     LIBRARIES,
-    NOTATION_DIR,
+    read_registry,
     set_registries,
 )
 
@@ -22,19 +20,7 @@ def preload_core() -> tuple[dict[str, dict], dict[str, dict]]:
     ``StyleProvider`` and inject it into ``generate`` (see ``engine/convert.py``).
     Neither the generator nor notation holds global style state.
     """
-    registries: dict[str, dict] = {}
-    for lib in LIBRARIES:
-        path = NOTATION_DIR / lib / f"{lib}_registry.yaml"
-        if not path.exists():
-            raise FileNotFoundError(f"registry not found for {lib!r}: {path}")
-        with open(path, encoding="utf-8") as f:
-            parsed = yaml.safe_load(f)
-        if not isinstance(parsed, dict):
-            raise ValueError(
-                f"registry for {lib!r} is not a mapping (got "
-                f"{type(parsed).__name__}): {path}"
-            )
-        registries[lib] = parsed
+    registries: dict[str, dict] = {lib: read_registry(lib) for lib in LIBRARIES}
     set_registries(registries)
 
     styles: dict[str, dict] = {}
